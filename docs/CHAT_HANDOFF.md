@@ -101,3 +101,18 @@ Next backend step:
 
 ## Suggested first message in the new chat
 “Continue SajiloHub from this handoff. First inspect the current GitHub main branch and the Supabase connector status. Do not touch any other project. Tell me the next safe step and continue the work yourself.”
+
+
+## Approved dashboard architecture decision (2026-12-28)
+
+**Shared Dashboard + System-specific Custom Dashboard** is the approved model.
+
+- Provide reusable shared dashboard templates for common roles/workflows, and allow additional custom dashboards designed for individual systems.
+- **Only Platform Admin may create, define, publish or add dashboards** to the platform/dashboard catalog.
+- Organization Owner can select/activate already-published dashboards available to their organization/system and assign staff access/permissions within their organization. Owner cannot create dashboards or change platform-wide definitions.
+- Dashboard visibility does not grant permission. Enforce each action and data query server-side using effective permissions.
+- Preserve strict organization and system data boundaries.
+- Dashboard lifecycle changes follow Platform Admin testing/approval, pilot and staged rollout with compatibility and recovery safeguards. Deactivation must not delete business records or history.
+- Implement the creation restriction in trusted backend authorization, not only by hiding a UI button.
+
+This decision is approved product architecture and must be carried into the dashboard catalog, data model, permission engine, UI and tests.
