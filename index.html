@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101827">
+  <meta name="description" content="SajiloHub — one platform for multiple organizations, systems and dashboards.">
   <title>SajiloHub</title>
   <style>
     :root{color-scheme:light;--ink:#172033;--muted:#667085;--line:#e6eaf0;--paper:#f5f7fb;--navy:#101827;--blue:#315efb;--soft:#eef2ff}
@@ -11,44 +12,67 @@
     button{font:inherit}.shell{min-height:100vh;display:grid;grid-template-columns:248px 1fr}
     aside{background:var(--navy);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:28px}
     .brand{display:flex;align-items:center;gap:11px;padding:2px 8px}.mark{width:38px;height:38px;border-radius:12px;background:#315efb;display:grid;place-items:center;font-weight:800;font-size:19px}.brand strong{display:block;font-size:18px;letter-spacing:.2px}.brand small{color:#aab4c6}
-    nav{display:grid;gap:7px}.nav-btn{border:0;background:transparent;color:#c5cede;text-align:left;padding:12px 13px;border-radius:10px;cursor:pointer}.nav-btn[aria-current=page],.nav-btn:hover{background:#25334a;color:#fff}.side-note{margin-top:auto;border:1px solid #344158;border-radius:12px;padding:13px;color:#b9c4d4;font-size:12px}
+    nav{display:grid;gap:7px}.nav-btn{border:0;background:transparent;color:#c5cede;text-align:left;padding:12px 13px;border-radius:10px;cursor:pointer}.nav-btn[aria-current=page],.nav-btn:hover{background:#25334a;color:#fff}.nav-btn:focus-visible,.mobile-nav button:focus-visible{outline:3px solid #8da5ff;outline-offset:2px}.side-note{margin-top:auto;border:1px solid #344158;border-radius:12px;padding:13px;color:#b9c4d4;font-size:12px}
     main{min-width:0}.top{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px}.top small{color:var(--muted)}.status{display:flex;align-items:center;gap:8px;color:#8a5a12;background:#fff7e8;border:1px solid #f4dfb7;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:650}.dot{width:7px;height:7px;background:#d18a20;border-radius:50%}
     .content{max-width:1120px;margin:0 auto;padding:34px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--blue);font-weight:750}.heading{margin:7px 0 5px;font-size:clamp(25px,4vw,34px);letter-spacing:-.8px}.sub{color:var(--muted);margin:0 0 26px}
     .notice{display:flex;gap:13px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px 18px;margin-bottom:22px}.notice-icon{width:34px;height:34px;flex:none;border-radius:10px;background:var(--soft);color:var(--blue);display:grid;place-items:center;font-weight:800}.notice strong{display:block;margin-bottom:3px}.notice p{margin:0;color:var(--muted);font-size:13px}
     .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;min-height:150px}.card .symbol{font-size:20px}.card h2{font-size:16px;margin:12px 0 4px}.card p{margin:0;color:var(--muted);font-size:13px}.tag{display:inline-block;margin-top:15px;border-radius:7px;padding:4px 8px;background:#f1f3f6;color:#667085;font-size:11px;font-weight:700}
     .section{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}.section h2{font-size:17px;margin:0 0 7px}.section p{margin:0;color:var(--muted);font-size:13px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.step{border-top:2px solid #dbe3ff;padding-top:11px}.step b{font-size:12px;color:var(--blue)}.step span{display:block;margin-top:4px;font-size:13px}
-    .mobile-brand{display:none}
-    @media(max-width:760px){.shell{display:block}aside{display:none}.top{height:60px;padding:0 17px}.mobile-brand{display:block;font-weight:750}.content{padding:25px 17px 34px}.grid{grid-template-columns:1fr}.card{min-height:unset}.steps{grid-template-columns:1fr}.status{font-size:11px}.section{padding:17px}}
+    .empty{background:#fff;border:1px dashed #cfd6e2;border-radius:14px;padding:24px;text-align:center}.empty strong{display:block;margin-bottom:5px}.empty p{max-width:520px;margin:0 auto;color:var(--muted);font-size:13px}.mobile-brand{display:none}.mobile-nav{display:none}
+    @media(max-width:760px){.shell{display:block}aside{display:none}.top{height:60px;padding:0 17px}.mobile-brand{display:block;font-weight:750}.content{padding:25px 17px 105px}.grid{grid-template-columns:1fr}.card{min-height:unset}.steps{grid-template-columns:1fr}.status{font-size:11px}.section{padding:17px}.mobile-nav{position:fixed;z-index:5;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}.mobile-nav button{border:0;background:transparent;border-radius:9px;padding:7px 2px;color:#667085;font-size:10px;display:grid;gap:3px;justify-items:center}.mobile-nav button span{font-size:17px}.mobile-nav button[aria-current=page]{color:var(--blue);background:var(--soft);font-weight:750}}
   </style>
 </head>
 <body>
   <div class="shell">
     <aside>
       <div class="brand"><div class="mark">S</div><div><strong>SajiloHub</strong><small>One platform · Many systems</small></div></div>
-      <nav aria-label="Main navigation">
-        <button class="nav-btn" aria-current="page">▦ &nbsp; Overview</button>
-        <button class="nav-btn" type="button">▣ &nbsp; Organizations</button>
-        <button class="nav-btn" type="button">◫ &nbsp; Systems</button>
-        <button class="nav-btn" type="button">▤ &nbsp; Dashboards</button>
-        <button class="nav-btn" type="button">⚙ &nbsp; Settings</button>
+      <nav aria-label="Main navigation" id="sideNav">
+        <button class="nav-btn" data-page="overview" aria-current="page">▦ &nbsp; Overview</button>
+        <button class="nav-btn" data-page="organizations">▣ &nbsp; Organizations</button>
+        <button class="nav-btn" data-page="systems">◫ &nbsp; Systems</button>
+        <button class="nav-btn" data-page="dashboards">▤ &nbsp; Dashboards</button>
+        <button class="nav-btn" data-page="settings">⚙ &nbsp; Settings</button>
       </nav>
       <div class="side-note">Secure workspace foundation<br>Organization data will stay separated.</div>
     </aside>
     <main>
       <header class="top"><span class="mobile-brand">SajiloHub</span><small>Platform workspace</small><span class="status"><i class="dot"></i> Setup in progress</span></header>
-      <div class="content">
-        <div class="eyebrow">Platform overview</div>
-        <h1 class="heading">Welcome to SajiloHub</h1>
-        <p class="sub">One app to manage multiple organizations, systems and dashboards.</p>
-        <div class="notice"><div class="notice-icon">i</div><div><strong>Foundation setup is underway</strong><p>This is the initial application shell. Organization data, sign-in and live dashboards will appear after the verified backend connection and security setup are complete.</p></div></div>
-        <div class="grid">
-          <article class="card"><div class="symbol">▣</div><h2>Organizations</h2><p>Keep each business or group in its own secure workspace.</p><span class="tag">Backend setup pending</span></article>
-          <article class="card"><div class="symbol">◫</div><h2>Systems</h2><p>Enable the systems each organization is allowed to use.</p><span class="tag">Catalog setup pending</span></article>
-          <article class="card"><div class="symbol">▤</div><h2>Dashboards</h2><p>Give owners, managers, staff and members the right workspace.</p><span class="tag">Permission setup pending</span></article>
-        </div>
-        <section class="section"><h2>Build sequence</h2><p>We will implement the platform in safe stages, without pretending that unfinished services are live.</p><div class="steps"><div class="step"><b>01 · FIRST</b><span>Verify SajiloHub backend and inspect existing database.</span></div><div class="step"><b>02 · NEXT</b><span>Build organization setup and secure member access.</span></div><div class="step"><b>03 · THEN</b><span>Add systems, dashboards and permissions.</span></div></div></section>
-      </div>
+      <div class="content" id="pageContent" aria-live="polite"></div>
     </main>
   </div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <button data-page="overview" aria-current="page"><span>▦</span>Home</button>
+    <button data-page="organizations"><span>▣</span>Orgs</button>
+    <button data-page="systems"><span>◫</span>Systems</button>
+    <button data-page="dashboards"><span>▤</span>Views</button>
+    <button data-page="settings"><span>⚙</span>Settings</button>
+  </nav>
+  <script>
+    (function(){
+      const pages = {
+        overview: {
+          eyebrow:"Platform overview", title:"Welcome to SajiloHub",
+          sub:"One app to manage multiple organizations, systems and dashboards.",
+          body:'<div class="notice"><div class="notice-icon">i</div><div><strong>Foundation setup is underway</strong><p>This is the initial application shell. Organization data, sign-in and live dashboards will appear after the verified backend connection and security setup are complete.</p></div></div><div class="grid"><article class="card"><div class="symbol">▣</div><h2>Organizations</h2><p>Keep each business or group in its own secure workspace.</p><span class="tag">Backend setup pending</span></article><article class="card"><div class="symbol">◫</div><h2>Systems</h2><p>Enable the systems each organization is allowed to use.</p><span class="tag">Catalog setup pending</span></article><article class="card"><div class="symbol">▤</div><h2>Dashboards</h2><p>Give owners, managers, staff and members the right workspace.</p><span class="tag">Permission setup pending</span></article></div><section class="section"><h2>Build sequence</h2><p>We will implement the platform in safe stages, without pretending that unfinished services are live.</p><div class="steps"><div class="step"><b>01 · FIRST</b><span>Verify SajiloHub backend and inspect existing database.</span></div><div class="step"><b>02 · NEXT</b><span>Build organization setup and secure member access.</span></div><div class="step"><b>03 · THEN</b><span>Add systems, dashboards and permissions.</span></div></div></section>'
+        },
+        organizations:{eyebrow:"Workspace management",title:"Organizations",sub:"Each organization will have its own members, systems and private data.",body:'<div class="empty"><strong>No organizations loaded yet</strong><p>Organization registration and secure membership will be connected after the SajiloHub backend project is verified. No sample organization is being shown as real data.</p><span class="tag">Backend connection pending</span></div>'},
+        systems:{eyebrow:"Platform catalog",title:"Systems",sub:"Manage which systems are available to each organization.",body:'<div class="empty"><strong>System catalog is not connected yet</strong><p>Systems such as Kistha, Billing and Inventory will be registered here after the platform catalog and access rules are implemented.</p><span class="tag">Catalog setup pending</span></div>'},
+        dashboards:{eyebrow:"Role-based workspaces",title:"Dashboards",sub:"Different members will see the dashboard allowed by their permissions.",body:'<div class="empty"><strong>Dashboards are not connected yet</strong><p>Owner, Manager, Staff and Member dashboards will be added with server-enforced permissions. This page currently contains no live account data.</p><span class="tag">Permission engine pending</span></div>'},
+        settings:{eyebrow:"Platform configuration",title:"Settings",sub:"Security and platform controls will be managed here.",body:'<div class="grid"><article class="card"><div class="symbol">♙</div><h2>Authentication</h2><p>QR + PIN, password and verified OTP recovery.</p><span class="tag">Not configured</span></article><article class="card"><div class="symbol">⌁</div><h2>Devices</h2><p>Organization-managed device and session limits.</p><span class="tag">Not configured</span></article><article class="card"><div class="symbol">⟳</div><h2>Backup & releases</h2><p>Scheduled backups, tested releases and recovery.</p><span class="tag">Not configured</span></article></div>'}
+      };
+      const content=document.getElementById("pageContent");
+      function showPage(key){
+        const page=pages[key]||pages.overview;
+        content.innerHTML='<div class="eyebrow">'+page.eyebrow+'</div><h1 class="heading">'+page.title+'</h1><p class="sub">'+page.sub+'</p>'+page.body;
+        document.querySelectorAll("[data-page]").forEach(button=>{
+          if(button.dataset.page===key) button.setAttribute("aria-current","page");
+          else button.removeAttribute("aria-current");
+        });
+        document.title=page.title+" · SajiloHub";
+      }
+      document.querySelectorAll("[data-page]").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.page)));
+      showPage("overview");
+    })();
+  </script>
 </body>
 </html>
