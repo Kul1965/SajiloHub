@@ -190,3 +190,34 @@ SajiloHub/
 10. When uncertain, ask one short clarification rather than making assumptions.
 
 **Truthful status:** SajiloHub has an initial navigable front-end shell and architecture documents. It is not yet a functioning multi-tenant application, and its Supabase database has not been connected or modified.
+
+
+## 14. Dashboard architecture decision (approved 2026-12-28)
+
+**Decision:** Use shared dashboard templates plus system-specific custom dashboards. The rule is part of the product architecture and applies to future systems.
+
+### 14.1 Shared dashboards
+Maintain reusable dashboard templates for common roles and workflows (for example, Owner/Admin, Manager, Staff, Customer/Member, and Reports). A system may enable only the shared templates that make sense for that system. Shared templates provide a consistent navigation and interaction foundation; they do not imply identical data or permissions across systems.
+
+### 14.2 System-specific custom dashboards
+Each system may have additional dashboards designed for its own operational roles and workflows (for example, Cashier/Kitchen/Waiter in Restaurant, or Collection Staff/Member in Kistha). These dashboards belong to their system and must not leak data or capabilities across systems or organizations.
+
+### 14.3 Creation and assignment authority
+- **Only Platform Admin may create, define, publish, or add a new dashboard to the platform/dashboard catalog.**
+- Platform Admin controls dashboard templates, system-specific dashboard definitions, availability, lifecycle and release.
+- Organization Owner may select/activate dashboards already made available to that organization and assign eligible staff to them.
+- Organization Owner may configure member access and permissions within the organization's allowed scope, but may not create a new dashboard or alter the platform-wide dashboard definition.
+- A dashboard may be unavailable to an organization until Platform Admin publishes or enables it for that organization/system.
+
+### 14.4 Authorization and isolation
+- Dashboard visibility is not authorization. Every action and data query must be independently authorized by server-enforced permissions.
+- A user may be assigned multiple dashboards where permitted; each dashboard exposes only the actions and records allowed by that user's effective permissions.
+- Enforce organization scope on every tenant-owned record and operation. A dashboard in one organization must never expose another organization's data.
+- Keep system boundaries explicit; shared UI components must not grant cross-system access.
+- Record sensitive dashboard/catalog changes and permission changes in the audit trail.
+
+### 14.5 Safe lifecycle and compatibility
+Dashboard additions, updates, deactivation and version changes must follow the approved release process: Platform Admin testing and approval, pilot, staged rollout and recovery/rollback safeguards. Deactivating a dashboard must not silently delete its underlying business records, history or audit trail. Existing organizations and workflows must remain compatible unless a reviewed migration and explicit rollout plan says otherwise.
+
+### 14.6 Implementation implications
+The dashboard model must distinguish shared templates from system-specific definitions and link published dashboards to systems, organization availability, member assignments and permission policies. The implementation must enforce Platform Admin-only dashboard creation on the trusted server/backend; hiding the create control in the UI is insufficient. Organization Owner operations are limited to selecting available dashboards and assigning/configuring access within their organization.
