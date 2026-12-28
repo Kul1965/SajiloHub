@@ -1,7 +1,7 @@
 # SajiloHub — Project Master Plan
 
-**Document version:** 1.0  
-**Status:** Architecture baseline; implementation not yet deployed.
+**Document version:** 1.1  
+**Status:** Architecture baseline plus initial front-end shell; backend implementation has not started.
 
 ## 1. Product direction
 
@@ -47,7 +47,7 @@ Responsive web application/PWA with an application shell, organization selector,
 Systems are independently versioned modules. Initial examples may include Kistha, Billing, and Inventory; these are examples, not a commitment to enable them all at launch.
 
 ### Backend
-Supabase is the intended backend, subject to confirming access to the exact SajiloHub project. PostgreSQL stores authoritative data; Supabase Auth handles identity; Storage is for files; Realtime is used only where needed; Edge Functions handle trusted server-side operations.
+Supabase is the intended backend. The target project is the owner's SajiloHub project, reference `jmxmtavjfyfgkktpqcuq`, in `ap-south-1`. The project must be positively identified through the connector before any database operation. PostgreSQL stores authoritative data; Supabase Auth handles identity; Storage is for files; Realtime is used only where needed; Edge Functions handle trusted server-side operations.
 
 ## 4. Tenant isolation and security
 
@@ -136,6 +136,7 @@ SajiloHub/
   docs/
     PROJECT_MASTER.md
     DATABASE_DESIGN.md
+    CHAT_HANDOFF.md
     SECURITY_RULES.md
     VERSION_POLICY.md
   tests/
@@ -144,20 +145,48 @@ SajiloHub/
 ## 11. Delivery sequence
 
 1. Confirm target Supabase project access and inspect its existing schema.
-2. Establish app shell, environment configuration, and safe deployment pipeline.
-3. Implement organization registry and tenant isolation.
-4. Implement system catalog and provisioning.
-5. Implement dashboards and permission engine.
-6. Implement authentication and device policy.
-7. Implement offline storage, outbox, idempotent sync, and conflict resolution.
-8. Implement Messenger with tenant-scoped access.
-9. Add backup/recovery operations.
-10. Add release approval, pilot, staged rollout, and rollback controls.
-11. Run security, multi-tenant isolation, offline, sync, and regression tests before production rollout.
+2. Complete the front-end shell and navigation.
+3. Establish environment configuration and safe deployment pipeline.
+4. Implement organization registry and tenant isolation.
+5. Implement system catalog and provisioning.
+6. Implement dashboards and permission engine.
+7. Implement authentication and device policy.
+8. Implement offline storage, outbox, idempotent sync, and conflict resolution.
+9. Implement Messenger with tenant-scoped access.
+10. Add backup/recovery operations.
+11. Add release approval, pilot, staged rollout, and rollback controls.
+12. Run security, multi-tenant isolation, offline, sync, and regression tests before production rollout.
 
-## 12. Current implementation status
+## 12. Current implementation status (2026-12-28)
 
-- GitHub repository access: available for `Kul1965/SajiloHub`.
-- Repository baseline inspected: default branch `main`; `index.html` is currently empty.
-- Supabase project access: the intended project reference supplied by the owner is `jmxmtavjfyfgkktpqcuq`, but it is not yet visible in the connected Supabase accounts. No database changes have been made.
-- No application code or database schema is claimed as implemented by this document.
+### GitHub
+- Repository: `Kul1965/SajiloHub`
+- Default branch: `main`
+- `docs/PROJECT_MASTER.md` and `docs/DATABASE_DESIGN.md` exist as design documents.
+- `index.html` is no longer empty. It contains a responsive initial application shell and working client-side navigation for Overview, Organizations, Systems, Dashboards and Settings.
+- Latest front-end commit: `12f39da1e5d771e39f802f50348c69735ee1d673`.
+- The navigation pages are placeholders, not connected features. No login, real organization records, system catalog, dashboard data, or permission engine is implemented.
+- GitHub Pages/deployment status has not yet been verified.
+
+### Supabase
+- Target project reference supplied by the owner: `jmxmtavjfyfgkktpqcuq`; project name SajiloHub, organization shown as `acharya65`, region `ap-south-1`.
+- The owner has authorized ChatGPT in the Supabase UI and sees “Supabase is connected”. The authorization screen showed organization `acharya65`, one project, and READ AND WRITE scopes.
+- However, the Supabase connector runtime still exposes only two older linked accounts and lists four unrelated projects; it does not expose `jmxmtavjfyfgkktpqcuq`.
+- Connector-visible unrelated projects must never be used as substitutes. Do not modify `demo2-workspace`, `FOOD_CART_DB`, `All-in-One-app`, or `BP-Marketplace-India`.
+- No Supabase SQL, tables, policies, migrations, functions, or data have been changed.
+- Next backend action: resolve connector account refresh/link issue; once the exact project is visible, use read-only inspection first (project metadata, schemas, tables, policies, functions, migrations) before proposing any migration.
+
+## 13. Working rules for every future chat
+
+1. Continue only the SajiloHub repository `Kul1965/SajiloHub`, branch `main`, unless the owner explicitly requests otherwise.
+2. Do not touch Food Cart, Billing-2POS, Billing-3POS, All-in-One-app, BP-Marketplace, or any other old project.
+3. Do not guess at code changes. Inspect the current file and actual issue first.
+4. Do not claim a feature is complete until it is implemented and checked.
+5. Keep existing working features. Prefer small, reversible changes and test after each change.
+6. Do not ask the owner to write code manually; handle code, commits and checks directly where tools permit.
+7. Never ask for passwords, OTPs, anon/service keys, or secrets in chat. Never put a service-role key in front-end code.
+8. Never run database writes until the exact SajiloHub project reference is confirmed in the connector and the migration is reviewed.
+9. Keep user instructions simple, step-by-step, in conversational Nepali/Hinglish.
+10. When uncertain, ask one short clarification rather than making assumptions.
+
+**Truthful status:** SajiloHub has an initial navigable front-end shell and architecture documents. It is not yet a functioning multi-tenant application, and its Supabase database has not been connected or modified.
