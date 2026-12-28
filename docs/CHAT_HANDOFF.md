@@ -132,3 +132,13 @@ This decision is approved product architecture and must be carried into the dash
 - The available connector accounts still list only the unrelated projects `demo2-workspace`, `FOOD_CART_DB`, `All-in-One-app` and `BP-Marketplace-India`.
 - Do not use any of those projects as a substitute. No Supabase schema or data was changed.
 - Backend coding/migrations that depend on the real schema remain blocked until the exact SajiloHub project becomes visible. Continue safe GitHub-side work only; once visible, inspect its existing schema read-only before preparing or applying migrations.
+
+
+## Responsive app UI refresh (2026-12-28)
+
+- Redesigned `index.html` into a more polished, app-like responsive dashboard while retaining the five existing navigation destinations: Overview, Organizations, Systems, Dashboards and Settings.
+- Added a compact desktop sidebar, sticky workspace header, mobile bottom navigation, responsive feature cards, hero area, roadmap panel and clear setup-status messaging.
+- This is still a front-end shell. It does not claim that login, organizations, system records or Supabase data are live.
+- UI commit: `ebed51a34ded566332bfbf773b1c59bc27531f59` on `architecture/business-branch-foundation`.
+- Verified by fetching the committed file and checking: JavaScript syntax parses; mobile viewport and responsive breakpoint exist; all five navigation destinations remain; keyboard focus styling exists; setup status remains explicit.
+- No browser/device end-to-end test or deployed GitHub Pages verification has been performed yet.
