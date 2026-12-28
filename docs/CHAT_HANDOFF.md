@@ -116,3 +116,19 @@ Next backend step:
 - Implement the creation restriction in trusted backend authorization, not only by hiding a UI button.
 
 This decision is approved product architecture and must be carried into the dashboard catalog, data model, permission engine, UI and tests.
+
+
+## Architecture map and current development session (2026-12-28)
+
+- New detailed architecture map: `docs/ARCHITECTURE_MAP.md` (commit `67fefa639a9e94fd3f2b0e13bf46f0e3a033bd74` on branch `architecture/business-branch-foundation`).
+- Explicit business hierarchy: one Organization can have multiple Businesses; each Business can have multiple Branches. An organization may begin with one business/branch and expand later without creating a new tenant.
+- System entitlements are organization-level; module settings and operational data may be scoped to business and/or branch as required by that system.
+- User access can be organization-wide, business-scoped or branch-scoped, always constrained by active organization membership and server-side permissions.
+- Shared dashboard templates plus system-specific custom dashboards remain approved. Only Platform Admin may create/publish dashboard definitions; organization owners can activate available dashboards and assign scoped access.
+- A safe feature branch was created from current main: `architecture/business-branch-foundation`. No changes have been made to main.
+
+### Supabase connector status rechecked
+- Exact SajiloHub project ref remains `jmxmtavjfyfgkktpqcuq`.
+- The available connector accounts still list only the unrelated projects `demo2-workspace`, `FOOD_CART_DB`, `All-in-One-app` and `BP-Marketplace-India`.
+- Do not use any of those projects as a substitute. No Supabase schema or data was changed.
+- Backend coding/migrations that depend on the real schema remain blocked until the exact SajiloHub project becomes visible. Continue safe GitHub-side work only; once visible, inspect its existing schema read-only before preparing or applying migrations.
