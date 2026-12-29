@@ -133,6 +133,7 @@ function renderMemberPortal(tab){
  else root.innerHTML='<h1 class="member-portal-title">My Profile</h1><section class="member-portal-panel"><h3>Personal details</h3><div class="member-portal-row"><span>Full name</span><b>'+escapeHtml(m.full_name)+'</b></div><div class="member-portal-row"><span>Mobile</span><b>'+escapeHtml(m.mobile_number||"—")+'</b></div><div class="member-portal-row"><span>Address</span><b>'+escapeHtml(m.complete_address||"—")+'</b></div><button class="secondary-btn" style="width:100%;margin-top:12px" onclick="supabaseClient.auth.signOut()">Sign out</button></section>';
  if(["home","investment","statement","updates"].includes(tab))loadMemberDashboardData(tab);
 }
+function toggleMemberPaymentQr(){const details=document.getElementById("memberPaymentQrDetails"),button=document.getElementById("memberPaymentQrToggle");if(!details||!button)return;details.hidden=!details.hidden;button.textContent=details.hidden?"Show eSewa QR":"Hide eSewa QR";button.setAttribute("aria-expanded",String(!details.hidden));}
 async function loadMarketPaymentSettings(adminMode){
  const root=adminMode?document.getElementById("marketPaymentStatus"):document.getElementById("memberPaymentQr");
  if(!root)return;
@@ -143,7 +144,7 @@ async function loadMarketPaymentSettings(adminMode){
   if(error)throw error;
   if(!data){root.innerHTML=adminMode?"No QR saved yet. Upload and save your eSewa QR.":"Admin has not uploaded an eSewa QR yet.";return;}
   if(adminMode){const form=document.getElementById("marketPaymentForm");if(form){form.elements.payee_name.value=data.payee_name||"";form.elements.payment_note.value=data.payment_note||"";}const preview=document.getElementById("marketPaymentQrPreview");if(preview){preview.src=data.qr_image_data;preview.style.display="block";}root.textContent="Saved eSewa QR is active for members.";}
-  else root.innerHTML='<div style="text-align:center"><b>'+escapeHtml(data.provider||"eSewa")+'</b>'+(data.payee_name?'<div>'+escapeHtml(data.payee_name)+'</div>':"")+'<img alt="Admin eSewa payment QR" src="'+data.qr_image_data+'" style="display:block;width:min(100%,280px);height:auto;max-height:300px;object-fit:contain;margin:12px auto;border:1px solid #cde8d7;border-radius:14px;padding:8px;background:#fff">'+(data.payment_note?'<p class="tagline">'+escapeHtml(data.payment_note)+'</p>':"")+'</div>';
+  else root.innerHTML='<div style="text-align:center"><button class="secondary-btn" type="button" id="memberPaymentQrToggle" aria-expanded="false" onclick="toggleMemberPaymentQr()">Show eSewa QR</button><div id="memberPaymentQrDetails" hidden style="padding-top:12px"><b>'+escapeHtml(data.provider||"eSewa")+'</b>'+(data.payee_name?'<div>'+escapeHtml(data.payee_name)+'</div>':"")+'<img alt="Admin eSewa payment QR" src="'+data.qr_image_data+'" style="display:block;width:min(100%,280px);height:auto;max-height:300px;object-fit:contain;margin:12px auto;border:1px solid #cde8d7;border-radius:14px;padding:8px;background:#fff">'+(data.payment_note?'<p class="tagline">'+escapeHtml(data.payment_note)+'</p>':"")+'</div></div>';
  }catch(err){root.textContent="eSewa QR load nahi hua: "+(err.message||"Please retry.");}
 }
 function bindMarketPaymentForm(){
