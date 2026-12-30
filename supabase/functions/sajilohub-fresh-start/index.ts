@@ -22,7 +22,18 @@ Deno.serve(async(req:Request)=>{
    admin.from("apna_share_member_accounts").select("auth_user_id").eq("organization_id",org.id).not("auth_user_id","is",null)
   ]);
   if(roleError)throw roleError;if(memberError)throw memberError;
-  const accountIds=[...new Set([...(roleRows||[]).map((x:any)=>x.user_id),...(memberRows||[]).map((x:any)=>x.auth_user_id)])].filter((id:string)=>id&&id!==authData.user.id);
+  const accountSet=new Set<string>([...(roleRows||[]).map((x:any)=>x.user_id),...(memberRows||[]).map((x:any)=>x.auth_user_id)]);
+  // This project currently has one SajiloHub organization. Include older standalone
+  // username registrations that predate organization-account mapping as well.
+  for(let page=1;;page++){
+   const {data,error}=await admin.auth.admin.listUsers({page,perPage:1000});
+   if(error)throw error;
+   for(const user of data.users){
+    if(user.id!==authData.user.id && user.email?.toLowerCase().endsWith("@login.sajilohub.invalid")) accountSet.add(user.id);
+   }
+   if(data.users.length<1000)break;
+  }
+  const accountIds=[...accountSet].filter((id)=>id&&id!==authData.user.id);
   const {data:resetResult,error:resetError}=await caller.rpc("sajilohub_reset_org_data",{p_org_id:org.id,p_owner_id:authData.user.id});
   if(resetError)throw resetError;
   const failed:string[]=[];
