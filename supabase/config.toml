@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.sajilohub-manage-accounts]
 verify_jwt = true
+
+[functions.sajilohub-fresh-start]
+verify_jwt = true
