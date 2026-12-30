@@ -1,0 +1,32 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
+const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}});
+Deno.serve(async(req:Request)=>{
+ if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
+ if(req.method!=="POST")return reply({error:"Method not allowed"},405);
+ try{
+  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+  if(!token)return reply({error:"Owner login required"},401);
+  const body=await req.json();
+  if(body.confirmation!=="RESET SAJILOHUB")return reply({error:"Type RESET SAJILOHUB to confirm this action"},400);
+  const url=Deno.env.get("SUPABASE_URL")!,anonKey=Deno.env.get("SUPABASE_ANON_KEY")!,serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const caller=createClient(url,anonKey,{auth:{autoRefreshToken:false,persistSession:false},global:{headers:{Authorization:`Bearer ${token}`}}});
+  const {data:authData,error:authError}=await caller.auth.getUser(token);
+  if(authError||!authData.user)return reply({error:"Owner session is invalid. Please sign in again."},401);
+  const admin=createClient(url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
+  const {data:org,error:orgError}=await admin.from("sajilohub_organizations").select("id,owner_id").eq("owner_id",authData.user.id).maybeSingle();
+  if(orgError||!org)return reply({error:"Only the business owner can reset this workspace."},403);
+  const [{data:roleRows,error:roleError},{data:memberRows,error:memberError}]=await Promise.all([
+   admin.from("sajilohub_user_accounts").select("user_id").eq("organization_id",org.id),
+   admin.from("apna_share_member_accounts").select("auth_user_id").eq("organization_id",org.id).not("auth_user_id","is",null)
+  ]);
+  if(roleError)throw roleError;if(memberError)throw memberError;
+  const accountIds=[...new Set([...(roleRows||[]).map((x:any)=>x.user_id),...(memberRows||[]).map((x:any)=>x.auth_user_id)])].filter((id:string)=>id&&id!==authData.user.id);
+  const {data:resetResult,error:resetError}=await caller.rpc("sajilohub_reset_org_data",{p_org_id:org.id,p_owner_id:authData.user.id});
+  if(resetError)throw resetError;
+  const failed:string[]=[];
+  for(const userId of accountIds){const {error}=await admin.auth.admin.deleteUser(userId);if(error)failed.push(userId);}
+  return reply({ok:true,reset:resetResult,removed_role_accounts:accountIds.length-failed.length,account_cleanup_pending:failed.length,message:failed.length?"Business data reset. Some old login accounts could not be deleted; do not reuse those usernames until cleanup is complete.":"Business data reset. Owner login and system code were preserved."});
+ }catch(error){return reply({error:error instanceof Error?error.message:"Fresh start failed"},400);}
+});
