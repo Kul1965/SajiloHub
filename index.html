@@ -639,6 +639,7 @@ function renderModulePage(name){
  activeModule=name;saveCurrentPage('module:'+name);
  dashboardView.remove();
  modulePage.classList.add('open');modulePage.style.display='block';
+ modulePageBody.replaceChildren();
  if(name==='Delivery Boy'){
   const staff=getModuleRecords(data,'Staff');
   const isDelivery=person=>/delivery/i.test(String(person.role||''));
