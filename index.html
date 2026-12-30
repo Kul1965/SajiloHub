@@ -399,6 +399,7 @@ let workspaceSyncQueue=Promise.resolve();
 async function syncWorkspaceToCloud(data){
  if(!cloudClient||!cloudUser||!data)return;
  const queuedData=JSON.parse(JSON.stringify(data));
+ if(!queuedData.id)queuedData.id=makeDashboardId();
  const runSave=async()=>{
   if(!cloudClient||!cloudUser)return;
   if(!navigator.onLine){setCloudStatus('अफलाइन: यो डिभाइसमा सुरक्षित भयो, इन्टरनेट आएपछि सिंक हुनेछ।');return;}
@@ -1259,8 +1260,8 @@ form.addEventListener('submit',async event=>{
  const data=new FormData(form);
  const existing=editingDashboard?(getSaved()||{}):{};
  const selectedModules=[...new Map(data.getAll('modules').map(name=>[String(name).trim().toLowerCase(),String(name).trim()])).values()].filter(Boolean);
- const dashboard={...existing,name:String(data.get('dashboardName')||'').trim(),type:String(data.get('dashboardType')||''),purpose:String(data.get('purpose')||'').trim(),modules:selectedModules,language:String(data.get('language')||'English'),_updatedAt:new Date().toISOString()};
- try{localWorkspace(dashboard);editingDashboard=false;showHome(dashboard);await syncWorkspaceToCloud(dashboard);}
+ const dashboard={...existing,id:existing.id||makeDashboardId(),name:String(data.get('dashboardName')||'').trim(),type:String(data.get('dashboardType')||''),purpose:String(data.get('purpose')||'').trim(),modules:selectedModules,language:String(data.get('language')||'English'),_moduleRecords:existing._moduleRecords||{},_updatedAt:new Date().toISOString()};
+ try{const saved=localWorkspace(dashboard);editingDashboard=false;showHome(saved);await syncWorkspaceToCloud(saved);}
  catch(error){message.textContent='यो डिभाइसमा सुरक्षित हुन सकेन। Storage settings जाँच गर्नुहोस्।';message.style.display='block';}
 });
 if(!getSaved()){
