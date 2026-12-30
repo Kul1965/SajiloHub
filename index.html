@@ -748,6 +748,7 @@ function renderModulePage(name){
   localWorkspace(updated);closeModuleForm();renderModuleRecords(name);await syncWorkspaceToCloud(updated);
  });
  renderModuleRecords(name);
+ dashboardView.remove();
 }
 function renderModuleRecords(name){
  const wrap=document.getElementById('moduleRecords');if(!wrap)return;
