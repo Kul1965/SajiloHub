@@ -270,7 +270,6 @@ textarea{min-height:88px;resize:vertical}
         <label class="module"><input type="checkbox" name="modules" value="Delivery Boy">Delivery Boy</label>
         <label class="module"><input type="checkbox" name="modules" value="Products">Products</label>
         <label class="module"><input type="checkbox" name="modules" value="Sales">Sales</label>
-        <label class="module"><input type="checkbox" name="modules" value="Accounts">Accounts</label>
         <label class="module"><input type="checkbox" name="modules" value="Reports">Reports</label>
         <label class="module"><input type="checkbox" name="modules" value="Attendance">Attendance</label>
         <label class="module"><input type="checkbox" name="modules" value="Inventory">Inventory</label>
@@ -1183,8 +1182,9 @@ function openEditor(data){
   document.getElementById('purpose').value=data.purpose||'';
   document.getElementById('language').value=data.language||'English';
   const builtIn=['Customers','Staff','Delivery Boy','Products','Sales','Accounts','Reports','Attendance','Inventory','Home','Shop','Shareholders','Owner Capital','Investment','Share Return','Settings'];
-  grid.querySelectorAll('input[name="modules"]').forEach(box=>box.checked=savedModules.includes(box.value)||box.value==='Staff'||box.value==='Delivery Boy');
-  savedModules.filter(name=>!builtIn.includes(name)).forEach(name=>addModule(name,true));
+  const uniqueSaved=[...new Map(savedModules.map(name=>[String(name).trim().toLowerCase(),String(name).trim()])).values()].filter(Boolean);
+  grid.querySelectorAll('input[name="modules"]').forEach(box=>box.checked=uniqueSaved.some(name=>name.toLowerCase()===box.value.toLowerCase()));
+  uniqueSaved.filter(name=>!builtIn.includes(name)).forEach(name=>addModule(name,true));
  }else{
   grid.querySelectorAll('input[name="modules"]').forEach(box=>box.checked=false);
  }
@@ -1225,7 +1225,8 @@ form.addEventListener('submit',async event=>{
  event.preventDefault();if(!form.reportValidity())return;
  const data=new FormData(form);
  const existing=editingDashboard?(getSaved()||{}):{};
- const dashboard={...existing,name:String(data.get('dashboardName')||'').trim(),type:String(data.get('dashboardType')||''),purpose:String(data.get('purpose')||'').trim(),modules:data.getAll('modules'),language:String(data.get('language')||'English'),_updatedAt:new Date().toISOString()};
+ const selectedModules=[...new Map(data.getAll('modules').map(name=>[String(name).trim().toLowerCase(),String(name).trim()])).values()].filter(Boolean);
+ const dashboard={...existing,name:String(data.get('dashboardName')||'').trim(),type:String(data.get('dashboardType')||''),purpose:String(data.get('purpose')||'').trim(),modules:selectedModules,language:String(data.get('language')||'English'),_updatedAt:new Date().toISOString()};
  try{localWorkspace(dashboard);editingDashboard=false;showHome(dashboard);await syncWorkspaceToCloud(dashboard);}
  catch(error){message.textContent='यो डिभाइसमा सुरक्षित हुन सकेन। Storage settings जाँच गर्नुहोस्।';message.style.display='block';}
 });
