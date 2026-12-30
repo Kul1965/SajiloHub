@@ -210,7 +210,7 @@ async function loadMemberDashboardData(tab){
     detailCard("📈","नाफा / नोक्सान विवरण","तपाईंको हिस्सा "+moneyN(share),'<div class="member-portal-row"><span>व्यवसायको कुल आम्दानी</span><b>'+moneyN(income)+'</b></div><div class="member-portal-row"><span>व्यवसायको कुल खर्च</span><b>'+moneyN(expenses)+'</b></div><div class="member-portal-row"><span>व्यवसायको खुद नाफा / नोक्सान</span><b>'+moneyN(netProfit)+'</b></div><div class="member-portal-row"><span>तपाईंको शेयरअनुसार हिस्सा</span><b>'+moneyN(share)+'</b></div><p class="tagline">यो गणना अभिलेखमा स्वीकृत कारोबार र कारोबार भएको मितिको शेयर स्वामित्वका आधारमा गरिएको अनुमान हो; भुक्तानीको ग्यारेन्टी होइन।</p>')+
     detailCard("💹","दैनिक शेयर मूल्य इतिहास",rateRows.length+" पछिल्ला दर",rateHtml)+
     '<button class="primary-btn" style="width:100%;margin-top:16px" onclick="printPersonalMemberStatement()">↓ विवरण प्रिन्ट / PDF सुरक्षित गर्नुहोस्</button>';
-   }   }else{
+   }else{
     box.innerHTML=summary;
    }
   const form=document.getElementById("memberContributionForm");if(form&&!form.dataset.bound){form.dataset.bound="1";form.addEventListener("submit",async e=>{e.preventDefault();const fd=new FormData(form),amount=Number(fd.get("amount")),title=String(fd.get("title")||"").trim();if(!(amount>0)||!title)return;const button=form.querySelector("button");button.disabled=true;try{const {error}=await supabaseClient.from("apna_share_ledger").insert({organization_id:orgId,member_id:m.id,entry_type:"contribution",amount,title,entry_date:new Date().toISOString().slice(0,10),status:"pending"});if(error)throw error;form.reset();showToast("Contribution request admin ko bhej di.");}catch(err){showToast("Request nahi bheji gayi: "+(err.message||"Please retry."),"error");}finally{button.disabled=false;} });}
