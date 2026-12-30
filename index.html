@@ -97,8 +97,10 @@ textarea{min-height:88px;resize:vertical}
     <div class="saved-actions">
       <button type="button" id="viewDashboard">View Dashboard</button>
       <button type="button" class="secondary" id="editDashboard">Edit</button>
+      <button type="button" class="secondary" id="createAnother">＋ Create New Dashboard</button>
       <button type="button" class="danger" id="deleteDashboard">Delete Dashboard</button>
     </div>
+    <p class="hint" id="newDashboardNote" style="display:none">Creating a new dashboard will replace the current saved dashboard on this device. Multi-dashboard saving is not connected yet.</p>
     <div class="confirm-delete" id="deleteConfirm">
       <p><strong>Delete this dashboard?</strong><br>This removes its saved setup from this device. This action cannot be undone.</p>
       <div class="confirm-actions">
@@ -275,6 +277,16 @@ document.getElementById('openForm').addEventListener('click',()=>openEditor(null
 document.getElementById('viewDashboard').addEventListener('click',()=>showDashboard(getSaved()));
 document.getElementById('backToHome').addEventListener('click',()=>showHome(getSaved()));
 document.getElementById('editDashboard').addEventListener('click',()=>openEditor(getSaved()));
+document.getElementById('createAnother').addEventListener('click',()=>{
+ const note=document.getElementById('newDashboardNote');
+ note.style.display=note.style.display==='block'?'none':'block';
+ if(note.style.display==='block'){
+  const proceed=document.createElement('button');
+  proceed.type='button';proceed.textContent='Continue to New Dashboard';proceed.style.marginTop='10px';
+  proceed.addEventListener('click',()=>openEditor(null));
+  note.appendChild(proceed);
+ }
+});
 document.getElementById('deleteDashboard').addEventListener('click',()=>document.getElementById('deleteConfirm').classList.add('open'));
 document.getElementById('keepDashboard').addEventListener('click',()=>document.getElementById('deleteConfirm').classList.remove('open'));
 document.getElementById('confirmDelete').addEventListener('click',()=>{
