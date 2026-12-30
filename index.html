@@ -382,19 +382,34 @@ function cloudWorkspacePayload(data,user){
   dashboard_config:{purpose:data.purpose||'',modules:Array.isArray(data.modules)?data.modules:[],language:data.language||'English',client_updated_at:data._updatedAt||new Date().toISOString(),schema_version:1,module_records:data._moduleRecords||{}},
   updated_at:new Date().toISOString()};
 }
+let workspaceSyncQueue=Promise.resolve();
 async function syncWorkspaceToCloud(data){
  if(!cloudClient||!cloudUser||!data)return;
- if(!navigator.onLine){setCloudStatus('अफलाइन: यो डिभाइसमा सुरक्षित भयो, इन्टरनेट आएपछि सिंक हुनेछ।');return;}
- setCloudStatus('क्लाउडमा सिंक हुँदैछ…');
- try{
-  const local=localWorkspace({...data,cloudId:data.cloudId||('sajilohub_'+cloudUser.id+'_'+data.id)},false);
-  const {error}=await cloudClient.from('sajilohub_organizations').upsert(cloudWorkspacePayload(local,cloudUser),{onConflict:'id'});
-  if(error)throw error;
-  setCloudStatus('सिंक भयो · यो डिभाइस र क्लाउडमा सुरक्षित छ');
- }catch(error){
-  console.error('SajiloHub cloud sync:',error);
-  setCloudStatus('स्थानीय रूपमा सुरक्षित · क्लाउड सिंक बाँकी छ');
- }
+ const queuedData=JSON.parse(JSON.stringify(data));
+ const runSave=async()=>{
+  if(!cloudClient||!cloudUser)return;
+  if(!navigator.onLine){setCloudStatus('अफलाइन: यो डिभाइसमा सुरक्षित भयो, इन्टरनेट आएपछि सिंक हुनेछ।');return;}
+  setCloudStatus('क्लाउडमा सुरक्षित हुँदैछ…');
+  try{
+   const local=localWorkspace({...queuedData,cloudId:queuedData.cloudId||('sajilohub_'+cloudUser.id+'_'+queuedData.id)},false);
+   const payload=cloudWorkspacePayload(local,cloudUser);
+   const {error:backupError}=await cloudClient.from('sajilohub_workspace_revisions').insert({
+    organization_id:payload.id,owner_id:cloudUser.id,name:payload.name,
+    business_type:payload.business_type,logo:payload.logo,dashboard_config:payload.dashboard_config
+   });
+   if(backupError)throw backupError;
+   const {error}=await cloudClient.from('sajilohub_organizations').upsert(payload,{onConflict:'id'});
+   if(error)throw error;
+   setCloudStatus('क्लाउडमा सुरक्षित · version backup सहित');
+  }catch(error){
+   console.error('SajiloHub cloud sync:',error);
+   setCloudStatus('स्थानीय रूपमा सुरक्षित · क्लाउड सिंक बाँकी छ');
+   throw error;
+  }
+ };
+ const next=workspaceSyncQueue.then(runSave,runSave);
+ workspaceSyncQueue=next.catch(()=>{});
+ return next;
 }
 async function applyCloudWorkspace(row){
  if(!row||!row.dashboard_config)return;
