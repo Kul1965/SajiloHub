@@ -522,6 +522,7 @@ const moduleDescriptions={
  Shop:'POS billing, products, purchases, stock and daily sales.',
  Customers:'Customer profiles, purchase history, bills and loyalty benefits.',
  Shareholders:'Shareholder registration, ownership, share certificates and statements.',
+ 'Owner Capital':'Owner contributions, purpose, payment details and capital ledger.',
  Investment:'Owner capital, new investments, receipts and investment ledger.',
  'Share Return':'Share return requests, owner approval, share transfers and exit records.',
  Accounts:'Income, expenses, profit and loss, and approved profit distributions.',
@@ -532,6 +533,7 @@ const moduleItems=[
  {name:'Shop',detail:'POS billing, products, inventory, purchases and daily sales.'},
  {name:'Customers',detail:'Customer profiles, bills, purchase history and loyalty benefits.'},
  {name:'Shareholders',detail:'Registration, ownership percentage, share certificates and statements.'},
+ {name:'Owner Capital',detail:'Owner contributions, purpose, payment details and capital ledger.'},
  {name:'Investment',detail:'Owner investment, new capital received, receipts and ledger.'},
  {name:'Share Return',detail:'Return requests, owner approval, share transfer and exit records.'},
  {name:'Accounts',detail:'Income, expenses, profit and loss, and approved profit distribution.'},
@@ -577,7 +579,7 @@ function showDashboard(data){
  const grid=document.getElementById('viewModules');
  grid.replaceChildren();
  if(data.modules.length){
-  const moduleIcons={Home:'🏠',Shop:'🛍️',Customers:'👥',Shareholders:'🤝',Investment:'💰','Share Return':'📈',Accounts:'🧾',Settings:'⚙️'};
+  const moduleIcons={Home:'🏠',Shop:'🛍️',Customers:'👥',Shareholders:'🤝','Owner Capital':'🏦',Investment:'💰','Share Return':'📈',Accounts:'🧾',Settings:'⚙️'};
   data.modules.forEach(name=>{
    const card=document.createElement('button');card.type='button';card.className='view-module';card.dataset.module=name;
    const icon=document.createElement('div');icon.className='view-module-icon';icon.setAttribute('aria-hidden','true');icon.textContent=moduleIcons[name]||'📂';
@@ -599,6 +601,7 @@ const moduleDefinitions={
  Customers:{description:'Customer profiles, registration & purchase details.',fields:[['Customer name','text','name',true],['Phone number','tel','phone',true],['Date','date','date'],['Customer photo','file','photo'],['Address','text','address'],['Notes','text','notes']]},
  Staff:{description:'Register and manage staff members.',fields:[['Staff name','text','name',true],['Phone number','tel','phone',true],['Role / Position','text','role'],['Joining date','date','date'],['Staff photo','file','photo'],['Address / Notes','text','notes']]},
  Shareholders:{description:'Choose a registered customer, enter the investment amount, and automatically track shares and today’s value.',fields:[]},
+ 'Owner Capital':{description:'Record owner capital, purpose and payment details.',fields:[]},
  Investment:{description:'Record capital and investment received.',fields:[['Investor name','text','name',true],['Amount received (₹)','number','amount',true],['Date','date','date'],['Payment method','text','method'],['Note','text','note']]},
  'Share Return':{description:'Record share-return requests for review and approval.',fields:[['Shareholder name','text','name',true],['Shares requested','number','shares',true],['Amount requested (₹)','number','amount'],['Request date','date','date'],['Notes','text','notes']]},
  Accounts:{description:'Record business income and expenses.',fields:[['Entry type','select','entryType',true,['Income','Expense']],['Category','text','category',true],['Amount (₹)','number','amount',true],['Date','date','date'],['Description','text','description']]},
@@ -637,7 +640,7 @@ function renderModulePage(name){
  dashboardView.remove();
  modulePage.classList.add('open');modulePage.style.display='block';
  const definition=moduleDefinitions[name]||{description:'Manage '+name+'.',fields:[['Name','text','name',true],['Notes','text','notes']]};
- const moduleTitleIcons={Home:'🏠',Shop:'🛍️',Customers:'👥',Shareholders:'🤝',Investment:'💰','Share Return':'📈',Accounts:'🧾',Settings:'⚙️'};
+ const moduleTitleIcons={Home:'🏠',Shop:'🛍️',Customers:'👥',Shareholders:'🤝','Owner Capital':'🏦',Investment:'💰','Share Return':'📈',Accounts:'🧾',Settings:'⚙️'};
  document.getElementById('modulePageTitle').textContent=(moduleTitleIcons[name]||'📂')+' '+(name==='Customers'?'Customer व्यवस्थापन':name==='Shareholders'?'Share Holder व्यवस्थापन':name+' व्यवस्थापन');
  document.getElementById('modulePageDescription').textContent=definition.description;
  modulePageBody.replaceChildren();
@@ -662,7 +665,7 @@ function renderModulePage(name){
   root.appendChild(stats);
   const quickTitle=document.createElement('h3');quickTitle.className='home-section-title';quickTitle.textContent='Quick Access';root.appendChild(quickTitle);
   const quick=document.createElement('div');quick.className='home-quick-links';
-  const quickItems=[['🛍️','Shop'],['👥','Customers'],['🤝','Shareholders'],['💰','Investment'],['📈','Share Return'],['🧾','Accounts'],['⚙️','Settings']];
+  const quickItems=[['🛍️','Shop'],['👥','Customers'],['🤝','Shareholders'],['🏦','Owner Capital'],['💰','Investment'],['📈','Share Return'],['🧾','Accounts'],['⚙️','Settings']];
   quickItems.forEach(([icon,target])=>{const button=document.createElement('button');button.type='button';button.className='home-quick-button';const symbol=document.createElement('span');symbol.textContent=icon;const label=document.createElement('strong');label.textContent=target;button.append(symbol,label);button.dataset.module=target;button.setAttribute('aria-label','Open '+target+' management page');button.addEventListener('click',()=>renderModulePage(target));quick.appendChild(button);});
   root.appendChild(quick);
   const activityTitle=document.createElement('h3');activityTitle.className='home-section-title';activityTitle.textContent='Recent Activity';root.appendChild(activityTitle);
@@ -821,7 +824,19 @@ function renderModulePage(name){
   renderCustomers();return;
  }
 
- if(name==='Shareholders'){
+ if(name==='Owner Capital'){
+  const add=document.createElement('button');add.type='button';add.className='customer-add-button';add.textContent='＋ Add Owner Capital';pageActions.insertBefore(add,backButton);
+  const summary=document.createElement('div');summary.className='shareholder-rate-panel';const total=document.createElement('strong');const shares=document.createElement('small');const rate=document.createElement('small');summary.append(total,shares,rate);
+  const headingRow=document.createElement('div');headingRow.className='customer-list-heading';const label=document.createElement('strong');label.textContent='Owner Capital Ledger';const count=document.createElement('span');headingRow.append(label,count);const records=document.createElement('div');records.className='module-records';
+  const overlay=document.createElement('div');overlay.className='customer-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');const panel=document.createElement('div');panel.className='customer-overlay-panel';const head=document.createElement('div');head.className='customer-overlay-header';const title=document.createElement('h3');title.className='customer-form-heading';title.textContent='Add Owner Capital';const close=document.createElement('button');close.type='button';close.className='customer-overlay-close';close.textContent='×';head.append(title,close);const formNode=document.createElement('form');formNode.className='module-form';const fields=[['Amount added (₹)','number','amount',true],['Date','date','date',true],['Purpose / where money is used','text','purpose',true],['Payment method','select','method',false,['Cash','Bank transfer','UPI','Other']],['Reference / notes','text','note']];fields.forEach(f=>formNode.appendChild(makeModuleField(f)));const preview=document.createElement('div');preview.className='shareholder-preview';const actions=document.createElement('div');actions.className='customer-form-actions';const save=document.createElement('button');save.type='submit';save.className='module-submit';save.textContent='Save Capital';const cancel=document.createElement('button');cancel.type='button';cancel.className='customer-cancel';cancel.textContent='Cancel';actions.append(save,cancel);formNode.append(preview,actions);panel.append(head,formNode);overlay.append(panel);modulePageBody.append(summary,headingRow,records,overlay);
+  let editId=null;const money=v=>'₹'+(Number(v)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+  function previewRate(){const info=rateInfo(getSaved());preview.textContent='Current share rate: '+money(info.rate)+' · Estimated shares: '+Math.floor((Number(formNode.elements.amount.value)||0)/info.rate).toLocaleString('en-IN');}
+  function closeForm(){overlay.classList.remove('open');formNode.reset();editId=null;title.textContent='Add Owner Capital';save.textContent='Save Capital';previewRate();}
+  function openForm(item){editId=item?.id||null;fields.forEach(f=>{const input=formNode.elements[f[2]];if(input)input.value=item?.[f[2]]||(f[2]==='date'?new Date().toISOString().slice(0,10):'');});title.textContent=item?'Edit Owner Capital':'Add Owner Capital';save.textContent=item?'Update Capital':'Save Capital';overlay.classList.add('open');previewRate();}
+  function render(){const d=getSaved(),info=rateInfo(d),items=getModuleRecords(d,'Owner Capital');total.textContent='Owner capital total: '+money(info.base+info.ownerAdded);shares.textContent='Owner shares: '+info.ownerShares.toLocaleString('en-IN');rate.textContent='Current share rate: '+money(info.rate);count.textContent=items.length+' entries';records.replaceChildren();if(!items.length){const empty=document.createElement('div');empty.className='module-empty';empty.textContent='Initial owner capital: ₹10,00,000. No additional capital entries yet.';records.append(empty);return;}[...items].reverse().forEach(item=>{const card=document.createElement('article');card.className='customer-record';const top=document.createElement('div');top.className='customer-record-top';const identity=document.createElement('div');identity.className='customer-identity';const avatar=document.createElement('span');avatar.className='customer-avatar';avatar.textContent='🏦';const infoBox=document.createElement('div');const name=document.createElement('strong');name.textContent=money(item.amount)+' · '+item.purpose;const meta=document.createElement('small');meta.textContent=item.date+' · '+item.method;infoBox.append(name,meta);identity.append(avatar,infoBox);top.append(identity);card.append(top);const detail=document.createElement('div');detail.className='customer-details';detail.hidden=true;[['Amount',money(item.amount)],['Date',item.date],['Purpose',item.purpose],['Payment method',item.method],['Reference / notes',item.note],['Rate at entry',money(item.rate)],['Owner shares added',Number(item.shares||0).toLocaleString('en-IN')]].forEach(([k,v])=>{const line=document.createElement('div');line.className='customer-detail-line';const a=document.createElement('span');a.textContent=k;const b=document.createElement('strong');b.textContent=v||'—';line.append(a,b);detail.append(line);});card.append(detail);const buttons=document.createElement('div');buttons.className='customer-actions';const view=document.createElement('button');view.type='button';view.className='customer-action-view';view.textContent='View';const edit=document.createElement('button');edit.type='button';edit.className='customer-action-edit';edit.textContent='Edit';const del=document.createElement('button');del.type='button';del.className='customer-action-delete';del.textContent='Delete';buttons.append(view,edit,del);card.append(buttons);view.onclick=()=>{detail.hidden=!detail.hidden;view.textContent=detail.hidden?'View':'Hide';};edit.onclick=()=>openForm(item);del.onclick=async()=>{if(!confirm('Delete this owner capital entry? Share rate and owner shares will recalculate.'))return;const cur=getSaved();const updated={...cur,_moduleRecords:{...(cur._moduleRecords||{}),'Owner Capital':getModuleRecords(cur,'Owner Capital').filter(x=>x.id!==item.id)},_updatedAt:new Date().toISOString()};localWorkspace(updated);render();await syncWorkspaceToCloud(updated);};records.append(card);});}
+  add.onclick=()=>openForm();close.onclick=closeForm;cancel.onclick=closeForm;overlay.onclick=e=>{if(e.target===overlay)closeForm();};formNode.elements.amount.addEventListener('input',previewRate);formNode.onsubmit=async e=>{e.preventDefault();const cur=getSaved(),amount=Number(formNode.elements.amount.value);if(amount<=0){alert('Enter a valid amount.');return;}const old=getModuleRecords(cur,'Owner Capital').find(x=>x.id===editId);const rate=old?.rate||rateInfo(cur).rate;const item={...(old||{}),id:editId||Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),amount,date:formNode.elements.date.value,purpose:formNode.elements.purpose.value.trim(),method:formNode.elements.method.value,note:formNode.elements.note.value.trim(),rate,shares:old?.shares??Math.floor(amount/rate),createdAt:old?.createdAt||new Date().toISOString()};const arr=getModuleRecords(cur,'Owner Capital');const next=editId?arr.map(x=>x.id===editId?item:x):[...arr,item];const updated={...cur,_moduleRecords:{...(cur._moduleRecords||{}),'Owner Capital':next},_updatedAt:new Date().toISOString()};localWorkspace(updated);closeForm();render();await syncWorkspaceToCloud(updated);};render();return;
+ }
+if(name==='Shareholders'){
   const addButton=document.createElement('button');addButton.type='button';addButton.className='customer-add-button';addButton.textContent='＋ Add Shareholder';pageActions.insertBefore(addButton,backButton);
   const intro=document.createElement('div');intro.className='shareholder-rate-panel';
   const rateTitle=document.createElement('span');rateTitle.textContent='Today’s Share Rate';
@@ -847,15 +862,19 @@ function renderModulePage(name){
   function shareholderContributions(record){if(Array.isArray(record.contributions))return record.contributions;const amount=Number(record.amount)||0;const shares=Number(record.shares)||0;return amount>0?[{id:'legacy-'+record.id,amount,rate:shares>0?amount/shares:100,shares,date:record.date||record.createdAt||new Date().toISOString(),legacy:true}]:[];}
   function normalizedContributions(record){let balance=0;return shareholderContributions(record).map(item=>{const amount=Number(item.amount)||0;const rate=Math.max(.01,Number(item.rate)||100);const available=balance+amount;const shares=Math.floor(available/rate+1e-9);balance=available-shares*rate;return {...item,amount,rate,shares,balanceAfter:balance};});}
   function rateInfo(data){
-   const base=startingCapital(data),baseRate=100,ownerShares=base/baseRate;
+   const base=startingCapital(data),baseRate=100;
+   const ownerEntries=getModuleRecords(data,'Owner Capital');
+   const ownerAdded=ownerEntries.reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+   const ownerAddedShares=ownerEntries.reduce((sum,item)=>sum+(Number(item.shares)||0),0);
+   const ownerShares=base/baseRate+ownerAddedShares;
    const all=getModuleRecords(data,'Shareholders').flatMap(normalizedContributions);
    const contributed=all.reduce((sum,item)=>sum+(Number(item.amount)||0),0);
    const issued=all.reduce((sum,item)=>sum+(Number(item.shares)||0),0);
    const accounts=getModuleRecords(data,'Accounts');
    const net=accounts.reduce((sum,item)=>sum+(String(item.entryType).toLowerCase()==='income'?(Number(item.amount)||0):String(item.entryType).toLowerCase()==='expense'?-(Number(item.amount)||0):0),0);
-   const valuation=Math.max(0,base+net+contributed);
+   const valuation=Math.max(0,base+ownerAdded+net+contributed);
    const rate=valuation/Math.max(1,ownerShares+issued);
-   return {base,baseRate,ownerShares,contributed,issued,net,valuation,rate:Math.max(0.01,rate)};
+   return {base,ownerAdded,baseRate,ownerShares,ownerAddedShares,contributed,issued,net,valuation,rate:Math.max(0.01,rate)};
   }
   function fillCustomerOptions(selectedId=''){
    const customers=getModuleRecords(getSaved(),'Customers');customerSelect.replaceChildren();
@@ -1002,7 +1021,7 @@ function openEditor(data){
   document.getElementById('dashboardType').value=data.type||'';
   document.getElementById('purpose').value=data.purpose||'';
   document.getElementById('language').value=data.language||'English';
-  const builtIn=['Customers','Staff','Delivery Boy','Products','Sales','Accounts','Reports','Attendance','Inventory','Home','Shop','Shareholders','Investment','Share Return','Settings'];
+  const builtIn=['Customers','Staff','Delivery Boy','Products','Sales','Accounts','Reports','Attendance','Inventory','Home','Shop','Shareholders','Owner Capital','Investment','Share Return','Settings'];
   grid.querySelectorAll('input[name="modules"]').forEach(box=>box.checked=savedModules.includes(box.value)||box.value==='Staff'||box.value==='Delivery Boy');
   savedModules.filter(name=>!builtIn.includes(name)).forEach(name=>addModule(name,true));
  }else{
