@@ -140,6 +140,9 @@ textarea{min-height:88px;resize:vertical}
 .customer-overlay.shop-item-overlay{padding:8px 10px}
 .shop-item-panel{width:min(100%,330px);max-width:330px;max-height:calc(100dvh - 24px);padding:12px;border:2px solid #8bc8a7;border-radius:16px;background:linear-gradient(145deg,#effaf2 0%,#d9efe1 100%);box-shadow:0 12px 28px rgba(20,76,48,.24),inset 0 2px 3px rgba(255,255,255,.9)}
 .shop-item-panel .customer-overlay-header{margin-bottom:8px;gap:8px}
+.shop-item-panel .customer-overlay-header .shop-scan-sku-top{flex:0 0 auto;min-width:0;width:auto;margin:0 0 0 auto;padding:7px 9px;border:1px solid #8bc8a7;border-radius:9px;background:linear-gradient(145deg,#e5f7eb,#ccebd8);color:#175b3e;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 2px 0 rgba(23,91,62,.16)}
+.shop-item-panel .customer-overlay-header .customer-overlay-close{margin-left:2px}
+
 .shop-item-panel .customer-form-heading{font-size:17px;color:#174c35}
 .shop-item-panel .customer-overlay-close{width:32px;height:32px;min-width:32px;flex-basis:32px;font-size:20px;border-color:#8bc8a7;background:#f5fff7;color:#175b3e}
 .shop-item-panel .shop-item-form{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0}
@@ -753,7 +756,7 @@ function renderModulePage(name){
   const formHeader=document.createElement('div');formHeader.className='customer-overlay-header';const heading=document.createElement('h3');heading.className='customer-form-heading';heading.textContent='Add Product';
   const close=document.createElement('button');close.type='button';close.className='customer-overlay-close';close.textContent='×';close.setAttribute('aria-label','Close item form');formHeader.append(heading,close);
   const formNode=document.createElement('form');formNode.className='module-form shop-item-form';
-  const skuField=makeModuleField(['SKU / Barcode','text','sku']);const skuInput=skuField.querySelector('input');skuInput.placeholder='Scan or enter barcode';const scanSku=document.createElement('button');scanSku.type='button';scanSku.className='module-photo-button module-camera-button';scanSku.textContent='📷 Scan SKU';skuField.append(scanSku);
+  const skuField=makeModuleField(['SKU / Barcode','text','sku']);const skuInput=skuField.querySelector('input');skuInput.placeholder='Scan or enter barcode';const scanSku=document.createElement('button');scanSku.type='button';scanSku.className='module-photo-button module-camera-button shop-scan-sku-top';scanSku.textContent='📷 Scan SKU';formHeader.insertBefore(scanSku,close);
   const productFields=[['Product name','text','name',true],null,['Category','text','category'],['Quantity in stock','number','quantity'],['Cost price (₹)','number','cost'],['Selling price (₹)','number','price'],['Product photo','file','photo']];
   productFields.forEach(field=>formNode.appendChild(field?makeModuleField(field):skuField));
   const shopPlaceholders={name:'Product name',sku:'SKU / Barcode',category:'Category',quantity:'Qty',cost:'Cost ₹',price:'Sell ₹'};
