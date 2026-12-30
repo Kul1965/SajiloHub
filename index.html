@@ -17,7 +17,7 @@ main{width:min(100%,680px);margin:0 auto;padding:38px 0}
 h1{font-size:clamp(27px,6vw,36px);letter-spacing:-1.2px;margin:0 0 9px}
 .subtitle{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
 .dashboard-card,.setup-form{background:rgba(255,255,255,.84);border:1px solid rgba(23,107,67,.12);border-radius:22px;box-shadow:0 14px 38px rgba(28,83,54,.08)}
-.dashboard-card{width:min(100%,390px);margin:0 auto;padding:24px;text-align:center}#savedCard{cursor:pointer;text-align:left;display:flex;align-items:center;gap:15px}#savedCard:focus-visible{outline:3px solid #83cda0;outline-offset:3px}#savedCard .card-icon{flex:0 0 52px;margin:0}#savedCard h2{margin:0 0 5px;font-size:18px}#savedCard .card-copy{margin:0;font-size:12px}#savedCard:before{content:"DUKAN DASHBOARD";display:block;position:absolute;transform:translateY(-43px);font-size:10px;font-weight:800;letter-spacing:1.1px;color:#638873}#savedCard{position:relative;margin-top:30px}#savedCard .saved-actions,#savedCard #newDashboardNote,#savedCard #deleteConfirm{display:none!important}
+.dashboard-card{width:min(100%,390px);margin:0 auto;padding:24px;text-align:center}#startCard{display:none!important}main{padding-top:24px}.intro{display:none}#savedCard{width:min(100%,390px);min-height:112px;margin:0 auto;padding:25px 20px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:20px}#savedCard .card-icon,#savedCard .card-copy{display:none!important}#savedCard h2{margin:0;font-size:20px;letter-spacing:-.35px;color:var(--ink)}#savedCard:before{display:none}#savedCard{cursor:pointer;text-align:left;display:flex;align-items:center;gap:15px}#savedCard:focus-visible{outline:3px solid #83cda0;outline-offset:3px}#savedCard .card-icon{flex:0 0 52px;margin:0}#savedCard h2{margin:0 0 5px;font-size:18px}#savedCard .card-copy{margin:0;font-size:12px}#savedCard:before{content:"DUKAN DASHBOARD";display:block;position:absolute;transform:translateY(-43px);font-size:10px;font-weight:800;letter-spacing:1.1px;color:#638873}#savedCard{position:relative;margin-top:30px}#savedCard .saved-actions,#savedCard #newDashboardNote,#savedCard #deleteConfirm{display:none!important}
 .card-icon{width:54px;height:54px;margin:0 auto 17px;border-radius:17px;background:#e3f5e9;color:#176b43;display:grid;place-items:center;font-size:28px}
 h2{font-size:19px;margin:0 0 8px;letter-spacing:-.35px}
 .card-copy{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 21px}
@@ -84,16 +84,8 @@ textarea{min-height:88px;resize:vertical}
     <h1>Welcome to SajiloHub</h1>
     <p class="subtitle">A clean space. A fresh beginning.</p>
   </section>
-  <section class="dashboard-card" id="startCard" aria-label="Create a dashboard">
-    <div class="card-icon" aria-hidden="true">＋</div>
-    <h2>Create New Dashboard</h2>
-    <p class="card-copy">Tell us what you want to manage. We’ll prepare the right workspace.</p>
-    <button class="primary" type="button" id="openForm">Create New Dashboard</button>
-  </section>
   <section class="dashboard-card" id="savedCard" style="display:none" aria-live="polite" role="link" tabindex="0" aria-label="Open shop dashboard">
-    <div class="card-icon" aria-hidden="true">✓</div>
-    <h2 id="savedName"></h2>
-    <p class="card-copy" id="savedDetails"></p>
+    <h2 id="savedName">HAMISABAIKO DUKAN</h2>
   </section>
   <section class="view-page" id="dashboardView" aria-live="polite">
     <div class="view-top">
@@ -208,14 +200,12 @@ function showHome(data){
  document.getElementById('deleteConfirm').classList.remove('open');
  if(data){
   document.getElementById('savedName').textContent=data.name;
-  document.getElementById('savedDetails').textContent=data.type;
   savedCard.style.display='block';startCard.style.display='none';
   document.querySelector('.intro h1').textContent=data.name;
   document.querySelector('.subtitle').textContent='Your dashboard setup is saved on this device.';
  }else{
-  savedCard.style.display='none';startCard.style.display='block';
-  document.querySelector('.intro h1').textContent='Welcome to SajiloHub';
-  document.querySelector('.subtitle').textContent='A clean space. A fresh beginning.';
+  savedCard.style.display='block';startCard.style.display='none';
+  document.getElementById('savedName').textContent=initialDashboard.name;
  }
 }
 function showDashboard(data){
@@ -264,7 +254,6 @@ function openEditor(data){
  message.style.display='none';startCard.style.display='none';savedCard.style.display='none';dashboardView.classList.remove('open');
  form.classList.add('open');document.getElementById('dashboardName').focus();
 }
-document.getElementById('openForm').addEventListener('click',()=>openEditor(null));
 savedCard.addEventListener('click',()=>showDashboard(getSaved()));
 savedCard.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showDashboard(getSaved());}});
 document.getElementById('backToHome').addEventListener('click',()=>showHome(getSaved()));
