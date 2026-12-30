@@ -606,6 +606,7 @@ function renderDashboardCards(){
 }
 function showHome(data){
  saveCurrentPage('home');
+ const homeCards=document.querySelector('.home-card-row');if(homeCards)homeCards.style.display='';
  if(!dashboardView.isConnected)modulePage.before(dashboardView);
  modulePage.classList.remove('open');modulePage.style.display='none';dashboardView.style.display='';
  form.classList.remove('open');dashboardView.classList.remove('open');
@@ -615,6 +616,7 @@ function showHome(data){
 }
 function showDashboard(data){
  if(!data)return;
+ const homeCards=document.querySelector('.home-card-row');if(homeCards)homeCards.style.display='none';
  setActiveWorkspace(data);
  if(!dashboardView.isConnected)modulePage.before(dashboardView);
  saveCurrentPage('dashboard');
