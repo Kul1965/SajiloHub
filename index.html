@@ -79,7 +79,7 @@ textarea{min-height:88px;resize:vertical}
 #savedCard{background:linear-gradient(145deg,#36c982 0%,#15965f 100%);border:1px solid #168b59;box-shadow:0 12px 25px rgba(20,139,87,.23);margin-top:0}
 .tile-mark{width:64px;height:64px;flex:0 0 64px;border-radius:19px;display:grid;place-items:center;font-size:40px;line-height:1;white-space:nowrap}
 .create-mark,.shop-mark{background:rgba(255,255,255,.22);color:#fff;box-shadow:inset 0 1px 2px rgba(255,255,255,.3)}
-.tile-words{min-width:0}
+.tile-words{min-width:0}.inline-card-icon{display:inline-block;vertical-align:middle;margin-left:7px;font-size:27px;line-height:1;white-space:nowrap}
 .tile-words h2,#savedCard h2,#startCard h2{margin:0 0 7px;font-size:clamp(13px,3.5vw,17px);line-height:1.25;letter-spacing:-.25px;color:#fff}
 .tile-words p{margin:0;font-size:12px;font-weight:750;letter-spacing:.1px;color:#fff}
 #startCard:focus-visible,#savedCard:focus-visible{outline:3px solid #f7d45b;outline-offset:3px}
@@ -98,9 +98,9 @@ textarea{min-height:88px;resize:vertical}
     <p class="subtitle">A clean space. A fresh beginning.</p>
   </section>
   <div class="home-card-row">
-<section class="dashboard-card" id="startCard" role="button" tabindex="0" aria-label="Create New Dashboard"><div class="tile-mark create-mark" aria-hidden="true">🧩</div><div class="tile-words"><h2>Create New Dashboard</h2><p>नयाँ ड्यासबोर्ड बनाउनुहोस्</p></div></section>
+<section class="dashboard-card" id="startCard" role="button" tabindex="0" aria-label="Create New Dashboard"><div class="tile-words"><h2>Create New Dashboard <span class="inline-card-icon">🧩</span></h2><p>नयाँ ड्यासबोर्ड बनाउनुहोस्</p></div></section>
   <section class="dashboard-card" id="savedCard" style="display:none" aria-live="polite" role="link" tabindex="0" aria-label="Open shop dashboard">
-    <div class="tile-mark shop-mark" aria-hidden="true">🛒🛍️</div><div class="tile-words"><h2 id="savedName">HAMISABAIKO DUKAN</h2><p>दुकान व्यवस्थापन</p></div>
+    <div class="tile-words"><h2><span id="savedName">HAMISABAIKO DUKAN</span> <span class="inline-card-icon">🛒🛍️</span></h2><p>दुकान व्यवस्थापन</p></div>
   </section>
   </div>
   <section class="view-page" id="dashboardView" aria-live="polite">
