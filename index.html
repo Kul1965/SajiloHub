@@ -17,6 +17,18 @@ header{width:calc(100% + 36px);max-width:none;margin:0 -18px;padding:20px 34px;d
 @media(max-width:420px){.brand-tagline{font-size:11px}}
 .brand{font-size:21px;font-weight:800;letter-spacing:-.6px}
 main{width:min(100%,680px);margin:0 auto;padding:38px 0}
+.cloud-panel{width:min(100%,960px);margin:12px auto 0;padding:12px 14px;border:1px solid rgba(23,107,67,.16);border-radius:15px;background:rgba(255,255,255,.72);box-shadow:0 4px 12px rgba(28,83,54,.07)}
+.cloud-status-row,.cloud-signed-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#cloudStatus{font-size:12px;font-weight:750;color:#285d40;line-height:1.4}
+#cloudAccount,#cloudSignedEmail{font-size:11px;color:#557563;overflow-wrap:anywhere}
+.cloud-auth-grid{display:grid;grid-template-columns:1fr 1fr auto auto;gap:7px;margin-top:9px}
+.cloud-auth-grid input{min-width:0;width:100%;border:1px solid #cfe2d5;background:#fbfefc;border-radius:9px;padding:10px;font:inherit;font-size:12px;color:var(--ink)}
+.cloud-auth-grid button,.cloud-signed-row button{padding:9px 12px;border-radius:9px;font-size:11px;white-space:nowrap;box-shadow:0 2px 0 #a87922,0 4px 7px rgba(100,69,12,.12)}
+.cloud-auth-grid .cloud-register,.cloud-signed-row .cloud-register{background:#f4e7c3;color:#674a12}
+.cloud-signed-row{margin-top:8px}
+@media(max-width:520px){.cloud-auth-grid{grid-template-columns:1fr 1fr}.cloud-auth-grid button{width:100%}}
+@media(max-width:360px){.cloud-auth-grid{grid-template-columns:1fr}}
+
 .intro{text-align:center;margin-bottom:25px}
 h1{font-size:clamp(27px,6vw,36px);letter-spacing:-1.2px;margin:0 0 9px}
 .subtitle{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
@@ -105,6 +117,7 @@ textarea{min-height:88px;resize:vertical}
 .home-mini-action:active{transform:translateY(2px);box-shadow:0 1px 0 #a87922,0 2px 4px rgba(100,69,12,.15)}
 @media(max-width:420px){.home-card-row{gap:9px}#startCard,#savedCard{min-height:76px;padding:11px 14px;gap:10px;border-radius:15px}.tile-mark{width:58px;height:58px;flex-basis:58px;font-size:32px}.tile-words h2,#savedCard h2,#startCard h2{font-size:15px}.inline-card-icon{font-size:24px}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 </head>
 <body>
 <header>
@@ -115,6 +128,22 @@ textarea{min-height:88px;resize:vertical}
     <div class="brand-tagline">तपाईंको व्यवसाय, सजिलो व्यवस्थापन</div>
   </div>
 </header>
+<section class="cloud-panel" aria-label="Cloud sync account">
+  <div class="cloud-status-row">
+    <span id="cloudStatus">स्थानीय रूपमा सुरक्षित · क्लाउड सिंकका लागि लगइन गर्नुहोस्</span>
+    <span id="cloudAccount" hidden></span>
+  </div>
+  <div class="cloud-auth-grid" id="cloudAuthControls">
+    <input id="cloudEmail" type="email" autocomplete="email" placeholder="ईमेल ठेगाना" aria-label="ईमेल ठेगाना">
+    <input id="cloudPassword" type="password" autocomplete="current-password" minlength="8" placeholder="पासवर्ड (कम्तीमा ८ अक्षर)" aria-label="पासवर्ड">
+    <button type="button" id="cloudLogin">लगइन</button>
+    <button type="button" class="cloud-register" id="cloudRegister">नयाँ खाता</button>
+  </div>
+  <div class="cloud-signed-row" id="cloudSignedControls" hidden>
+    <span id="cloudSignedEmail"></span>
+    <button type="button" class="cloud-register" id="cloudSignOut">लगआउट</button>
+  </div>
+</section>
 <main>
   <section class="intro">
     <h1>Welcome to SajiloHub</h1>
@@ -212,6 +241,127 @@ const savedCard=document.getElementById('savedCard');
 const dashboardView=document.getElementById('dashboardView');
 const message=document.getElementById('formMessage');
 const storageKey='sajilohub_dashboard_setup_v1';
+const SUPABASE_URL='https://jmxmtavjfyfgkktpqcuq.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_pMeFT27dotym46DqNYbcGg_V4e-l654';
+const cloudClient=window.supabase&&window.supabase.createClient
+ ? window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}})
+ : null;
+let cloudUser=null;
+let workspaceChannel=null;
+function setCloudStatus(text){const el=document.getElementById('cloudStatus');if(el)el.textContent=text;}
+function updateCloudAuthUI(user){
+ const controls=document.getElementById('cloudAuthControls');
+ const signed=document.getElementById('cloudSignedControls');
+ const email=document.getElementById('cloudSignedEmail');
+ if(user){controls.hidden=true;signed.hidden=false;email.textContent=user.email||'Signed in';}
+ else{controls.hidden=false;signed.hidden=true;}
+}
+function localWorkspace(data){
+ const value={...data,_updatedAt:data._updatedAt||new Date().toISOString()};
+ localStorage.setItem(storageKey,JSON.stringify(value));
+ return value;
+}
+function cloudWorkspacePayload(data,user){
+ return {id:'sajilohub_'+user.id,owner_id:user.id,name:data.name,business_type:data.type||'Business',
+  logo:localStorage.getItem(logoStorageKey)||null,
+  dashboard_config:{purpose:data.purpose||'',modules:Array.isArray(data.modules)?data.modules:[],language:data.language||'English',client_updated_at:data._updatedAt||new Date().toISOString(),schema_version:1},
+  updated_at:new Date().toISOString()};
+}
+async function syncWorkspaceToCloud(data){
+ if(!cloudClient||!cloudUser||!data)return;
+ if(!navigator.onLine){setCloudStatus('अफलाइन: यो डिभाइसमा सुरक्षित भयो, इन्टरनेट आएपछि सिंक हुनेछ।');return;}
+ try{
+  const local=localWorkspace(data);
+  const {error}=await cloudClient.from('sajilohub_organizations').upsert(cloudWorkspacePayload(local,cloudUser),{onConflict:'id'});
+  if(error)throw error;
+  setCloudStatus('सिंक भयो · यो डिभाइस र क्लाउडमा सुरक्षित छ');
+ }catch(error){
+  console.error('SajiloHub cloud sync:',error);
+  setCloudStatus('स्थानीय रूपमा सुरक्षित · क्लाउड सिंक बाँकी छ');
+ }
+}
+async function applyCloudWorkspace(row){
+ if(!row||!row.dashboard_config)return;
+ const config=row.dashboard_config;
+ const remote={name:row.name,type:row.business_type||'Business',purpose:config.purpose||'',modules:Array.isArray(config.modules)?config.modules:[],language:config.language||'English',_updatedAt:config.client_updated_at||row.updated_at||new Date().toISOString()};
+ const local=getSaved();
+ const remoteTime=Date.parse(remote._updatedAt)||0;
+ const localTime=local?(Date.parse(local._updatedAt)||0):0;
+ if(!local||remoteTime>localTime){
+  localStorage.setItem(storageKey,JSON.stringify(remote));
+  if(row.logo){localStorage.setItem(logoStorageKey,row.logo);showBrandLogo(row.logo);}
+  showHome(remote);
+  setCloudStatus('क्लाउडबाट नयाँ डाटा यस डिभाइसमा आयो');
+ }else if(localTime>remoteTime){
+  await syncWorkspaceToCloud(local);
+ }else{
+  setCloudStatus('सिंक भयो · यो डिभाइस र क्लाउडमा सुरक्षित छ');
+ }
+}
+async function loadAndSyncWorkspace(user){
+ cloudUser=user;updateCloudAuthUI(user);
+ if(!navigator.onLine){setCloudStatus('अफलाइन: स्थानीय डाटा उपलब्ध छ, अनलाइन भएपछि सिंक हुनेछ।');return;}
+ setCloudStatus('क्लाउड डाटा जाँच हुँदैछ…');
+ try{
+  const {data,error}=await cloudClient.from('sajilohub_organizations').select('id,name,business_type,logo,dashboard_config,updated_at').eq('owner_id',user.id).maybeSingle();
+  if(error)throw error;
+  if(data)await applyCloudWorkspace(data);
+  else await syncWorkspaceToCloud(getSaved());
+  if(!workspaceChannel){
+   workspaceChannel=cloudClient.channel('sajilohub-workspace-'+user.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'sajilohub_organizations',filter:'owner_id=eq.'+user.id},payload=>{
+      if(payload.new&&payload.new.owner_id===user.id)applyCloudWorkspace(payload.new);
+    }).subscribe();
+  }
+ }catch(error){
+  console.error('SajiloHub cloud load:',error);
+  setCloudStatus('क्लाउड जोडिन सकेन · स्थानीय डाटा सुरक्षित छ');
+ }
+}
+async function initializeCloudSync(){
+ if(!cloudClient){setCloudStatus('क्लाउड लाइब्रेरी लोड भएन · स्थानीय मोड चलिरहेको छ');return;}
+ const {data,error}=await cloudClient.auth.getSession();
+ if(error)console.warn(error);
+ if(data&&data.session)await loadAndSyncWorkspace(data.session.user);
+ else{cloudUser=null;updateCloudAuthUI(null);setCloudStatus(navigator.onLine?'स्थानीय रूपमा सुरक्षित · क्लाउडका लागि लगइन गर्नुहोस्':'अफलाइन: स्थानीय रूपमा सुरक्षित');}
+ cloudClient.auth.onAuthStateChange((event,session)=>{
+  setTimeout(()=>{
+   if(session)loadAndSyncWorkspace(session.user);
+   else{cloudUser=null;workspaceChannel=null;updateCloudAuthUI(null);setCloudStatus('स्थानीय रूपमा सुरक्षित · क्लाउडका लागि लगइन गर्नुहोस्');}
+  },0);
+ });
+}
+document.getElementById('cloudLogin').addEventListener('click',async()=>{
+ if(!cloudClient){setCloudStatus('क्लाउड लाइब्रेरी उपलब्ध छैन');return;}
+ const email=document.getElementById('cloudEmail').value.trim();
+ const password=document.getElementById('cloudPassword').value;
+ if(!email||password.length<8){setCloudStatus('ईमेल र कम्तीमा ८ अक्षरको पासवर्ड राख्नुहोस्');return;}
+ setCloudStatus('लगइन हुँदैछ…');
+ const {error}=await cloudClient.auth.signInWithPassword({email,password});
+ setCloudStatus(error?'लगइन भएन: '+error.message:'लगइन सफल');
+});
+document.getElementById('cloudRegister').addEventListener('click',async()=>{
+ if(!cloudClient){setCloudStatus('क्लाउड लाइब्रेरी उपलब्ध छैन');return;}
+ const email=document.getElementById('cloudEmail').value.trim();
+ const password=document.getElementById('cloudPassword').value;
+ if(!email||password.length<8){setCloudStatus('ईमेल र कम्तीमा ८ अक्षरको पासवर्ड राख्नुहोस्');return;}
+ setCloudStatus('नयाँ खाता बनाउँदैछ…');
+ const {data,error}=await cloudClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.href.split('#')[0]}});
+ if(error)setCloudStatus('खाता बनेन: '+error.message);
+ else if(data.session)setCloudStatus('खाता बन्यो · क्लाउड सिंक सुरु भयो');
+ else setCloudStatus('खाता बन्यो · ईमेलमा आएको पुष्टि लिंक खोल्नुहोस्, त्यसपछि लगइन गर्नुहोस्');
+});
+document.getElementById('cloudSignOut').addEventListener('click',async()=>{
+ if(!cloudClient)return;
+ const {error}=await cloudClient.auth.signOut();
+ if(error)setCloudStatus('लगआउट भएन: '+error.message);
+});
+window.addEventListener('online',()=>{
+ if(cloudUser)syncWorkspaceToCloud(getSaved());
+ else setCloudStatus('इन्टरनेट आयो · क्लाउडका लागि लगइन गर्नुहोस्');
+});
+window.addEventListener('offline',()=>setCloudStatus('अफलाइन: स्थानीय रूपमा सुरक्षित · इन्टरनेट आएपछि सिंक हुनेछ'));
+
 const logoPicker=document.getElementById('logoPicker');
 const logoFile=document.getElementById('logoFile');
 const logoStorageKey='sajilohub_brand_logo_v1';
@@ -270,6 +420,7 @@ logoFile.addEventListener('change',async()=>{
   const result=await compressLogoUnder50KB(file);
   localStorage.setItem(logoStorageKey,result.dataUrl);
   showBrandLogo(result.dataUrl);
+  await syncWorkspaceToCloud(getSaved());
   alert('लोगो ५० KB भन्दा कममा सुरक्षित भयो।');
  }catch(error){
   alert(error.message==='size'?'फोटो ५० KB भन्दा कम बनाउन सकिएन। अर्को फोटो छान्नुहोस्।':'लोगो सुरक्षित हुन सकेन। फेरि प्रयास गर्नुहोस्।');
@@ -377,7 +528,9 @@ document.getElementById('keepDashboard').addEventListener('click',()=>document.g
 document.getElementById('confirmDelete').addEventListener('click',()=>{
  localStorage.removeItem(storageKey);showHome(null);
 });
-document.getElementById('cancelForm').addEventListener('click',()=>{form.classList.remove('open');showHome(getSaved());message.style.display='none';});
+document.getElementById('cancelForm').addEventListener('click',()=>{form.classList.remove('open');showHome(getSaved());
+initializeCloudSync();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline cache registration failed:',error));}message.style.display='none';});
 document.getElementById('addFeature').addEventListener('click',()=>{
  const input=document.getElementById('newFeature');const name=input.value.trim();
  if(!name){input.focus();return;}
@@ -386,12 +539,12 @@ document.getElementById('addFeature').addEventListener('click',()=>{
  addModule(name,true);input.value='';input.focus();
 });
 document.getElementById('newFeature').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();document.getElementById('addFeature').click();}});
-form.addEventListener('submit',event=>{
+form.addEventListener('submit',async event=>{
  event.preventDefault();if(!form.reportValidity())return;
  const data=new FormData(form);
- const dashboard={name:data.get('dashboardName').trim(),type:data.get('dashboardType'),purpose:data.get('purpose').trim(),modules:data.getAll('modules'),language:data.get('language')};
- try{localStorage.setItem(storageKey,JSON.stringify(dashboard));showHome(dashboard);}
- catch(error){message.textContent='Could not save on this device. Please check browser storage settings and try again.';message.style.display='block';}
+ const dashboard={name:data.get('dashboardName').trim(),type:data.get('dashboardType'),purpose:data.get('purpose').trim(),modules:data.getAll('modules'),language:data.get('language'),_updatedAt:new Date().toISOString()};
+ try{localWorkspace(dashboard);showHome(dashboard);await syncWorkspaceToCloud(dashboard);}
+ catch(error){message.textContent='यो डिभाइसमा सुरक्षित हुन सकेन। Storage settings जाँच गर्नुहोस्।';message.style.display='block';}
 });
 if(!getSaved()){
  try{localStorage.setItem(storageKey,JSON.stringify(initialDashboard));}catch(error){}
