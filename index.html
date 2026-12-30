@@ -82,6 +82,13 @@ textarea{min-height:88px;resize:vertical}
 .tile-words{min-width:0}.inline-card-icon{display:inline-block;vertical-align:middle;margin-left:6px;font-size:26px;line-height:1;white-space:nowrap}
 .tile-words h2,#savedCard h2,#startCard h2{margin:0 0 7px;font-size:clamp(13px,3.5vw,17px);line-height:1.25;letter-spacing:-.25px;color:#fff}
 .tile-words p{margin:0;font-size:12px;font-weight:750;letter-spacing:.1px;color:#fff}
+.home-card-actions{display:flex;align-items:center;gap:7px;margin-top:10px;flex-wrap:wrap}
+.home-mini-action{padding:7px 11px;border-radius:9px;background:rgba(255,255,255,.94);color:#176b43;font-size:11px;line-height:1.1;font-weight:800;box-shadow:none}
+.home-mini-action:active{transform:scale(.97)}
+.home-mini-delete{background:rgba(255,245,243,.96);color:#a13f36}
+#savedCard .tile-words{width:100%}
+#savedCard .tile-words h2{margin-bottom:5px}
+#savedCard .tile-words p{font-size:11px}
 #startCard:focus-visible,#savedCard:focus-visible{outline:3px solid #f7d45b;outline-offset:3px}
 #startCard:active,#savedCard:active{transform:translateY(1px)}
 @media(max-width:420px){.home-card-row{gap:9px}#startCard,#savedCard{min-height:76px;padding:11px 14px;gap:10px;border-radius:15px}.tile-mark{width:58px;height:58px;flex-basis:58px;font-size:32px}.tile-words h2,#savedCard h2,#startCard h2{font-size:15px}.inline-card-icon{font-size:24px}}
@@ -99,8 +106,14 @@ textarea{min-height:88px;resize:vertical}
   </section>
   <div class="home-card-row">
 <section class="dashboard-card" id="startCard" role="button" tabindex="0" aria-label="Create New Dashboard"><div class="tile-words"><h2>Create New Dashboard <span class="inline-card-icon">🧩</span></h2><p>नयाँ ड्यासबोर्ड बनाउनुहोस्</p></div></section>
-  <section class="dashboard-card" id="savedCard" style="display:none" aria-live="polite" role="link" tabindex="0" aria-label="Open shop dashboard">
-    <div class="tile-words"><h2><span id="savedName">HAMISABAIKO DUKAN</span> <span class="inline-card-icon">🛒🛍️</span></h2><p>दुकान व्यवस्थापन</p></div>
+  <section class="dashboard-card" id="savedCard" style="display:none" aria-live="polite" aria-label="Shop dashboard">
+    <div class="tile-words"><h2><span id="savedName">HAMISABAIKO DUKAN</span> <span class="inline-card-icon">🛒🛍️</span></h2><p>दुकान व्यवस्थापन</p>
+      <div class="home-card-actions">
+        <button type="button" class="home-mini-action" id="homeView">View</button>
+        <button type="button" class="home-mini-action" id="homeEdit">Edit</button>
+        <button type="button" class="home-mini-action home-mini-delete" id="homeDelete">Delete</button>
+      </div>
+    </div>
   </section>
   </div>
   <section class="view-page" id="dashboardView" aria-live="polite">
@@ -270,8 +283,12 @@ function openEditor(data){
  message.style.display='none';startCard.style.display='none';savedCard.style.display='none';dashboardView.classList.remove('open');
  form.classList.add('open');document.getElementById('dashboardName').focus();
 }
-savedCard.addEventListener('click',()=>showDashboard(getSaved()));
-savedCard.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showDashboard(getSaved());}});
+document.getElementById('homeView').addEventListener('click',()=>showDashboard(getSaved()));
+document.getElementById('homeEdit').addEventListener('click',()=>openEditor(getSaved()));
+document.getElementById('homeDelete').addEventListener('click',()=>{
+ showDashboard(getSaved());
+ document.getElementById('deleteConfirm').classList.add('open');
+});
 startCard.addEventListener('click',()=>openEditor(null));
 startCard.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openEditor(null);}});
 document.getElementById('backToHome').addEventListener('click',()=>showHome(getSaved()));
