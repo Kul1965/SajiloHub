@@ -569,7 +569,7 @@ function showDashboard(data){
   data.modules.forEach(name=>{
    const card=document.createElement('button');card.type='button';card.className='view-module';card.dataset.module=name;
    const icon=document.createElement('div');icon.className='view-module-icon';icon.setAttribute('aria-hidden','true');icon.textContent=moduleIcons[name]||'📂';
-   const title=document.createElement('strong');title.textContent=name;
+   const title=document.createElement('strong');title.textContent=name==='Shareholders'?'Share Holder':name;
    const desc=document.createElement('span');desc.textContent=moduleDescriptions[name]||'Custom feature selected for this dashboard.';
    card.append(icon,title,desc);grid.appendChild(card);
   });
