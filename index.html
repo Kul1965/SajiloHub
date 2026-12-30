@@ -163,6 +163,19 @@ textarea{min-height:88px;resize:vertical}
 @media(max-width:360px){.shop-item-panel{width:min(100%,320px);padding:10px}.shop-item-panel .shop-item-form{gap:5px}.shop-item-panel .shop-item-form>.module-field:has(input[name=sku])>button{padding:7px 6px;font-size:9px}}
 
 .dashboard-list-grid{display:grid;gap:14px;width:min(100%,390px);margin:0 auto}.dashboard-list-card{width:100%;min-height:112px;margin:0;padding:18px 16px;text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:7px}.dashboard-list-card h2{margin:0;color:#a87808;font-size:17px;overflow-wrap:anywhere}.dashboard-list-card p{margin:0;color:#24563e;font-size:12px;font-weight:700}.dashboard-list-card .home-card-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:7px}.dashboard-list-card .home-mini-action{min-width:0;padding:10px 5px;font-size:12px}
+
+/* Match every saved dashboard tile to the Create New Dashboard mint card */
+.dashboard-list-card{
+ background:linear-gradient(145deg,#e9f7ef 0%,#d7efe1 100%)!important;
+ border:1px solid #c3e2cf!important;
+ box-shadow:0 5px 0 #b8d8c4,0 10px 18px rgba(42,105,69,.12),inset 0 2px 3px rgba(255,255,255,.9)!important;
+}
+.dashboard-list-card h2{
+ color:#b8860b!important;
+ text-shadow:0 1px 0 #fff4c7,0 2px 3px rgba(105,72,8,.28);
+}
+.dashboard-list-card p{color:#286747!important;}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 </head>
