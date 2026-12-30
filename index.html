@@ -9,6 +9,14 @@
 :root{--mint:#e5f5eb;--green:#176b43;--ink:#173d2c;--muted:#71877a}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 30%,#c9e5d2 0,#afd5bc 58%,#91c4a3 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 18px 40px}
+.header-login{margin-left:auto;flex:0 0 auto;padding:10px 15px;border-radius:11px;background:linear-gradient(180deg,#fffdf5 0%,#f1dfad 100%);border:1px solid #b88b35;color:#62440e;font-size:13px;box-shadow:0 3px 0 #a87922,0 5px 8px rgba(100,69,12,.16)}
+.login-page{display:none;width:min(100%,620px);margin:30px auto 0;padding:18px;border:1px solid rgba(23,107,67,.16);border-radius:20px;background:rgba(255,255,255,.82);box-shadow:0 12px 30px rgba(28,83,54,.12)}
+.login-page.open{display:block}
+.login-page-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.login-page-head h2{margin:0;font-size:19px}
+.login-page-head button{padding:9px 12px;font-size:12px}
+#homeMain.login-hidden{display:none}
+.login-page .cloud-panel{width:100%;margin:16px 0 0;padding:0;border:0;background:transparent;box-shadow:none}
 header{width:calc(100% + 36px);max-width:none;margin:0 -18px;padding:20px 34px;display:flex;align-items:center;gap:12px;border:0;border-bottom:1px solid #679777;border-radius:0;background:linear-gradient(145deg,#8fbea0 0%,#78aa8a 100%);box-shadow:0 5px 0 #679777,0 9px 18px rgba(35,91,57,.2),inset 0 2px 3px rgba(255,255,255,.35)}
 .logo{width:52px;height:52px;flex:0 0 52px;border:1px solid rgba(23,107,67,.2);padding:0;overflow:hidden;border-radius:15px;background:linear-gradient(145deg,#d1f0dc,#91d2a9);display:grid;place-items:center;color:#145b38;font-size:25px;font-weight:850;box-shadow:0 5px 0 #679777,0 8px 14px rgba(28,83,54,.16);cursor:pointer}
 .logo img{width:100%;height:100%;object-fit:cover;display:block}
@@ -127,7 +135,13 @@ textarea{min-height:88px;resize:vertical}
     <div class="brand">SajiloHub</div>
     <div class="brand-tagline">तपाईंको व्यवसाय, सजिलो व्यवस्थापन</div>
   </div>
+  <button type="button" class="header-login" id="openLoginPage">लगइन</button>
 </header>
+<section class="login-page" id="loginPage" aria-label="Login page">
+  <div class="login-page-head">
+    <h2>खाता लगइन</h2>
+    <button type="button" class="secondary" id="closeLoginPage">फर्कनुहोस्</button>
+  </div>
 <section class="cloud-panel" aria-label="Cloud sync account">
   <div class="cloud-status-row">
     <span id="cloudStatus">स्थानीय रूपमा सुरक्षित · क्लाउड सिंकका लागि लगइन गर्नुहोस्</span>
@@ -144,7 +158,8 @@ textarea{min-height:88px;resize:vertical}
     <button type="button" class="cloud-register" id="cloudSignOut">लगआउट</button>
   </div>
 </section>
-<main>
+</section>
+<main id="homeMain">
   <section class="intro">
     <h1>Welcome to SajiloHub</h1>
     <p class="subtitle">A clean space. A fresh beginning.</p>
@@ -249,6 +264,17 @@ const cloudClient=window.supabase&&window.supabase.createClient
 let cloudUser=null;
 let workspaceChannel=null;
 function setCloudStatus(text){const el=document.getElementById('cloudStatus');if(el)el.textContent=text;}
+function openLoginPage(){
+ document.getElementById('loginPage').classList.add('open');
+ document.getElementById('homeMain').classList.add('login-hidden');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function closeLoginPage(){
+ document.getElementById('loginPage').classList.remove('open');
+ document.getElementById('homeMain').classList.remove('login-hidden');
+}
+document.getElementById('openLoginPage').addEventListener('click',openLoginPage);
+document.getElementById('closeLoginPage').addEventListener('click',closeLoginPage);
 function updateCloudAuthUI(user){
  const controls=document.getElementById('cloudAuthControls');
  const signed=document.getElementById('cloudSignedControls');
