@@ -72,20 +72,19 @@ textarea{min-height:88px;resize:vertical}
 .confirm-actions button{flex:1;font-size:13px;padding:12px 8px}
 @media(max-width:420px){.view-page{padding:18px}.view-modules{gap:7px}.view-module{padding:12px}.view-top h2{font-size:19px}}
 @media(max-width:420px){main{padding-top:30px}.setup-form{padding:19px}.module-grid{gap:7px}.module{padding:10px 8px;font-size:12px}}
-/* Separate home dashboard tiles */
-#startCard,#savedCard{width:min(100%,390px);min-height:100px;margin:0 auto 14px;padding:18px 20px;display:flex;align-items:center;justify-content:flex-start;gap:16px;text-align:left;border-radius:20px;cursor:pointer;position:relative;overflow:hidden}
-#startCard{background:linear-gradient(120deg,#dcecf2 0%,#cfe3eb 100%);border-color:#b5d2df;box-shadow:0 10px 26px rgba(57,112,135,.13)}
-#savedCard{background:linear-gradient(120deg,#dcefe1 0%,#cbe3d1 100%);border-color:#afd2ba;box-shadow:0 10px 26px rgba(28,103,65,.14);margin-top:0}
-.tile-mark{width:54px;height:54px;flex:0 0 54px;border-radius:17px;display:grid;place-items:center;font-size:29px;font-weight:700}
-.create-mark{background:#bfdce7;color:#286b86;box-shadow:inset 0 1px 2px rgba(255,255,255,.55)}
-.shop-mark{background:#b8d9c1;color:#145b38;box-shadow:inset 0 1px 2px rgba(255,255,255,.55)}
+/* Bright side-by-side dashboard cards */
+.home-card-row{width:min(100%,900px);margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+#startCard,#savedCard{width:100%;min-width:0;min-height:190px;margin:0;padding:18px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;border-radius:22px;cursor:pointer;position:relative;overflow:hidden}
+#startCard{background:linear-gradient(145deg,#25b9df 0%,#287de0 100%);border:1px solid #2382c4;box-shadow:0 12px 25px rgba(32,119,190,.24)}
+#savedCard{background:linear-gradient(145deg,#36c982 0%,#15965f 100%);border:1px solid #168b59;box-shadow:0 12px 25px rgba(20,139,87,.23);margin-top:0}
+.tile-mark{width:62px;height:62px;flex:0 0 62px;border-radius:20px;display:grid;place-items:center}
+.create-mark,.shop-mark{background:rgba(255,255,255,.22);color:#fff;box-shadow:inset 0 1px 2px rgba(255,255,255,.3)}
 .tile-words{min-width:0}
-.tile-words h2,#savedCard h2,#startCard h2{margin:0 0 5px;font-size:17px;line-height:1.25;letter-spacing:-.25px;color:var(--ink)}
-.tile-words p{margin:0;font-size:12px;font-weight:700;letter-spacing:.1px}
-#startCard .tile-words p{color:#397b98}
-#savedCard .tile-words p{color:#28784c}
-#startCard:focus-visible,#savedCard:focus-visible{outline:3px solid #83cda0;outline-offset:3px}
+.tile-words h2,#savedCard h2,#startCard h2{margin:0 0 7px;font-size:clamp(13px,3.5vw,17px);line-height:1.25;letter-spacing:-.25px;color:#fff}
+.tile-words p{margin:0;font-size:12px;font-weight:750;letter-spacing:.1px;color:#fff}
+#startCard:focus-visible,#savedCard:focus-visible{outline:3px solid #f7d45b;outline-offset:3px}
 #startCard:active,#savedCard:active{transform:translateY(1px)}
+@media(max-width:360px){.home-card-row{gap:9px}#startCard,#savedCard{min-height:170px;padding:14px 7px}.tile-mark{width:54px;height:54px;flex-basis:54px}}
 </style>
 </head>
 <body>
@@ -98,10 +97,12 @@ textarea{min-height:88px;resize:vertical}
     <h1>Welcome to SajiloHub</h1>
     <p class="subtitle">A clean space. A fresh beginning.</p>
   </section>
-  <section class="dashboard-card" id="startCard" role="button" tabindex="0" aria-label="Create New Dashboard"><div class="tile-mark create-mark" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="6" width="25" height="34" rx="5"/><path d="M16 16h11M16 22h7"/><circle cx="34" cy="32" r="9" fill="#d1e7ef" stroke="currentColor"/><path d="M34 27v10M29 32h10"/></svg></div><div class="tile-words"><h2>Create New Dashboard</h2><p>नयाँ ड्यासबोर्ड बनाउनुहोस्</p></div></section>
+  <div class="home-card-row">
+<section class="dashboard-card" id="startCard" role="button" tabindex="0" aria-label="Create New Dashboard"><div class="tile-mark create-mark" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="6" width="25" height="34" rx="5"/><path d="M16 16h11M16 22h7"/><circle cx="34" cy="32" r="9" fill="#d1e7ef" stroke="currentColor"/><path d="M34 27v10M29 32h10"/></svg></div><div class="tile-words"><h2>Create New Dashboard</h2><p>नयाँ ड्यासबोर्ड बनाउनुहोस्</p></div></section>
   <section class="dashboard-card" id="savedCard" style="display:none" aria-live="polite" role="link" tabindex="0" aria-label="Open shop dashboard">
     <div class="tile-mark shop-mark" aria-hidden="true"><svg viewBox="0 0 48 48" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h34l-4-12H11L7 20Z" fill="#b9dfc5"/><path d="M10 20v20h28V20M7 20c0 4 6 6 9 1 2 5 8 5 10 0 3 5 9 3 9-1 2 5 6 3 6 0"/><path d="M19 40V28h10v12M14 26h2M33 26h2"/></svg></div><div class="tile-words"><h2 id="savedName">HAMISABAIKO DUKAN</h2><p>दुकान व्यवस्थापन</p></div>
   </section>
+  </div>
   <section class="view-page" id="dashboardView" aria-live="polite">
     <div class="view-top">
       <h2 id="viewName">Dashboard</h2>
