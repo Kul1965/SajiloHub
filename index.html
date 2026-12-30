@@ -711,12 +711,25 @@ function renderModulePage(name){
   renderCustomers();return;
  }
  if(name==='Settings'){
+  const editButton=document.createElement('button');editButton.type='button';editButton.className='customer-add-button';editButton.textContent='✎ Edit Business Settings';
+  const overlay=document.createElement('div');overlay.className='customer-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Business settings form');
+  const panel=document.createElement('div');panel.className='customer-overlay-panel';
+  const header=document.createElement('div');header.className='customer-overlay-header';
+  const heading=document.createElement('h3');heading.className='customer-form-heading';heading.textContent='Edit Business Settings';
+  const close=document.createElement('button');close.type='button';close.className='customer-overlay-close';close.textContent='×';close.setAttribute('aria-label','Close settings form');header.append(heading,close);
   const formNode=document.createElement('form');formNode.className='module-form';
   const settingsFields=[['Business name','text','name',true],['Business type','text','type'],['Language','text','language'],['Purpose / description','text','purpose']];
   settingsFields.forEach(field=>{const node=makeModuleField(field);const input=node.querySelector('input');input.value=field[2]==='name'?data.name:(data[field[2]]||'');formNode.appendChild(node);});
-  const save=document.createElement('button');save.type='submit';save.className='module-submit';save.textContent='Save Settings';formNode.appendChild(save);
-  formNode.addEventListener('submit',async event=>{event.preventDefault();const values=new FormData(formNode);const updated={...getSaved(),name:String(values.get('name')).trim(),type:String(values.get('type')||''),language:String(values.get('language')||''),purpose:String(values.get('purpose')||''),_updatedAt:new Date().toISOString()};localWorkspace(updated);document.getElementById('viewName').textContent=updated.name;await syncWorkspaceToCloud(updated);alert('Settings saved.');});
-  modulePageBody.appendChild(formNode);return;
+  const actions=document.createElement('div');actions.className='customer-form-actions';
+  const save=document.createElement('button');save.type='submit';save.className='module-submit';save.textContent='Save Settings';
+  const cancel=document.createElement('button');cancel.type='button';cancel.className='customer-cancel';cancel.textContent='Cancel';actions.append(save,cancel);formNode.appendChild(actions);
+  panel.append(header,formNode);overlay.appendChild(panel);modulePageBody.append(editButton,overlay);
+  function closeSettingsForm(){overlay.classList.remove('open');}
+  editButton.addEventListener('click',()=>overlay.classList.add('open'));
+  close.addEventListener('click',closeSettingsForm);cancel.addEventListener('click',closeSettingsForm);
+  overlay.addEventListener('click',event=>{if(event.target===overlay)closeSettingsForm();});
+  formNode.addEventListener('submit',async event=>{event.preventDefault();const values=new FormData(formNode);const updated={...getSaved(),name:String(values.get('name')).trim(),type:String(values.get('type')||''),language:String(values.get('language')||''),purpose:String(values.get('purpose')||''),_updatedAt:new Date().toISOString()};localWorkspace(updated);document.getElementById('viewName').textContent=updated.name;await syncWorkspaceToCloud(updated);closeSettingsForm();alert('Settings saved.');});
+  return;
  }
  const addButton=document.createElement('button');addButton.type='button';addButton.className='customer-add-button';addButton.textContent='＋ Add '+(name==='Accounts'?'Entry':name==='Share Return'?'Request':'Record');
  const recordsWrap=document.createElement('div');recordsWrap.id='moduleRecords';recordsWrap.className='module-records';
