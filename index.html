@@ -277,7 +277,7 @@ textarea{min-height:88px;resize:vertical}
   </form>
 </main>
 <script>
-const brandLogoInput=document.getElementById('brandLogo');const brandLogoCameraInput=document.getElementById('brandLogoCamera');document.getElementById('brandLogoCameraButton').addEventListener('click',()=>brandLogoCameraInput.click());document.getElementById('brandLogoGalleryButton').addEventListener('click',()=>brandLogoInput.click());
+const brandLogoInput=document.getElementById('brandLogo');const brandLogoCameraInput=document.getElementById('brandLogoCamera');document.getElementById('brandLogoCameraButton').addEventListener('click',()=>brandLogoCameraInput.click());document.getElementById('brandLogoGalleryButton').addEventListener('click',()=>brandLogoInput.click());brandLogoCameraInput.addEventListener('change',()=>{const file=brandLogoCameraInput.files&&brandLogoCameraInput.files[0];if(!file)return;try{const transfer=new DataTransfer();transfer.items.add(file);brandLogoInput.files=transfer.files;}catch(error){alert('Camera photo select nahi ho paya. Gallery se try karein.');}});
 const form=document.getElementById('dashboardForm');
 const startCard=document.getElementById('startCard');
 const savedCard=document.getElementById('savedCard');
@@ -528,7 +528,7 @@ async function saveBrandLogoFile(file){
   alert('लोगो ५० KB भन्दा कममा सुरक्षित भयो।');
  }catch(error){
   alert(error.message==='size'?'फोटो ५० KB भन्दा कम बनाउन सकिएन। अर्को फोटो छान्नुहोस्।':'लोगो सुरक्षित हुन सकेन। फेरि प्रयास गर्नुहोस्।');
- }catch(error){alert(error.message==='size'?'फोटो ५० KB भन्दा कम बनाउन सकिएन। अर्को फोटो छान्नुहोस्।':'लोगो सुरक्षित हुन सकेन। फेरि प्रयास गर्नुहोस्।');}
+ }
 }
 logoFile.addEventListener('change',async()=>{const file=logoFile.files&&logoFile.files[0];if(file)await saveBrandLogoFile(file);logoFile.value='';});
 logoCameraFile.addEventListener('change',async()=>{const file=logoCameraFile.files&&logoCameraFile.files[0];if(file)await saveBrandLogoFile(file);logoCameraFile.value='';});
