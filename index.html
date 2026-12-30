@@ -136,7 +136,7 @@ textarea{min-height:88px;resize:vertical}
   <button class="logo" id="logoPicker" type="button" aria-label="लोगो छान्नुहोस्">S</button>
   <input id="logoFile" type="file" accept="image/*" hidden>
   <div class="brand-wrap">
-    <div class="brand-title-row"><div class="brand">KP.ACHARYA HUB</div><span class="header-online" id="headerOnlineStatus"><span class="online-dot"></span><span id="headerOnlineText">Online</span></span></div>
+    <div class="brand-title-row"><div class="brand">KP.ACHARYA HUB</div><span class="header-online" id="headerOnlineStatus"><span class="online-dot"></span><span id="headerOnlineText">🗽 Cloud online</span></span></div>
     <div class="brand-tagline">तपाईंको व्यवसाय, सजिलो व्यवस्थापन</div>
   </div>
   <button type="button" class="header-login" id="openLoginPage">लगइन</button>
@@ -268,7 +268,7 @@ const cloudClient=window.supabase&&window.supabase.createClient
 let cloudUser=null;
 let workspaceChannel=null;
 function setCloudStatus(text){const el=document.getElementById('cloudStatus');if(el)el.textContent=text;}
-function updateHeaderOnlineStatus(){const badge=document.getElementById('headerOnlineStatus');const label=document.getElementById('headerOnlineText');if(!badge||!label)return;const online=navigator.onLine;label.textContent=online?'Online':'Offline';badge.classList.toggle('offline',!online);badge.setAttribute('aria-label',online?'Internet connection online':'Internet connection offline');}
+function updateHeaderOnlineStatus(){const badge=document.getElementById('headerOnlineStatus');const label=document.getElementById('headerOnlineText');if(!badge||!label)return;const online=navigator.onLine;label.textContent=online?'🗽 Cloud online':'🗽 Cloud offline';badge.classList.toggle('offline',!online);badge.setAttribute('aria-label',online?'Cloud online':'Cloud offline');}
 updateHeaderOnlineStatus();
 window.addEventListener('online',updateHeaderOnlineStatus);
 window.addEventListener('offline',updateHeaderOnlineStatus);
