@@ -401,8 +401,9 @@ async function syncWorkspaceToCloud(data){
 async function applyCloudWorkspace(row){
  if(!row||!row.dashboard_config)return;
  const config=row.dashboard_config;
- const remote={id:row.id,cloudId:row.id,name:row.name,type:row.business_type||'Business',purpose:config.purpose||'',modules:Array.isArray(config.modules)?config.modules:[],language:config.language||'English',_moduleRecords:config.module_records||{},_updatedAt:config.client_updated_at||row.updated_at||new Date().toISOString()};
- const list=readDashboardList();const local=list.find(item=>item.cloudId===row.id||item.id===row.id);const localTime=local?(Date.parse(local._updatedAt)||0):0;const remoteTime=Date.parse(remote._updatedAt)||0;
+ const list=readDashboardList();const local=list.find(item=>item.cloudId===row.id||item.id===row.id||(!item.cloudId&&String(item.name||'').trim().toLowerCase()===String(row.name||'').trim().toLowerCase()));
+ const remote={id:local?.id||row.id,cloudId:row.id,name:row.name,type:row.business_type||'Business',purpose:config.purpose||'',modules:Array.isArray(config.modules)?config.modules:[],language:config.language||'English',_moduleRecords:config.module_records||{},_updatedAt:config.client_updated_at||row.updated_at||new Date().toISOString()};
+ const localTime=local?(Date.parse(local._updatedAt)||0):0;const remoteTime=Date.parse(remote._updatedAt)||0;
  if(!local||remoteTime>localTime){mergeDashboardList(remote);const active=getSaved();if(!active||active.id===local?.id||active.cloudId===row.id){setActiveWorkspace(remote);if(getCurrentPage()==='home')showHome(null);else if(getCurrentPage()==='dashboard')showDashboard(remote);}if(row.logo){localStorage.setItem(logoStorageKey,row.logo);showBrandLogo(row.logo);}}
  else if(localTime>remoteTime){await syncWorkspaceToCloud(local);}
 }
@@ -420,8 +421,8 @@ async function loadAndSyncWorkspace(user){
  try{
   const {data,error}=await cloudClient.from('sajilohub_organizations').select('id,name,business_type,logo,dashboard_config,updated_at').eq('owner_id',user.id).order('updated_at',{ascending:false});
   if(error)throw error;
-  if(Array.isArray(data)&&data.length){for(const row of data)await applyCloudWorkspace(row);if(!getSaved()&&readDashboardList().length)setActiveWorkspace(readDashboardList()[0]);}
-  else{const local=getSaved();if(local)await syncWorkspaceToCloud(local);}
+  if(Array.isArray(data)&&data.length){for(const row of data)await applyCloudWorkspace(row);const cloudIds=new Set(data.map(row=>row.id));for(const item of readDashboardList()){if(!item.cloudId&&!cloudIds.has(item.id))await syncWorkspaceToCloud(item);}if(!getSaved()&&readDashboardList().length)setActiveWorkspace(readDashboardList()[0]);}
+  else{for(const item of readDashboardList())await syncWorkspaceToCloud(item);}
   if(!workspaceChannel){
    workspaceChannel=cloudClient.channel('sajilohub-workspace-'+user.id)
     .on('postgres_changes',{event:'*',schema:'public',table:'sajilohub_organizations',filter:'owner_id=eq.'+user.id},payload=>{
