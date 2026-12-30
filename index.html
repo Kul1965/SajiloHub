@@ -623,11 +623,6 @@ function renderModulePage(name){
   const totalIncome=recordsFor('Accounts').filter(item=>String(item.entryType).toLowerCase()==='income').reduce((sum,item)=>sum+(Number(item.amount)||0),0);
   const totalExpense=recordsFor('Accounts').filter(item=>String(item.entryType).toLowerCase()==='expense').reduce((sum,item)=>sum+(Number(item.amount)||0),0);
   const root=document.createElement('div');root.className='home-dashboard';
-  const welcome=document.createElement('section');welcome.className='home-welcome';
-  const welcomeIcon=document.createElement('div');welcomeIcon.className='home-welcome-icon';welcomeIcon.textContent='🏠';
-  const welcomeText=document.createElement('div');const welcomeTitle=document.createElement('h3');welcomeTitle.textContent='Welcome to Home';
-  const welcomeSub=document.createElement('p');welcomeSub.textContent=(data.name||'Your Business')+' · Business overview';
-  welcomeText.append(welcomeTitle,welcomeSub);welcome.append(welcomeIcon,welcomeText);root.appendChild(welcome);
   const summaryTitle=document.createElement('h3');summaryTitle.className='home-section-title';summaryTitle.textContent='Business Overview';root.appendChild(summaryTitle);
   const stats=document.createElement('div');stats.className='home-stats';
   const statItems=[
@@ -642,8 +637,8 @@ function renderModulePage(name){
   root.appendChild(stats);
   const quickTitle=document.createElement('h3');quickTitle.className='home-section-title';quickTitle.textContent='Quick Access';root.appendChild(quickTitle);
   const quick=document.createElement('div');quick.className='home-quick-links';
-  const quickItems=[['🛍️','Shop'],['👥','Customers'],['🤝','Shareholders'],['💰','Investment'],['🧾','Accounts'],['⚙️','Settings']];
-  quickItems.forEach(([icon,target])=>{const button=document.createElement('button');button.type='button';button.className='home-quick-button';const symbol=document.createElement('span');symbol.textContent=icon;const label=document.createElement('strong');label.textContent=target;button.append(symbol,label);button.addEventListener('click',()=>renderModulePage(target));quick.appendChild(button);});
+  const quickItems=[['🛍️','Shop'],['👥','Customers'],['🤝','Shareholders'],['💰','Investment'],['📈','Share Return'],['🧾','Accounts'],['⚙️','Settings']];
+  quickItems.forEach(([icon,target])=>{const button=document.createElement('button');button.type='button';button.className='home-quick-button';const symbol=document.createElement('span');symbol.textContent=icon;const label=document.createElement('strong');label.textContent=target;button.append(symbol,label);button.dataset.module=target;button.setAttribute('aria-label','Open '+target+' management page');button.addEventListener('click',()=>renderModulePage(target));quick.appendChild(button);});
   root.appendChild(quick);
   const activityTitle=document.createElement('h3');activityTitle.className='home-section-title';activityTitle.textContent='Recent Activity';root.appendChild(activityTitle);
   const recent=document.createElement('div');recent.className='home-recent';
