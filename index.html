@@ -270,6 +270,7 @@ function cloudWorkspacePayload(data,user){
 async function syncWorkspaceToCloud(data){
  if(!cloudClient||!cloudUser||!data)return;
  if(!navigator.onLine){setCloudStatus('अफलाइन: यो डिभाइसमा सुरक्षित भयो, इन्टरनेट आएपछि सिंक हुनेछ।');return;}
+ setCloudStatus('क्लाउडमा सिंक हुँदैछ…');
  try{
   const local=localWorkspace(data);
   const {error}=await cloudClient.from('sajilohub_organizations').upsert(cloudWorkspacePayload(local,cloudUser),{onConflict:'id'});
