@@ -92,7 +92,7 @@ textarea{min-height:88px;resize:vertical}
 .view-module{padding:15px;border:1px solid #d6a52b;background:#fbfefc;border-radius:14px;box-shadow:0 4px 0 rgba(184,134,11,.22),0 7px 12px rgba(28,83,54,.13),inset 0 2px 3px rgba(255,255,255,.95)}
 .view-module strong{display:block;font-size:14px;margin-bottom:5px}
 .view-module span{font-size:12px;color:var(--muted);line-height:1.4}
-.view-empty{color:var(--muted);font-size:13px}
+.module-page{display:none;margin:22px auto 0;padding:20px;width:100%;background:linear-gradient(145deg,#e9f7ef 0%,#d7efe1 100%);border:2px solid #d6a52b;border-radius:22px;box-shadow:0 10px 22px rgba(28,83,54,.18),inset 0 2px 3px rgba(255,255,255,.9)}.module-page.open{display:block}.module-page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.module-page-head h2{margin:0;color:#174c35;font-size:21px}.module-page-head p{margin:5px 0 0;color:var(--muted);font-size:12px}.module-page-head button{flex:0 0 auto}.module-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}.module-field{display:flex;flex-direction:column;gap:5px}.module-field.wide{grid-column:1/-1}.module-field label{font-size:12px;font-weight:800;color:#24563e}.module-field input,.module-field select,.module-field textarea{width:100%;min-width:0;padding:12px;border:1px solid #b8d7c4;border-radius:10px;background:#fff;color:#173e2c;font:inherit}.module-submit{grid-column:1/-1;border:1px solid #b8860b;border-radius:11px;background:linear-gradient(#fff8df,#f3df9e);color:#5a4310;font-weight:900;padding:13px;box-shadow:0 4px 0 #b8860b,0 7px 12px rgba(28,83,54,.12)}.module-records{display:grid;gap:9px}.module-record{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;background:#fbfefc;border:1px solid #d6a52b;border-radius:12px;box-shadow:0 3px 0 rgba(184,134,11,.2),0 6px 10px rgba(28,83,54,.1)}.module-record strong{display:block;color:#174c35;font-size:13px}.module-record small{display:block;margin-top:4px;color:#61796b;font-size:11px;overflow-wrap:anywhere}.module-record button{border:1px solid #d9a7a0;border-radius:9px;background:#fff1ed;color:#914c42;padding:8px 10px;font-weight:800}.module-empty{padding:15px;text-align:center;color:#60796b;font-size:13px;background:rgba(255,255,255,.6);border:1px dashed #a8cdb5;border-radius:12px}.module-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.module-summary-card{padding:15px;background:#fbfefc;border:1px solid #d6a52b;border-radius:13px;box-shadow:0 4px 0 rgba(184,134,11,.2),0 7px 12px rgba(28,83,54,.1)}.module-summary-card strong{display:block;font-size:21px;color:#174c35}.module-summary-card span{font-size:11px;color:#60796b}@media(max-width:420px){.module-page{padding:16px}.module-form{gap:8px}.module-field input,.module-field select{padding:10px}}\n.view-empty{color:var(--muted);font-size:13px}
 .confirm-delete{display:none;margin-top:16px;padding:15px;border:1px solid #f0d4d0;background:#fff8f7;border-radius:14px;text-align:left}
 .confirm-delete.open{display:block}
 .confirm-delete p{font-size:13px;line-height:1.5;margin:0 0 12px;color:#75433e}
@@ -197,6 +197,10 @@ textarea{min-height:88px;resize:vertical}
     <div class="purpose-box" id="viewPurpose"></div>
     <h3 class="feature-heading">Dashboard Features</h3>
     <div class="view-modules" id="viewModules"></div>
+  </section>
+  <section class="module-page" id="modulePage" aria-live="polite">
+    <div class="module-page-head"><div><h2 id="modulePageTitle"></h2><p id="modulePageDescription"></p></div><button type="button" class="secondary" id="moduleBack">Back</button></div>
+    <div id="modulePageBody"></div>
   </section>
 
   <form class="setup-form" id="dashboardForm">
@@ -326,7 +330,7 @@ function localWorkspace(data){
 function cloudWorkspacePayload(data,user){
  return {id:'sajilohub_'+user.id,owner_id:user.id,name:data.name,business_type:data.type||'Business',
   logo:localStorage.getItem(logoStorageKey)||null,
-  dashboard_config:{purpose:data.purpose||'',modules:Array.isArray(data.modules)?data.modules:[],language:data.language||'English',client_updated_at:data._updatedAt||new Date().toISOString(),schema_version:1},
+  dashboard_config:{purpose:data.purpose||'',modules:Array.isArray(data.modules)?data.modules:[],language:data.language||'English',client_updated_at:data._updatedAt||new Date().toISOString(),schema_version:1,module_records:data._moduleRecords||{}},
   updated_at:new Date().toISOString()};
 }
 async function syncWorkspaceToCloud(data){
@@ -346,7 +350,7 @@ async function syncWorkspaceToCloud(data){
 async function applyCloudWorkspace(row){
  if(!row||!row.dashboard_config)return;
  const config=row.dashboard_config;
- const remote={name:row.name,type:row.business_type||'Business',purpose:config.purpose||'',modules:Array.isArray(config.modules)?config.modules:[],language:config.language||'English',_updatedAt:config.client_updated_at||row.updated_at||new Date().toISOString()};
+ const remote={name:row.name,type:row.business_type||'Business',purpose:config.purpose||'',modules:Array.isArray(config.modules)?config.modules:[],language:config.language||'English',_moduleRecords:config.module_records||{},_updatedAt:config.client_updated_at||row.updated_at||new Date().toISOString()};
  const local=getSaved();
  const remoteTime=Date.parse(remote._updatedAt)||0;
  const localTime=local?(Date.parse(local._updatedAt)||0):0;
@@ -536,6 +540,7 @@ function saveCurrentPage(page){try{localStorage.setItem(pageStateKey,page);}catc
 function getCurrentPage(){try{return localStorage.getItem(pageStateKey)||'home';}catch(error){return 'home';}}
 function showHome(data){
  saveCurrentPage('home');
+ modulePage.classList.remove('open');
  form.classList.remove('open');
  dashboardView.classList.remove('open');
  document.getElementById('deleteConfirm').classList.remove('open');
@@ -552,6 +557,7 @@ function showHome(data){
 function showDashboard(data){
  if(!data)return;
  saveCurrentPage('dashboard');
+ modulePage.classList.remove('open');
  document.getElementById('viewName').textContent=data.name;
  document.getElementById('viewMeta').textContent=data.type+'  •  '+data.language;
  const purpose=document.getElementById('viewPurpose');
@@ -560,7 +566,7 @@ function showDashboard(data){
  grid.replaceChildren();
  if(data.modules.length){
   data.modules.forEach(name=>{
-   const card=document.createElement('div');card.className='view-module';
+   const card=document.createElement('button');card.type='button';card.className='view-module';card.dataset.module=name;
    const title=document.createElement('strong');title.textContent=name;
    const desc=document.createElement('span');desc.textContent=moduleDescriptions[name]||'Custom feature selected for this dashboard.';
    card.append(title,desc);grid.appendChild(card);
@@ -571,6 +577,82 @@ function showDashboard(data){
  startCard.style.display='none';savedCard.style.display='none';form.classList.remove('open');
  dashboardView.classList.add('open');
 }
+const modulePage=document.getElementById('modulePage');
+const modulePageBody=document.getElementById('modulePageBody');
+const moduleDefinitions={
+ Home:{description:'Business overview and quick links.',fields:[]},
+ Shop:{description:'Add and manage products, stock and selling prices.',fields:[['Product name','text','name',true],['SKU / Code','text','sku'],['Quantity in stock','number','quantity'],['Cost price (₹)','number','cost'],['Selling price (₹)','number','price']]},
+ Customers:{description:'Save customer details and contact information.',fields:[['Customer name','text','name',true],['Phone','tel','phone'],['Address','text','address'],['Notes','text','notes']]},
+ Shareholders:{description:'Register shareholders and record their shareholding.',fields:[['Shareholder name','text','name',true],['Phone','tel','phone'],['Number of shares','number','shares'],['Investment amount (₹)','number','amount']]},
+ Investment:{description:'Record capital and investment received.',fields:[['Investor name','text','name',true],['Amount received (₹)','number','amount',true],['Date','date','date'],['Payment method','text','method'],['Note','text','note']]},
+ 'Share Return':{description:'Record share-return requests for review and approval.',fields:[['Shareholder name','text','name',true],['Shares requested','number','shares',true],['Amount requested (₹)','number','amount'],['Request date','date','date'],['Notes','text','notes']]},
+ Accounts:{description:'Record business income and expenses.',fields:[['Entry type','select','entryType',true,['Income','Expense']],['Category','text','category',true],['Amount (₹)','number','amount',true],['Date','date','date'],['Description','text','description']]},
+ Settings:{description:'Update the business profile and dashboard preferences.',fields:[['Business name','text','businessName',true],['Business type','text','businessType'],['Language','text','language'],['Business description','text','purpose']]}
+};
+let activeModule='';
+function getModuleRecords(data,name){return Array.isArray(data?._moduleRecords?.[name])?data._moduleRecords[name]:[];}
+function makeModuleField(field){
+ const [label,type,key,required,options]=field;
+ const wrap=document.createElement('div');wrap.className='module-field'+(type==='text'&&key==='purpose'?' wide':'');
+ const lab=document.createElement('label');lab.textContent=label;lab.htmlFor='module_'+key;
+ let input;
+ if(type==='select'){input=document.createElement('select');(options||[]).forEach(value=>{const opt=document.createElement('option');opt.value=value;opt.textContent=value;input.appendChild(opt);});}
+ else{input=document.createElement('input');input.type=type==='number'?'number':type; if(type==='number')input.min='0';}
+ input.id='module_'+key;input.name=key;input.required=!!required;
+ wrap.append(lab,input);return wrap;
+}
+function renderModulePage(name){
+ const data=getSaved();if(!data)return;
+ activeModule=name;saveCurrentPage('module:'+name);
+ const definition=moduleDefinitions[name]||{description:'Manage '+name+'.',fields:[['Name','text','name',true],['Notes','text','notes']]};
+ document.getElementById('modulePageTitle').textContent=name;
+ document.getElementById('modulePageDescription').textContent=definition.description;
+ modulePageBody.replaceChildren();
+ if(name==='Home'){
+  const records=Object.values(data._moduleRecords||{}).flat();
+  const summary=document.createElement('div');summary.className='module-summary';
+  [['Products',getModuleRecords(data,'Shop').length],['Customers',getModuleRecords(data,'Customers').length],['Shareholders',getModuleRecords(data,'Shareholders').length],['Entries',records.length]].forEach(([label,count])=>{const card=document.createElement('div');card.className='module-summary-card';const value=document.createElement('strong');value.textContent=String(count);const caption=document.createElement('span');caption.textContent=label;card.append(value,caption);summary.appendChild(card);});
+  modulePageBody.appendChild(summary);
+  const links=document.createElement('div');links.className='view-modules';links.style.marginTop='14px';
+  ['Shop','Customers','Shareholders','Investment','Share Return','Accounts','Settings'].forEach(target=>{const button=document.createElement('button');button.type='button';button.className='view-module';const title=document.createElement('strong');title.textContent=target;button.appendChild(title);button.addEventListener('click',()=>renderModulePage(target));links.appendChild(button);});
+  modulePageBody.appendChild(links);return;
+ }
+ if(name==='Settings'){
+  const formNode=document.createElement('form');formNode.className='module-form';
+  const settingsFields=[['Business name','text','name',true],['Business type','text','type'],['Language','text','language'],['Purpose / description','text','purpose']];
+  settingsFields.forEach(field=>{const node=makeModuleField(field);const input=node.querySelector('input');input.value=field[2]==='name'?data.name:(data[field[2]]||'');formNode.appendChild(node);});
+  const save=document.createElement('button');save.type='submit';save.className='module-submit';save.textContent='Save Settings';formNode.appendChild(save);
+  formNode.addEventListener('submit',async event=>{event.preventDefault();const values=new FormData(formNode);const updated={...getSaved(),name:String(values.get('name')).trim(),type:String(values.get('type')||''),language:String(values.get('language')||''),purpose:String(values.get('purpose')||''),_updatedAt:new Date().toISOString()};localWorkspace(updated);document.getElementById('viewName').textContent=updated.name;await syncWorkspaceToCloud(updated);alert('Settings saved.');});
+  modulePageBody.appendChild(formNode);return;
+ }
+ const formNode=document.createElement('form');formNode.className='module-form';
+ definition.fields.forEach(field=>formNode.appendChild(makeModuleField(field)));
+ const submit=document.createElement('button');submit.type='submit';submit.className='module-submit';submit.textContent='Save '+(name==='Accounts'?'Entry':name==='Share Return'?'Request':'Record');formNode.appendChild(submit);
+ formNode.addEventListener('submit',async event=>{
+  event.preventDefault();const values=new FormData(formNode);const record={id:Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),createdAt:new Date().toISOString()};
+  definition.fields.forEach(field=>{const key=field[2];record[key]=String(values.get(key)||'').trim();});
+  const updated={...getSaved(),_moduleRecords:{...(getSaved()._moduleRecords||{}),[name]:[...getModuleRecords(getSaved(),name),record]},_updatedAt:new Date().toISOString()};
+  localWorkspace(updated);formNode.reset();renderModuleRecords(name);await syncWorkspaceToCloud(updated);
+ });
+ modulePageBody.appendChild(formNode);
+ const recordsWrap=document.createElement('div');recordsWrap.id='moduleRecords';recordsWrap.className='module-records';modulePageBody.appendChild(recordsWrap);
+ renderModuleRecords(name);
+}
+function renderModuleRecords(name){
+ const wrap=document.getElementById('moduleRecords');if(!wrap)return;
+ wrap.replaceChildren();const records=getModuleRecords(getSaved(),name);const definition=moduleDefinitions[name];
+ if(!records.length){const empty=document.createElement('div');empty.className='module-empty';empty.textContent='No '+name.toLowerCase()+' records yet. Add the first record above.';wrap.appendChild(empty);return;}
+ [...records].reverse().forEach(record=>{
+  const card=document.createElement('div');card.className='module-record';
+  const info=document.createElement('div');const title=document.createElement('strong');
+  const firstField=definition.fields[0]?.[2];title.textContent=record[firstField]||name;
+  const detail=document.createElement('small');detail.textContent=definition.fields.slice(1).map(field=>field[0]+': '+(record[field[2]]||'—')).join(' · ');
+  info.append(title,detail);const remove=document.createElement('button');remove.type='button';remove.textContent='Delete';
+  remove.addEventListener('click',async()=>{const current=getSaved();const updated={...current,_moduleRecords:{...(current._moduleRecords||{}),[name]:getModuleRecords(current,name).filter(item=>item.id!==record.id)},_updatedAt:new Date().toISOString()};localWorkspace(updated);renderModuleRecords(name);await syncWorkspaceToCloud(updated);});
+  card.append(info,remove);wrap.appendChild(card);
+ });
+}
+document.getElementById('moduleBack').addEventListener('click',()=>{modulePage.classList.remove('open');dashboardView.classList.add('open');saveCurrentPage('dashboard');});
 function addModule(name,checked){
  const grid=document.getElementById('moduleGrid');
  const exists=[...grid.querySelectorAll('input[name="modules"]')].some(box=>box.value.toLowerCase()===name.toLowerCase());
@@ -598,6 +680,7 @@ function openEditor(data){
  form.classList.add('open');document.getElementById('dashboardName').focus();
 }
 document.getElementById('homeView').addEventListener('click',()=>showDashboard(getSaved()));
+document.getElementById('viewModules').addEventListener('click',event=>{const card=event.target.closest('[data-module]');if(card)renderModulePage(card.dataset.module);});
 document.getElementById('homeEdit').addEventListener('click',()=>openEditor(getSaved()));
 document.getElementById('homeDelete').addEventListener('click',()=>{
  showDashboard(getSaved());
@@ -635,6 +718,7 @@ if(!getSaved()){
 const restorePage=getCurrentPage();
 showHome(getSaved());
 if(restorePage==='dashboard'&&getSaved())showDashboard(getSaved());
+else if(restorePage.startsWith('module:')&&getSaved()){showDashboard(getSaved());renderModulePage(restorePage.slice(7));}
 else if(restorePage==='editor')openEditor(getSaved());
 else if(restorePage==='login')openLoginPage();
 initializeCloudSync();
