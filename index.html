@@ -49,6 +49,28 @@ textarea{min-height:88px;resize:vertical}
 .form-actions button{flex:1}
 .secondary{background:#edf6f0;color:var(--green);box-shadow:none}
 #formMessage{display:none;margin-top:15px;padding:12px;border-radius:11px;background:#edf8f0;color:#225c3b;font-size:13px;line-height:1.5}
+.saved-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.saved-actions button{font-size:13px;padding:13px 10px}
+.danger{background:#fff0ee;color:#a13f36;box-shadow:none}
+.view-page{display:none;margin:22px auto 0;padding:24px;width:100%;background:rgba(255,255,255,.88);border:1px solid rgba(23,107,67,.12);border-radius:22px;box-shadow:0 14px 38px rgba(28,83,54,.08)}
+.view-page.open{display:block}
+.view-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.view-top h2{font-size:23px;margin:0}
+.view-top button{font-size:12px;padding:11px 14px}
+.view-meta{color:var(--muted);font-size:13px;margin:0 0 18px}
+.purpose-box{padding:15px;border-radius:14px;background:#f2faf4;margin-bottom:20px;font-size:14px;line-height:1.55}
+.feature-heading{font-size:16px;margin:0 0 12px}
+.view-modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.view-module{padding:15px;border:1px solid #e0ece4;background:#fbfefc;border-radius:14px}
+.view-module strong{display:block;font-size:14px;margin-bottom:5px}
+.view-module span{font-size:12px;color:var(--muted);line-height:1.4}
+.view-empty{color:var(--muted);font-size:13px}
+.confirm-delete{display:none;margin-top:16px;padding:15px;border:1px solid #f0d4d0;background:#fff8f7;border-radius:14px;text-align:left}
+.confirm-delete.open{display:block}
+.confirm-delete p{font-size:13px;line-height:1.5;margin:0 0 12px;color:#75433e}
+.confirm-actions{display:flex;gap:8px}
+.confirm-actions button{flex:1;font-size:13px;padding:12px 8px}
+@media(max-width:420px){.view-page{padding:18px}.view-modules{gap:7px}.view-module{padding:12px}.view-top h2{font-size:19px}}
 @media(max-width:420px){main{padding-top:30px}.setup-form{padding:19px}.module-grid{gap:7px}.module{padding:10px 8px;font-size:12px}}
 </style>
 </head>
@@ -72,7 +94,28 @@ textarea{min-height:88px;resize:vertical}
     <div class="card-icon" aria-hidden="true">✓</div>
     <h2 id="savedName"></h2>
     <p class="card-copy" id="savedDetails"></p>
-    <button class="primary" type="button" id="editDashboard">Edit Dashboard</button>
+    <div class="saved-actions">
+      <button type="button" id="viewDashboard">View Dashboard</button>
+      <button type="button" class="secondary" id="editDashboard">Edit</button>
+      <button type="button" class="danger" id="deleteDashboard">Delete Dashboard</button>
+    </div>
+    <div class="confirm-delete" id="deleteConfirm">
+      <p><strong>Delete this dashboard?</strong><br>This removes its saved setup from this device. This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button type="button" class="secondary" id="keepDashboard">Keep Dashboard</button>
+        <button type="button" class="danger" id="confirmDelete">Yes, Delete</button>
+      </div>
+    </div>
+  </section>
+  <section class="view-page" id="dashboardView" aria-live="polite">
+    <div class="view-top">
+      <h2 id="viewName">Dashboard</h2>
+      <button type="button" class="secondary" id="backToHome">Back</button>
+    </div>
+    <p class="view-meta" id="viewMeta"></p>
+    <div class="purpose-box" id="viewPurpose"></div>
+    <h3 class="feature-heading">Dashboard Features</h3>
+    <div class="view-modules" id="viewModules"></div>
   </section>
 
   <form class="setup-form" id="dashboardForm">
@@ -136,98 +179,107 @@ textarea{min-height:88px;resize:vertical}
 const form=document.getElementById('dashboardForm');
 const startCard=document.getElementById('startCard');
 const savedCard=document.getElementById('savedCard');
+const dashboardView=document.getElementById('dashboardView');
 const message=document.getElementById('formMessage');
 const storageKey='sajilohub_dashboard_setup_v1';
-let editing=false;
-function showSavedDashboard(data){
+const moduleDescriptions={
+ Customers:'Manage customer details and relationships.',
+ Staff:'Manage team members and their access.',
+ Products:'Organise the products or services you offer.',
+ Sales:'Review and manage sales activity.',
+ Accounts:'Keep track of financial records.',
+ Reports:'View summaries and business reports.',
+ Attendance:'Record and review attendance.',
+ Inventory:'Track available stock and supplies.'
+};
+function getSaved(){try{return JSON.parse(localStorage.getItem(storageKey));}catch(error){return null;}}
+function showHome(data){
+ dashboardView.classList.remove('open');
+ document.getElementById('deleteConfirm').classList.remove('open');
+ if(data){
   document.getElementById('savedName').textContent=data.name;
-  const features=data.modules.length ? data.modules.join(', ') : 'No features selected';
-  document.getElementById('savedDetails').textContent=data.type+' · '+features+' · '+data.language;
-  savedCard.style.display='block';
-  startCard.style.display='none';
-  form.classList.remove('open');
+  document.getElementById('savedDetails').textContent=data.type+' · '+(data.modules.length?data.modules.join(', '):'No features selected')+' · '+data.language;
+  savedCard.style.display='block';startCard.style.display='none';
   document.querySelector('.intro h1').textContent=data.name;
   document.querySelector('.subtitle').textContent='Your dashboard setup is saved on this device.';
+ }else{
+  savedCard.style.display='none';startCard.style.display='block';
+  document.querySelector('.intro h1').textContent='Welcome to SajiloHub';
+  document.querySelector('.subtitle').textContent='A clean space. A fresh beginning.';
+ }
 }
-function openEditor(data){
-  editing=!!data;
-  form.reset();
-  const grid=document.getElementById('moduleGrid');
-  grid.querySelectorAll('.custom-module').forEach(item=>item.remove());
-  if(data){
-    document.getElementById('dashboardName').value=data.name;
-    document.getElementById('dashboardType').value=data.type;
-    document.getElementById('purpose').value=data.purpose||'';
-    document.getElementById('language').value=data.language||'English';
-    const builtIn=['Customers','Staff','Products','Sales','Accounts','Reports','Attendance','Inventory'];
-    grid.querySelectorAll('input[name="modules"]').forEach(box=>box.checked=data.modules.includes(box.value));
-    data.modules.filter(name=>!builtIn.includes(name)).forEach(name=>addModule(name,true));
-  }
-  document.getElementById('saveDashboard').textContent=editing?'Save Changes':'Save Dashboard';
-  message.style.display='none';
-  startCard.style.display='none';
-  savedCard.style.display='none';
-  form.classList.add('open');
-  document.getElementById('dashboardName').focus();
+function showDashboard(data){
+ if(!data)return;
+ document.getElementById('viewName').textContent=data.name;
+ document.getElementById('viewMeta').textContent=data.type+'  •  '+data.language;
+ const purpose=document.getElementById('viewPurpose');
+ purpose.textContent=data.purpose||'No dashboard description has been added yet.';
+ const grid=document.getElementById('viewModules');
+ grid.replaceChildren();
+ if(data.modules.length){
+  data.modules.forEach(name=>{
+   const card=document.createElement('div');card.className='view-module';
+   const title=document.createElement('strong');title.textContent=name;
+   const desc=document.createElement('span');desc.textContent=moduleDescriptions[name]||'Custom feature selected for this dashboard.';
+   card.append(title,desc);grid.appendChild(card);
+  });
+ }else{
+  const empty=document.createElement('p');empty.className='view-empty';empty.textContent='No features have been selected yet. Edit this dashboard to add features.';grid.appendChild(empty);
+ }
+ startCard.style.display='none';savedCard.style.display='none';form.classList.remove('open');
+ dashboardView.classList.add('open');
 }
 function addModule(name,checked){
-  const grid=document.getElementById('moduleGrid');
-  const exists=[...grid.querySelectorAll('input[name="modules"]')].some(box=>box.value.toLowerCase()===name.toLowerCase());
-  if(exists)return;
-  const label=document.createElement('label');
-  label.className='module custom-module';
-  const checkbox=document.createElement('input');
-  checkbox.type='checkbox';checkbox.name='modules';checkbox.value=name;checkbox.checked=checked;
-  label.append(checkbox,document.createTextNode(name));
-  grid.appendChild(label);
+ const grid=document.getElementById('moduleGrid');
+ const exists=[...grid.querySelectorAll('input[name="modules"]')].some(box=>box.value.toLowerCase()===name.toLowerCase());
+ if(exists)return;
+ const label=document.createElement('label');label.className='module custom-module';
+ const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.name='modules';checkbox.value=name;checkbox.checked=checked;
+ label.append(checkbox,document.createTextNode(name));grid.appendChild(label);
+}
+function openEditor(data){
+ form.reset();
+ const grid=document.getElementById('moduleGrid');
+ grid.querySelectorAll('.custom-module').forEach(item=>item.remove());
+ if(data){
+  document.getElementById('dashboardName').value=data.name;
+  document.getElementById('dashboardType').value=data.type;
+  document.getElementById('purpose').value=data.purpose||'';
+  document.getElementById('language').value=data.language||'English';
+  const builtIn=['Customers','Staff','Products','Sales','Accounts','Reports','Attendance','Inventory'];
+  grid.querySelectorAll('input[name="modules"]').forEach(box=>box.checked=data.modules.includes(box.value));
+  data.modules.filter(name=>!builtIn.includes(name)).forEach(name=>addModule(name,true));
+ }
+ document.getElementById('saveDashboard').textContent=data?'Save Changes':'Save Dashboard';
+ message.style.display='none';startCard.style.display='none';savedCard.style.display='none';dashboardView.classList.remove('open');
+ form.classList.add('open');document.getElementById('dashboardName').focus();
 }
 document.getElementById('openForm').addEventListener('click',()=>openEditor(null));
-document.getElementById('editDashboard').addEventListener('click',()=>{
-  try{openEditor(JSON.parse(localStorage.getItem(storageKey)));}catch(error){openEditor(null);}
+document.getElementById('viewDashboard').addEventListener('click',()=>showDashboard(getSaved()));
+document.getElementById('backToHome').addEventListener('click',()=>showHome(getSaved()));
+document.getElementById('editDashboard').addEventListener('click',()=>openEditor(getSaved()));
+document.getElementById('deleteDashboard').addEventListener('click',()=>document.getElementById('deleteConfirm').classList.add('open'));
+document.getElementById('keepDashboard').addEventListener('click',()=>document.getElementById('deleteConfirm').classList.remove('open'));
+document.getElementById('confirmDelete').addEventListener('click',()=>{
+ localStorage.removeItem(storageKey);showHome(null);
 });
-document.getElementById('cancelForm').addEventListener('click',()=>{
-  form.classList.remove('open');
-  const saved=localStorage.getItem(storageKey);
-  if(saved){savedCard.style.display='block';startCard.style.display='none';}
-  else{startCard.style.display='block';savedCard.style.display='none';}
-  message.style.display='none';
-});
+document.getElementById('cancelForm').addEventListener('click',()=>{form.classList.remove('open');showHome(getSaved());message.style.display='none';});
 document.getElementById('addFeature').addEventListener('click',()=>{
-  const input=document.getElementById('newFeature');
-  const name=input.value.trim();
-  if(!name){input.focus();return;}
-  const exists=[...document.querySelectorAll('input[name="modules"]')].some(box=>box.value.toLowerCase()===name.toLowerCase());
-  if(exists){input.setCustomValidity('This feature is already listed.');input.reportValidity();input.setCustomValidity('');return;}
-  addModule(name,true);
-  input.value='';
-  input.focus();
+ const input=document.getElementById('newFeature');const name=input.value.trim();
+ if(!name){input.focus();return;}
+ const exists=[...document.querySelectorAll('input[name="modules"]')].some(box=>box.value.toLowerCase()===name.toLowerCase());
+ if(exists){input.setCustomValidity('This feature is already listed.');input.reportValidity();input.setCustomValidity('');return;}
+ addModule(name,true);input.value='';input.focus();
 });
-document.getElementById('newFeature').addEventListener('keydown',event=>{
-  if(event.key==='Enter'){event.preventDefault();document.getElementById('addFeature').click();}
-});
+document.getElementById('newFeature').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();document.getElementById('addFeature').click();}});
 form.addEventListener('submit',event=>{
-  event.preventDefault();
-  if(!form.reportValidity())return;
-  const data=new FormData(form);
-  const dashboard={
-    name:data.get('dashboardName').trim(),
-    type:data.get('dashboardType'),
-    purpose:data.get('purpose').trim(),
-    modules:data.getAll('modules'),
-    language:data.get('language')
-  };
-  try{
-    localStorage.setItem(storageKey,JSON.stringify(dashboard));
-    showSavedDashboard(dashboard);
-  }catch(error){
-    message.textContent='Could not save on this device. Please check browser storage settings and try again.';
-    message.style.display='block';
-  }
+ event.preventDefault();if(!form.reportValidity())return;
+ const data=new FormData(form);
+ const dashboard={name:data.get('dashboardName').trim(),type:data.get('dashboardType'),purpose:data.get('purpose').trim(),modules:data.getAll('modules'),language:data.get('language')};
+ try{localStorage.setItem(storageKey,JSON.stringify(dashboard));showHome(dashboard);}
+ catch(error){message.textContent='Could not save on this device. Please check browser storage settings and try again.';message.style.display='block';}
 });
-try{
-  const saved=localStorage.getItem(storageKey);
-  if(saved)showSavedDashboard(JSON.parse(saved));
-}catch(error){}
+showHome(getSaved());
 </script>
 </body>
 </html>
