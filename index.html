@@ -188,7 +188,6 @@ textarea{min-height:88px;resize:vertical}
     <div class="view-top">
       <h2 id="viewName">Dashboard</h2>
       <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end">
-        <button type="button" class="secondary" id="editDashboard">Edit</button>
         <button type="button" class="danger" id="deleteDashboard">Delete</button>
         <button type="button" class="secondary" id="backToHome">Back</button>
       </div>
@@ -835,7 +834,6 @@ document.getElementById('homeDelete').addEventListener('click',()=>{
 startCard.addEventListener('click',()=>openEditor(null));
 startCard.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openEditor(null);}});
 document.getElementById('backToHome').addEventListener('click',()=>showHome(getSaved()));
-document.getElementById('editDashboard').addEventListener('click',()=>openEditor(getSaved()));
 document.getElementById('deleteDashboard').addEventListener('click',()=>document.getElementById('deleteConfirm').classList.add('open'));
 document.getElementById('keepDashboard').addEventListener('click',()=>document.getElementById('deleteConfirm').classList.remove('open'));
 document.getElementById('confirmDelete').addEventListener('click',()=>{
