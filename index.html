@@ -866,10 +866,12 @@ function renderModulePage(name){
    submit.disabled=!customers.length;
   }
   function updatePreview(){
-   const info=rateInfo(getSaved());const amount=Math.max(0,Number(amountInput.value)||0);const shares=Math.floor(amount/info.rate+1e-9);const used=shares*info.rate;const balance=amount-used;
-   previewRate.textContent='Today’s rate: '+money(info.rate)+' per share';
+   const data=getSaved();const info=rateInfo(data);const amount=Math.max(0,Number(amountInput.value)||0);const current=getModuleRecords(data,'Shareholders').find(item=>item.id===editingId||item.customerId===customerSelect.value);const prior= current?normalizedContributions(current):[];let carry=prior.length?prior[prior.length-1].balanceAfter:0;let previewRateValue=info.rate;
+   if(editingContributionId){const index=prior.findIndex(item=>item.id===editingContributionId);if(index>=0){carry=index?prior[index-1].balanceAfter:0;previewRateValue=prior[index].rate;}}
+   const available=amount+carry;const shares=Math.floor(available/previewRateValue+1e-9);const balance=available-shares*previewRateValue;
+   previewRate.textContent='Today’s rate: '+money(previewRateValue)+' per share';
    previewShares.textContent='Shares to be allotted: '+shares.toLocaleString('en-IN')+' whole shares';
-   previewValue.textContent='Unused balance: '+money(balance);
+   previewValue.textContent='Unused balance carried forward: '+money(balance);
    rateValue.textContent=money(info.rate);
   }
   function closeForm(){overlay.classList.remove('open');formNode.reset();editingId=null;editingContributionId=null;heading.textContent='Add Shareholder Investment';submit.textContent='Save Investment';updatePreview();}
@@ -900,7 +902,7 @@ function renderModulePage(name){
     card.appendChild(details);recordsWrap.appendChild(card);
    });
   }
-  addButton.addEventListener('click',()=>openForm());close.addEventListener('click',closeForm);cancel.addEventListener('click',closeForm);overlay.addEventListener('click',event=>{if(event.target===overlay)closeForm();});amountInput.addEventListener('input',updatePreview);
+  addButton.addEventListener('click',()=>openForm());close.addEventListener('click',closeForm);cancel.addEventListener('click',closeForm);overlay.addEventListener('click',event=>{if(event.target===overlay)closeForm();});amountInput.addEventListener('input',updatePreview);customerSelect.addEventListener('change',updatePreview);
   formNode.addEventListener('submit',async event=>{
    event.preventDefault();const current=getSaved();const customer=getModuleRecords(current,'Customers').find(item=>item.id===customerSelect.value);const amount=Number(amountInput.value);if(!customer||!Number.isFinite(amount)||amount<=0){alert('Please select a registered customer and enter a valid amount.');return;}
    const info=rateInfo(current);const existing=getModuleRecords(current,'Shareholders');let record=existing.find(item=>item.id===editingId)||existing.find(item=>item.customerId===customer.id);
