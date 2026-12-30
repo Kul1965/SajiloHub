@@ -8,7 +8,7 @@ Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return reply({error:"Method not allowed"},405);
  try{
   const authHeader=req.headers.get("Authorization")||"";
-  const token=authHeader.replace(/^Bearer\\s+/i,"");
+  const token=authHeader.replace(/^Bearer\s+/i,"");
   if(!token)throw new Error("Admin login required");
   const url=Deno.env.get("SUPABASE_URL")!;
   const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
