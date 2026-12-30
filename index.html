@@ -595,7 +595,8 @@ const modulePageBody=document.getElementById('modulePageBody');
 const moduleDefinitions={
  Home:{description:'Business overview and quick links.',fields:[]},
  Shop:{description:'Add and manage products, stock and selling prices.',fields:[['Product name','text','name',true],['SKU / Code','text','sku'],['Quantity in stock','number','quantity'],['Cost price (₹)','number','cost'],['Selling price (₹)','number','price']]},
- Customers:{description:'Customer registration, profiles and purchase contact details.',fields:[['Customer name','text','name',true],['Phone number','tel','phone',true],['Email address','email','email'],['Address','text','address'],['Notes','text','notes']]},
+ Customers:{description:'Customer registration, profiles and purchase contact details.',fields:[['Customer name','text','name',true],['Phone number','tel','phone',true],['Date','date','date'],['Customer photo','file','photo'],['Address','text','address'],['Notes','text','notes']]},
+ Staff:{description:'Register and manage staff members.',fields:[['Staff name','text','name',true],['Phone number','tel','phone',true],['Role / Position','text','role'],['Joining date','date','date'],['Staff photo','file','photo'],['Address / Notes','text','notes']]},
  Shareholders:{description:'Register shareholders and record their shareholding.',fields:[['Shareholder name','text','name',true],['Phone','tel','phone'],['Number of shares','number','shares'],['Investment amount (₹)','number','amount']]},
  Investment:{description:'Record capital and investment received.',fields:[['Investor name','text','name',true],['Amount received (₹)','number','amount',true],['Date','date','date'],['Payment method','text','method'],['Note','text','note']]},
  'Share Return':{description:'Record share-return requests for review and approval.',fields:[['Shareholder name','text','name',true],['Shares requested','number','shares',true],['Amount requested (₹)','number','amount'],['Request date','date','date'],['Notes','text','notes']]},
@@ -604,13 +605,14 @@ const moduleDefinitions={
 };
 let activeModule='';
 function getModuleRecords(data,name){return Array.isArray(data?._moduleRecords?.[name])?data._moduleRecords[name]:[];}
+function readModuleImage(file){return new Promise((resolve,reject)=>{if(!file||!file.size){resolve('');return;}const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Could not read selected image.'));reader.readAsDataURL(file);});}
 function makeModuleField(field){
  const [label,type,key,required,options]=field;
  const wrap=document.createElement('div');wrap.className='module-field'+(type==='text'&&key==='purpose'?' wide':'');
  const lab=document.createElement('label');lab.textContent=label;lab.htmlFor='module_'+key;
  let input;
  if(type==='select'){input=document.createElement('select');(options||[]).forEach(value=>{const opt=document.createElement('option');opt.value=value;opt.textContent=value;input.appendChild(opt);});}
- else{input=document.createElement('input');input.type=type==='number'?'number':type; if(type==='number')input.min='0';}
+ else{input=document.createElement('input');input.type=type==='number'?'number':type;if(type==='number')input.min='0';if(type==='file')input.accept='image/*';}
  input.id='module_'+key;input.name=key;input.required=!!required;
  wrap.append(lab,input);return wrap;
 }
@@ -697,7 +699,7 @@ function renderModulePage(name){
     const del=document.createElement('button');del.type='button';del.className='customer-action-delete';del.textContent='Delete';
     buttonRow.append(view,edit,del);top.appendChild(buttonRow);card.appendChild(top);
     const details=document.createElement('div');details.className='customer-details';details.hidden=true;
-    [['Email',record.email],['Address',record.address],['Notes',record.notes],['Customer since',record.createdAt?new Date(record.createdAt).toLocaleDateString():'—']].forEach(([label,value])=>{const line=document.createElement('div');line.className='customer-detail-line';const key=document.createElement('span');key.textContent=label;const val=document.createElement('strong');val.textContent=value||'—';line.append(key,val);details.appendChild(line);});
+    [['Phone',record.phone],['Date',record.date],['Address',record.address],['Notes',record.notes],['Customer since',record.createdAt?new Date(record.createdAt).toLocaleDateString():'—']].forEach(([label,value])=>{const line=document.createElement('div');line.className='customer-detail-line';const key=document.createElement('span');key.textContent=label;const val=document.createElement('strong');val.textContent=value||'—';line.append(key,val);details.appendChild(line);});
     card.appendChild(details);
     view.addEventListener('click',()=>{details.hidden=!details.hidden;view.textContent=details.hidden?'View':'Hide';});
     edit.addEventListener('click',()=>openCustomerForm(record));
@@ -711,7 +713,7 @@ function renderModulePage(name){
   formNode.addEventListener('submit',async event=>{
    event.preventDefault();const values=new FormData(formNode);const current=getSaved();
    const record={id:editingCustomerId||Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),createdAt:editingCustomerId?(getModuleRecords(current,'Customers').find(item=>item.id===editingCustomerId)?.createdAt||new Date().toISOString()):new Date().toISOString()};
-   definition.fields.forEach(field=>{record[field[2]]=String(values.get(field[2])||'').trim();});
+   for(const field of definition.fields){const key=field[2];if(field[1]==='file'){const file=values.get(key);record[key]=file&&file.size?await readModuleImage(file):(getModuleRecords(current,'Customers').find(item=>item.id===editingCustomerId)?.[key]||'');}else{record[key]=String(values.get(key)||'').trim();}}
    const records=getModuleRecords(current,'Customers');
    const updated={...current,_moduleRecords:{...(current._moduleRecords||{}),Customers:editingCustomerId?records.map(item=>item.id===editingCustomerId?record:item):[...records,record]},_updatedAt:new Date().toISOString()};
    localWorkspace(updated);closeCustomerForm();renderCustomers();await syncWorkspaceToCloud(updated);
@@ -759,7 +761,7 @@ function renderModulePage(name){
  overlay.addEventListener('click',event=>{if(event.target===overlay)closeModuleForm();});
  formNode.addEventListener('submit',async event=>{
   event.preventDefault();const values=new FormData(formNode);const current=getSaved();const record={id:Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),createdAt:new Date().toISOString()};
-  definition.fields.forEach(field=>{const key=field[2];record[key]=String(values.get(key)||'').trim();});
+  for(const field of definition.fields){const key=field[2];if(field[1]==='file'){const file=values.get(key);record[key]=file&&file.size?await readModuleImage(file):'';}else{record[key]=String(values.get(key)||'').trim();}}
   const updated={...current,_moduleRecords:{...(current._moduleRecords||{}),[name]:[...getModuleRecords(current,name),record]},_updatedAt:new Date().toISOString()};
   localWorkspace(updated);closeModuleForm();renderModuleRecords(name);await syncWorkspaceToCloud(updated);
  });
