@@ -77,7 +77,7 @@ textarea{min-height:88px;resize:vertical}
 #startCard,#savedCard{width:100%;min-width:0;min-height:190px;margin:0;padding:18px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;border-radius:22px;cursor:pointer;position:relative;overflow:hidden}
 #startCard{background:linear-gradient(145deg,#25b9df 0%,#287de0 100%);border:1px solid #2382c4;box-shadow:0 12px 25px rgba(32,119,190,.24)}
 #savedCard{background:linear-gradient(145deg,#36c982 0%,#15965f 100%);border:1px solid #168b59;box-shadow:0 12px 25px rgba(20,139,87,.23);margin-top:0}
-.tile-mark{width:62px;height:62px;flex:0 0 62px;border-radius:20px;display:grid;place-items:center}
+.tile-mark{width:62px;height:62px;flex:0 0 62px;border-radius:20px;display:grid;place-items:center;font-size:39px;line-height:1}
 .create-mark,.shop-mark{background:rgba(255,255,255,.22);color:#fff;box-shadow:inset 0 1px 2px rgba(255,255,255,.3)}
 .tile-words{min-width:0}
 .tile-words h2,#savedCard h2,#startCard h2{margin:0 0 7px;font-size:clamp(13px,3.5vw,17px);line-height:1.25;letter-spacing:-.25px;color:#fff}
@@ -98,9 +98,9 @@ textarea{min-height:88px;resize:vertical}
     <p class="subtitle">A clean space. A fresh beginning.</p>
   </section>
   <div class="home-card-row">
-<section class="dashboard-card" id="startCard" role="button" tabindex="0" aria-label="Create New Dashboard"><div class="tile-mark create-mark" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="6" width="25" height="34" rx="5"/><path d="M16 16h11M16 22h7"/><circle cx="34" cy="32" r="9" fill="#d1e7ef" stroke="currentColor"/><path d="M34 27v10M29 32h10"/></svg></div><div class="tile-words"><h2>Create New Dashboard</h2><p>नयाँ ड्यासबोर्ड बनाउनुहोस्</p></div></section>
+<section class="dashboard-card" id="startCard" role="button" tabindex="0" aria-label="Create New Dashboard"><div class="tile-mark create-mark" aria-hidden="true">🛍️</div><div class="tile-words"><h2>Create New Dashboard</h2><p>नयाँ ड्यासबोर्ड बनाउनुहोस्</p></div></section>
   <section class="dashboard-card" id="savedCard" style="display:none" aria-live="polite" role="link" tabindex="0" aria-label="Open shop dashboard">
-    <div class="tile-mark shop-mark" aria-hidden="true"><svg viewBox="0 0 72 72" width="52" height="52" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 13h8l7 34h29l10-26H21" stroke="#176b43"/><path d="M23 24h35l-7 18H27Z" fill="#f7fff9" stroke="#176b43"/><path d="M29 24v18M40 24v18M51 24l-5 18" stroke="#15965f" stroke-width="2"/><path d="M29 22l2-9 8 9M41 22l3-12 8 12" fill="#f6c84d" stroke="#d78b21"/><circle cx="31" cy="55" r="5" fill="#176b43" stroke="#176b43"/><circle cx="52" cy="55" r="5" fill="#176b43" stroke="#176b43"/></svg></div><div class="tile-words"><h2 id="savedName">HAMISABAIKO DUKAN</h2><p>दुकान व्यवस्थापन</p></div>
+    <div class="tile-mark shop-mark" aria-hidden="true">🛒</div><div class="tile-words"><h2 id="savedName">HAMISABAIKO DUKAN</h2><p>दुकान व्यवस्थापन</p></div>
   </section>
   </div>
   <section class="view-page" id="dashboardView" aria-live="polite">
