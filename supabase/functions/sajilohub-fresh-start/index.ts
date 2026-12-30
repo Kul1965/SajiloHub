@@ -40,8 +40,34 @@ Deno.serve(async(req:Request)=>{
   const accountIds=[...accountSet].filter((id)=>id&&id!==authData.user.id);
   const {data:resetResult,error:resetError}=await caller.rpc("sajilohub_reset_org_data",{p_org_id:org.id,p_owner_id:authData.user.id});
   if(resetError)throw resetError;
+  let removedPhotos=0,photoCleanupPending=false;
+  if(body.delete_photos===true){
+   const bucket=admin.storage.from("apna-share-member-photos");
+   const collectFiles=async(folder:string):Promise<string[]>=>{
+    const found:string[]=[];
+    for(let offset=0;;offset+=1000){
+     const {data,error}=await bucket.list(folder,{limit:1000,offset});
+     if(error)throw error;
+     for(const item of data||[]){
+      const path=folder?folder+"/"+item.name:item.name;
+      if(item.id)found.push(path);
+      else found.push(...await collectFiles(path));
+     }
+     if(!data||data.length<1000)break;
+    }
+    return found;
+   };
+   try{
+    const photoPaths=await collectFiles(org.id);
+    for(let i=0;i<photoPaths.length;i+=100){
+     const {data,error}=await bucket.remove(photoPaths.slice(i,i+100));
+     if(error)throw error;
+     removedPhotos+=(data||[]).length;
+    }
+   }catch(photoError){photoCleanupPending=true;}
+  }
   const failed:string[]=[];
   for(const userId of accountIds){const {error}=await admin.auth.admin.deleteUser(userId);if(error)failed.push(userId);}
-  return reply({ok:true,reset:resetResult,removed_role_accounts:accountIds.length-failed.length,account_cleanup_pending:failed.length,message:failed.length?"Business data reset. Some old login accounts could not be deleted; do not reuse those usernames until cleanup is complete.":"Business data reset. Owner login and system code were preserved."});
+  return reply({ok:true,reset:resetResult,removed_role_accounts:accountIds.length-failed.length,account_cleanup_pending:failed.length,removed_member_photos:removedPhotos,photo_cleanup_pending:photoCleanupPending,message:failed.length?"Business data reset. Some old login accounts could not be deleted; do not reuse those usernames until cleanup is complete.":photoCleanupPending?"Business data reset. Photo deletion needs a retry from the owner.":"Business data reset. Owner login and system code were preserved."});
  }catch(error){return reply({error:error instanceof Error?error.message:"Fresh start failed"},400);}
 });
