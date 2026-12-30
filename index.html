@@ -17,7 +17,7 @@ main{width:min(100%,680px);margin:0 auto;padding:38px 0}
 h1{font-size:clamp(27px,6vw,36px);letter-spacing:-1.2px;margin:0 0 9px}
 .subtitle{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
 .dashboard-card,.setup-form{background:rgba(255,255,255,.84);border:1px solid rgba(23,107,67,.12);border-radius:22px;box-shadow:0 14px 38px rgba(28,83,54,.08)}
-.dashboard-card{width:min(100%,390px);margin:0 auto;padding:24px;text-align:center}#savedCard{cursor:pointer;text-align:left;display:flex;align-items:center;gap:15px}#savedCard:focus-visible{outline:3px solid #83cda0;outline-offset:3px}#savedCard .card-icon{flex:0 0 52px;margin:0}#savedCard h2{margin:0 0 5px;font-size:18px}#savedCard .card-copy{margin:0;font-size:12px}#savedCard .saved-actions,#savedCard #newDashboardNote,#savedCard #deleteConfirm{display:none!important}
+.dashboard-card{width:min(100%,390px);margin:0 auto;padding:24px;text-align:center}#savedCard{cursor:pointer;text-align:left;display:flex;align-items:center;gap:15px}#savedCard:focus-visible{outline:3px solid #83cda0;outline-offset:3px}#savedCard .card-icon{flex:0 0 52px;margin:0}#savedCard h2{margin:0 0 5px;font-size:18px}#savedCard .card-copy{margin:0;font-size:12px}#savedCard:before{content:"DUKAN DASHBOARD";display:block;position:absolute;transform:translateY(-43px);font-size:10px;font-weight:800;letter-spacing:1.1px;color:#638873}#savedCard{position:relative;margin-top:30px}#savedCard .saved-actions,#savedCard #newDashboardNote,#savedCard #deleteConfirm{display:none!important}
 .card-icon{width:54px;height:54px;margin:0 auto 17px;border-radius:17px;background:#e3f5e9;color:#176b43;display:grid;place-items:center;font-size:28px}
 h2{font-size:19px;margin:0 0 8px;letter-spacing:-.35px}
 .card-copy{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 21px}
@@ -58,7 +58,7 @@ textarea{min-height:88px;resize:vertical}
 .view-top h2{font-size:23px;margin:0}
 .view-top button{font-size:12px;padding:11px 14px}
 .view-meta{color:var(--muted);font-size:13px;margin:0 0 18px}
-.purpose-box{padding:15px;border-radius:14px;background:#f2faf4;margin-bottom:20px;font-size:14px;line-height:1.55}
+.purpose-box{display:none}.view-meta{margin:0 0 18px}.feature-heading{font-size:15px;margin:0 0 12px}.view-module{min-height:76px;display:flex;align-items:center;gap:11px;padding:15px;border:1px solid #dcebe1;background:#fbfefc;border-radius:15px;box-shadow:0 4px 12px rgba(28,83,54,.04)}.view-module strong{font-size:14px;margin:0}.view-module span{display:none}.view-module:before{content:"";width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#8ac9a0}
 .feature-heading{font-size:16px;margin:0 0 12px}
 .view-modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .view-module{padding:15px;border:1px solid #e0ece4;background:#fbfefc;border-radius:14px}
