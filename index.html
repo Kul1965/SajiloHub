@@ -606,8 +606,11 @@ function makeModuleField(field){
 function renderModulePage(name){
  const data=getSaved();if(!data)return;
  activeModule=name;saveCurrentPage('module:'+name);
+ dashboardView.classList.remove('open');
+ modulePage.classList.add('open');
  const definition=moduleDefinitions[name]||{description:'Manage '+name+'.',fields:[['Name','text','name',true],['Notes','text','notes']]};
- document.getElementById('modulePageTitle').textContent=name;
+ const moduleTitleIcons={Home:'🏠',Shop:'🛍️',Customers:'👥',Shareholders:'🤝',Investment:'💰','Share Return':'📈',Accounts:'🧾',Settings:'⚙️'};
+ document.getElementById('modulePageTitle').textContent=(moduleTitleIcons[name]||'📂')+' '+(name==='Customers'?'Customer व्यवस्थापन':name==='Shareholders'?'Share Holder व्यवस्थापन':name+' व्यवस्थापन');
  document.getElementById('modulePageDescription').textContent=definition.description;
  modulePageBody.replaceChildren();
  if(name==='Home'){
