@@ -680,7 +680,7 @@ function renderModulePage(name){
   panel.append(formHeader,formNode);overlay.appendChild(panel);
   modulePageBody.append(addButton,listHeading,recordsWrap,overlay);
   function closeCustomerForm(){overlay.classList.remove('open');editingCustomerId=null;formNode.reset();heading.textContent='Add New Customer';submit.textContent='Save Customer';}
-  function openCustomerForm(record=null){editingCustomerId=record?.id||null;formNode.reset();definition.fields.forEach(field=>{const input=formNode.elements[field[2]];if(input)input.value=record?.[field[2]]||'';});heading.textContent=record?'Edit Customer':'Add New Customer';submit.textContent=record?'Update Customer':'Save Customer';overlay.classList.add('open');}
+  function openCustomerForm(record=null){editingCustomerId=record?.id||null;formNode.reset();definition.fields.forEach(field=>{const input=formNode.elements[field[2]];if(input&&field[1]!=='file')input.value=record?.[field[2]]||'';});heading.textContent=record?'Edit Customer':'Add New Customer';submit.textContent=record?'Update Customer':'Save Customer';overlay.classList.add('open');}
   function renderCustomers(){
    recordsWrap.replaceChildren();const records=getModuleRecords(getSaved(),'Customers');
    count.textContent=records.length+' total';
@@ -689,7 +689,7 @@ function renderModulePage(name){
     const card=document.createElement('article');card.className='customer-record';
     const top=document.createElement('div');top.className='customer-record-top';
     const identity=document.createElement('div');identity.className='customer-identity';
-    const avatar=document.createElement('span');avatar.className='customer-avatar';avatar.textContent=(record.name||'C').trim().charAt(0).toUpperCase();
+    const avatar=document.createElement('span');avatar.className='customer-avatar';if(record.photo){const photo=document.createElement('img');photo.src=record.photo;photo.alt='Customer photo';photo.style.width='100%';photo.style.height='100%';photo.style.objectFit='cover';photo.style.borderRadius='inherit';avatar.appendChild(photo);}else{avatar.textContent=(record.name||'C').trim().charAt(0).toUpperCase();}
     const nameBox=document.createElement('div');const title=document.createElement('strong');title.textContent=record.name||'Unnamed customer';
     const phone=document.createElement('small');phone.textContent=record.phone||'No phone number';
     nameBox.append(title,phone);identity.append(avatar,nameBox);top.appendChild(identity);
@@ -776,7 +776,7 @@ function renderModuleRecords(name){
   const card=document.createElement('div');card.className='module-record';
   const info=document.createElement('div');const title=document.createElement('strong');
   const firstField=definition.fields[0]?.[2];title.textContent=record[firstField]||name;
-  const detail=document.createElement('small');detail.textContent=definition.fields.slice(1).map(field=>field[0]+': '+(record[field[2]]||'—')).join(' · ');
+  const detail=document.createElement('small');detail.textContent=definition.fields.slice(1).filter(field=>field[1]!=='file').map(field=>field[0]+': '+(record[field[2]]||'—')).join(' · ');if(record.photo){const photo=document.createElement('img');photo.src=record.photo;photo.alt=name+' photo';photo.className='module-record-photo';photo.style.width='52px';photo.style.height='52px';photo.style.objectFit='cover';photo.style.borderRadius='12px';photo.style.marginRight='10px';info.prepend(photo);}
   info.append(title,detail);const remove=document.createElement('button');remove.type='button';remove.textContent='Delete';
   remove.addEventListener('click',async()=>{const current=getSaved();const updated={...current,_moduleRecords:{...(current._moduleRecords||{}),[name]:getModuleRecords(current,name).filter(item=>item.id!==record.id)},_updatedAt:new Date().toISOString()};localWorkspace(updated);renderModuleRecords(name);await syncWorkspaceToCloud(updated);});
   card.append(info,remove);wrap.appendChild(card);
