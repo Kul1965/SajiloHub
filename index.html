@@ -183,14 +183,31 @@ const dashboardView=document.getElementById('dashboardView');
 const message=document.getElementById('formMessage');
 const storageKey='sajilohub_dashboard_setup_v1';
 const moduleDescriptions={
- Customers:'Manage customer details and relationships.',
- Staff:'Manage team members and their access.',
- Products:'Organise the products or services you offer.',
- Sales:'Review and manage sales activity.',
- Accounts:'Keep track of financial records.',
- Reports:'View summaries and business reports.',
- Attendance:'Record and review attendance.',
- Inventory:'Track available stock and supplies.'
+ Home:'Business overview, sales summary, investment and important alerts.',
+ Shop:'POS billing, products, purchases, stock and daily sales.',
+ Customers:'Customer profiles, purchase history, bills and loyalty benefits.',
+ Shareholders:'Shareholder registration, ownership, share certificates and statements.',
+ Investment:'Owner capital, new investments, receipts and investment ledger.',
+ 'Share Return':'Share return requests, owner approval, share transfers and exit records.',
+ Accounts:'Income, expenses, profit and loss, and approved profit distributions.',
+ Settings:'Business profile, staff permissions, policies and dashboard settings.'
+};
+const moduleItems=[
+ {name:'Home',detail:'Sales summary, capital overview, profit snapshot and alerts.'},
+ {name:'Shop',detail:'POS billing, products, inventory, purchases and daily sales.'},
+ {name:'Customers',detail:'Customer profiles, bills, purchase history and loyalty benefits.'},
+ {name:'Shareholders',detail:'Registration, ownership percentage, share certificates and statements.'},
+ {name:'Investment',detail:'Owner investment, new capital received, receipts and ledger.'},
+ {name:'Share Return',detail:'Return requests, owner approval, share transfer and exit records.'},
+ {name:'Accounts',detail:'Income, expenses, profit and loss, and approved profit distribution.'},
+ {name:'Settings',detail:'Business profile, staff access, permissions and dashboard settings.'}
+];
+const initialDashboard={
+ name:'HAMISABAIKO DUKAN',
+ type:'Shop / Retail',
+ purpose:'A shop where customers can also become shareholders. Owner starting investment: ₹10,00,000.',
+ modules:moduleItems.map(item=>item.name),
+ language:'Hindi'
 };
 function getSaved(){try{return JSON.parse(localStorage.getItem(storageKey));}catch(error){return null;}}
 function showHome(data){
@@ -246,7 +263,7 @@ function openEditor(data){
   document.getElementById('dashboardType').value=data.type;
   document.getElementById('purpose').value=data.purpose||'';
   document.getElementById('language').value=data.language||'English';
-  const builtIn=['Customers','Staff','Products','Sales','Accounts','Reports','Attendance','Inventory'];
+  const builtIn=['Customers','Staff','Products','Sales','Accounts','Reports','Attendance','Inventory','Home','Shop','Shareholders','Investment','Share Return','Settings'];
   grid.querySelectorAll('input[name="modules"]').forEach(box=>box.checked=data.modules.includes(box.value));
   data.modules.filter(name=>!builtIn.includes(name)).forEach(name=>addModule(name,true));
  }
@@ -279,6 +296,9 @@ form.addEventListener('submit',event=>{
  try{localStorage.setItem(storageKey,JSON.stringify(dashboard));showHome(dashboard);}
  catch(error){message.textContent='Could not save on this device. Please check browser storage settings and try again.';message.style.display='block';}
 });
+if(!getSaved()){
+ try{localStorage.setItem(storageKey,JSON.stringify(initialDashboard));}catch(error){}
+}
 showHome(getSaved());
 </script>
 </body>
