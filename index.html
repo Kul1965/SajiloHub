@@ -54,7 +54,7 @@ button{border:0;border-radius:14px;background:var(--green);color:white;padding:1
 button:active{transform:scale(.985)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #83cda0;outline-offset:3px}
 .setup-form{display:none;margin:22px auto 0;padding:24px;width:100%}
-.setup-form.open{display:block}
+.setup-form.open{display:block;position:fixed;z-index:1200;inset:16px 12px 18px;width:auto;max-width:620px;margin:auto;overflow-y:auto;overscroll-behavior:contain;background:#f2faf4;border:2px solid #d6a52b;border-radius:22px;box-shadow:0 0 0 100vmax rgba(10,35,24,.48),0 18px 45px rgba(20,60,40,.28);padding:22px}
 .form-head{margin-bottom:22px}
 .form-head h2{font-size:22px;margin-bottom:6px}
 .form-head p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
@@ -781,20 +781,27 @@ function addModule(name,checked){
  const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.name='modules';checkbox.value=name;checkbox.checked=checked;
  label.append(checkbox,document.createTextNode(name));grid.appendChild(label);
 }
+let editingDashboard=false;
 function openEditor(data){
  saveCurrentPage('editor');
+ editingDashboard=!!data;
  form.reset();
  const grid=document.getElementById('moduleGrid');
  grid.querySelectorAll('.custom-module').forEach(item=>item.remove());
+ const savedModules=Array.isArray(data?.modules)?data.modules:[];
  if(data){
-  document.getElementById('dashboardName').value=data.name;
-  document.getElementById('dashboardType').value=data.type;
+  document.getElementById('dashboardName').value=data.name||'';
+  document.getElementById('dashboardType').value=data.type||'';
   document.getElementById('purpose').value=data.purpose||'';
   document.getElementById('language').value=data.language||'English';
   const builtIn=['Customers','Staff','Products','Sales','Accounts','Reports','Attendance','Inventory','Home','Shop','Shareholders','Investment','Share Return','Settings'];
-  grid.querySelectorAll('input[name="modules"]').forEach(box=>box.checked=data.modules.includes(box.value));
-  data.modules.filter(name=>!builtIn.includes(name)).forEach(name=>addModule(name,true));
+  grid.querySelectorAll('input[name="modules"]').forEach(box=>box.checked=savedModules.includes(box.value));
+  savedModules.filter(name=>!builtIn.includes(name)).forEach(name=>addModule(name,true));
+ }else{
+  grid.querySelectorAll('input[name="modules"]').forEach(box=>box.checked=false);
  }
+ document.querySelector('.form-head h2').textContent=data?'Edit dashboard':'Set up your dashboard';
+ document.querySelector('.form-head p').textContent=data?'Your current details and selected features are loaded. Changes will keep existing records.':'Start with the basics. You can configure more settings later.';
  document.getElementById('saveDashboard').textContent=data?'Save Changes':'Save Dashboard';
  message.style.display='none';startCard.style.display='none';savedCard.style.display='none';dashboardView.classList.remove('open');
  form.classList.add('open');document.getElementById('dashboardName').focus();
@@ -828,8 +835,9 @@ document.getElementById('newFeature').addEventListener('keydown',event=>{if(even
 form.addEventListener('submit',async event=>{
  event.preventDefault();if(!form.reportValidity())return;
  const data=new FormData(form);
- const dashboard={name:data.get('dashboardName').trim(),type:data.get('dashboardType'),purpose:data.get('purpose').trim(),modules:data.getAll('modules'),language:data.get('language'),_updatedAt:new Date().toISOString()};
- try{localWorkspace(dashboard);showHome(dashboard);await syncWorkspaceToCloud(dashboard);}
+ const existing=editingDashboard?(getSaved()||{}):{};
+ const dashboard={...existing,name:String(data.get('dashboardName')||'').trim(),type:String(data.get('dashboardType')||''),purpose:String(data.get('purpose')||'').trim(),modules:data.getAll('modules'),language:String(data.get('language')||'English'),_updatedAt:new Date().toISOString()};
+ try{localWorkspace(dashboard);editingDashboard=false;showHome(dashboard);await syncWorkspaceToCloud(dashboard);}
  catch(error){message.textContent='यो डिभाइसमा सुरक्षित हुन सकेन। Storage settings जाँच गर्नुहोस्।';message.style.display='block';}
 });
 if(!getSaved()){
