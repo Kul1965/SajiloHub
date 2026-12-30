@@ -637,7 +637,7 @@ function showDashboard(data){
  }else{
   const empty=document.createElement('p');empty.className='view-empty';empty.textContent='No features have been selected yet. Edit this dashboard to add features.';grid.appendChild(empty);
  }
- startCard.style.display='flex';savedCard.style.display='none';form.classList.remove('open');
+ startCard.style.display='none';savedCard.style.display='none';form.classList.remove('open');
  dashboardView.classList.add('open');
 }
 const modulePage=document.getElementById('modulePage');
