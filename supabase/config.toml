@@ -1,0 +1,7 @@
+project_id = "jmxmtavjfyfgkktpqcuq"
+
+[functions.sajilohub-register-username]
+verify_jwt = false
+
+[functions.sajilohub-manage-accounts]
+verify_jwt = true
