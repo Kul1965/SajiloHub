@@ -1,4 +1,4 @@
-const CACHE_NAME='sajilohub-shell-v1';
+const CACHE_NAME='sajilohub-shell-v2';
 const APP_ROOT=new URL('./',self.location).pathname;
 const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0';
 const APP_FILES=[APP_ROOT,APP_ROOT+'index.html'];
