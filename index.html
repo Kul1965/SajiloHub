@@ -303,7 +303,7 @@ function updateCloudAuthUI(user){
   roleLabel.replaceChildren();
   const namePart=document.createElement('span');namePart.className='header-admin-name';namePart.textContent=adminName;
   const adminPart=document.createElement('span');adminPart.className='header-admin-tag';adminPart.textContent='ADMIN';
-  roleLabel.append(namePart,adminPart);
+  roleLabel.append(adminPart,namePart);
   roleLabel.hidden=false;
   headerButton.textContent='लगआउट';headerButton.classList.add('signed-in');headerButton.setAttribute('aria-label','Logout');
  }else{
