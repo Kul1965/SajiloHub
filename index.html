@@ -269,16 +269,6 @@ savedCard.addEventListener('click',()=>showDashboard(getSaved()));
 savedCard.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showDashboard(getSaved());}});
 document.getElementById('backToHome').addEventListener('click',()=>showHome(getSaved()));
 document.getElementById('editDashboard').addEventListener('click',()=>openEditor(getSaved()));
-document.getElementById('createAnother').addEventListener('click',()=>{
- const note=document.getElementById('newDashboardNote');
- note.style.display=note.style.display==='block'?'none':'block';
- if(note.style.display==='block'){
-  const proceed=document.createElement('button');
-  proceed.type='button';proceed.textContent='Continue to New Dashboard';proceed.style.marginTop='10px';
-  proceed.addEventListener('click',()=>openEditor(null));
-  note.appendChild(proceed);
- }
-});
 document.getElementById('deleteDashboard').addEventListener('click',()=>document.getElementById('deleteConfirm').classList.add('open'));
 document.getElementById('keepDashboard').addEventListener('click',()=>document.getElementById('deleteConfirm').classList.remove('open'));
 document.getElementById('confirmDelete').addEventListener('click',()=>{
