@@ -9,14 +9,14 @@
 :root{--mint:#e5f5eb;--green:#176b43;--ink:#173d2c;--muted:#71877a}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 30%,#c9e5d2 0,#afd5bc 58%,#91c4a3 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 18px 40px}
-.header-login{margin-left:auto;flex:0 0 auto;padding:10px 15px;border-radius:11px;background:linear-gradient(180deg,#fffdf5 0%,#f1dfad 100%);border:1px solid #b88b35;color:#62440e;font-size:13px;box-shadow:0 3px 0 #a87922,0 5px 8px rgba(100,69,12,.16)}
-.login-page{display:none;width:min(100%,620px);margin:30px auto 0;padding:18px;border:1px solid rgba(23,107,67,.16);border-radius:20px;background:rgba(255,255,255,.82);box-shadow:0 12px 30px rgba(28,83,54,.12)}
+.header-login{margin-left:auto;flex:0 0 auto;padding:6px 11px;border-radius:8px;background:#e8f3ed;border:1px solid #4f8969;color:#24583d;font-size:11px;font-weight:750;line-height:1.1;box-shadow:0 1px 0 #4f8969}
+.login-page{display:none;width:min(100%,620px);margin:12px auto 0;padding:12px;border:1px solid rgba(23,107,67,.16);border-radius:16px;background:rgba(255,255,255,.82);box-shadow:0 8px 20px rgba(28,83,54,.1)}
 .login-page.open{display:block}
 .login-page-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .login-page-head h2{margin:0;font-size:19px}
 .login-page-head button{padding:9px 12px;font-size:12px}
 #homeMain.login-hidden{display:none}
-.login-page .cloud-panel{width:100%;margin:16px 0 0;padding:0;border:0;background:transparent;box-shadow:none}
+.login-page .cloud-panel{width:100%;margin:8px 0 0;padding:0;border:0;background:transparent;box-shadow:none}
 header{width:calc(100% + 36px);max-width:none;margin:0 -18px;padding:20px 34px;display:flex;align-items:center;gap:12px;border:0;border-bottom:1px solid #679777;border-radius:0;background:linear-gradient(145deg,#8fbea0 0%,#78aa8a 100%);box-shadow:0 5px 0 #679777,0 9px 18px rgba(35,91,57,.2),inset 0 2px 3px rgba(255,255,255,.35)}
 .logo{width:52px;height:52px;flex:0 0 52px;border:1px solid rgba(23,107,67,.2);padding:0;overflow:hidden;border-radius:15px;background:linear-gradient(145deg,#d1f0dc,#91d2a9);display:grid;place-items:center;color:#145b38;font-size:25px;font-weight:850;box-shadow:0 5px 0 #679777,0 8px 14px rgba(28,83,54,.16);cursor:pointer}
 .logo img{width:100%;height:100%;object-fit:cover;display:block}
@@ -95,7 +95,9 @@ textarea{min-height:88px;resize:vertical}
 .confirm-actions{display:flex;gap:8px}
 .confirm-actions button{flex:1;font-size:13px;padding:12px 8px}
 @media(max-width:420px){.view-page{padding:18px}.view-modules{gap:7px}.view-module{padding:12px}.view-top h2{font-size:19px}}
-@media(max-width:420px){main{padding-top:30px}.setup-form{padding:19px}.module-grid{gap:7px}.module{padding:10px 8px;font-size:12px}}
+#homeMain{padding-top:14px}
+.login-page.open{margin-bottom:0}
+@media(max-width:420px){main{padding-top:14px}.setup-form{padding:19px}.module-grid{gap:7px}.module{padding:10px 8px;font-size:12px}}
 /* Compact dashboard cards: less empty space, clearer icons */
 .home-card-row{width:min(100%,620px);margin:0 auto;display:grid;grid-template-columns:1fr;gap:11px;align-items:stretch}
 #startCard,#savedCard{width:100%;min-width:0;min-height:84px;margin:0;padding:12px 18px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;text-align:left;border-radius:17px;cursor:pointer;position:relative;overflow:hidden}
