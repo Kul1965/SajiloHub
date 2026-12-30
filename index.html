@@ -24,6 +24,7 @@ header{position:relative;width:calc(100% + 36px);max-width:none;margin:0 -18px;p
 .brand-wrap{min-width:0;display:flex;flex-direction:column;gap:3px}
 .brand-title-row{min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.brand{font-size:18px;letter-spacing:-.55px;white-space:nowrap}.header-online{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:10px;font-weight:800;line-height:1;color:#a8edbd;background:#101510;border:1px solid #263b2b;border-radius:8px;padding:5px 7px;box-shadow:0 2px 4px rgba(0,0,0,.28)}.online-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#8fe6a8;box-shadow:0 0 6px rgba(143,230,168,.9)}.header-online.offline{color:#e3e8e3}.header-online.offline .online-dot{background:#d6e4d9;box-shadow:none}
 .brand-tagline{font-size:12px;font-weight:700;letter-spacing:.1px;color:#174c35;line-height:1.35}
+.header-role{margin-top:1px;color:#e83e8c;font-size:11px;font-weight:900;letter-spacing:.35px;line-height:1.2;text-shadow:0 1px 0 rgba(255,255,255,.65)}
 @media(max-width:420px){.brand-tagline{font-size:11px}}
 .brand{font-size:21px;font-weight:950;letter-spacing:-.6px;color:#e0a800!important;-webkit-text-fill-color:#e0a800;text-shadow:0 1px 0 #fff4bd,0 2px 0 #bd8500,0 3px 0 #946600,0 4px 0 #704b00,0 5px 8px rgba(70,45,0,.48)}
 main{width:min(100%,680px);margin:0 auto;padding:38px 0}
@@ -138,6 +139,7 @@ textarea{min-height:88px;resize:vertical}
   <div class="brand-wrap">
     <div class="brand-title-row"><div class="brand">KP.ACHARYA HUB</div><span class="header-online" id="headerOnlineStatus"><span class="online-dot"></span><span id="headerOnlineText">🗽 Cloud online</span></span></div>
     <div class="brand-tagline">तपाईंको व्यवसाय, सजिलो व्यवस्थापन</div>
+    <div class="header-role" id="headerRole" hidden>Admin</div>
   </div>
   <button type="button" class="header-login" id="openLoginPage">लगइन</button>
 </header>
@@ -295,9 +297,11 @@ function updateCloudAuthUI(user){
  const headerButton=document.getElementById('openLoginPage');
  if(user){
   controls.hidden=true;signed.hidden=false;email.textContent=user.user_metadata?.login_username||'Signed in';
+  document.getElementById('headerRole').hidden=false;
   headerButton.textContent='लगआउट';headerButton.classList.add('signed-in');headerButton.setAttribute('aria-label','Logout');
  }else{
   controls.hidden=false;signed.hidden=true;
+  document.getElementById('headerRole').hidden=true;
   headerButton.textContent='लगइन';headerButton.classList.remove('signed-in');headerButton.setAttribute('aria-label','Login');
  }
 }
