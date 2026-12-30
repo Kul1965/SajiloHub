@@ -371,10 +371,9 @@ function updateCloudAuthUI(user){
   headerButton.textContent='लगइन';headerButton.classList.remove('signed-in');headerButton.setAttribute('aria-label','Login');
  }
 }
-function localWorkspace(data){
+function localWorkspace(data,makeActive=true){
  const value={...data,id:data.id||makeDashboardId(),_updatedAt:data._updatedAt||new Date().toISOString()};
- localStorage.setItem(storageKey,JSON.stringify(value));
- localStorage.setItem(activeDashboardKey,value.id);
+ if(makeActive){localStorage.setItem(storageKey,JSON.stringify(value));localStorage.setItem(activeDashboardKey,value.id);}
  mergeDashboardList(value);
  return value;
 }
@@ -389,7 +388,7 @@ async function syncWorkspaceToCloud(data){
  if(!navigator.onLine){setCloudStatus('अफलाइन: यो डिभाइसमा सुरक्षित भयो, इन्टरनेट आएपछि सिंक हुनेछ।');return;}
  setCloudStatus('क्लाउडमा सिंक हुँदैछ…');
  try{
-  const local=localWorkspace(data);
+  const local=localWorkspace({...data,cloudId:data.cloudId||('sajilohub_'+cloudUser.id+'_'+data.id)},false);
   const {error}=await cloudClient.from('sajilohub_organizations').upsert(cloudWorkspacePayload(local,cloudUser),{onConflict:'id'});
   if(error)throw error;
   setCloudStatus('सिंक भयो · यो डिभाइस र क्लाउडमा सुरक्षित छ');
@@ -401,11 +400,15 @@ async function syncWorkspaceToCloud(data){
 async function applyCloudWorkspace(row){
  if(!row||!row.dashboard_config)return;
  const config=row.dashboard_config;
- const list=readDashboardList();const local=list.find(item=>item.cloudId===row.id||item.id===row.id||(!item.cloudId&&String(item.name||'').trim().toLowerCase()===String(row.name||'').trim().toLowerCase()));
+ const list=readDashboardList();
+ let local=list.find(item=>item.cloudId===row.id||item.id===row.id);
+ if(!local){const sameName=list.filter(item=>!item.cloudId&&String(item.name||'').trim().toLowerCase()===String(row.name||'').trim().toLowerCase());if(sameName.length===1)local=sameName[0];}
  const remote={id:local?.id||row.id,cloudId:row.id,name:row.name,type:row.business_type||'Business',purpose:config.purpose||'',modules:Array.isArray(config.modules)?config.modules:[],language:config.language||'English',_moduleRecords:config.module_records||{},_updatedAt:config.client_updated_at||row.updated_at||new Date().toISOString()};
+ const activeId=localStorage.getItem(activeDashboardKey);const isActive=!!local&&activeId===local.id;
  const localTime=local?(Date.parse(local._updatedAt)||0):0;const remoteTime=Date.parse(remote._updatedAt)||0;
- if(!local||remoteTime>localTime){mergeDashboardList(remote);const active=getSaved();if(!active||active.id===local?.id||active.cloudId===row.id){setActiveWorkspace(remote);if(getCurrentPage()==='home')showHome(null);else if(getCurrentPage()==='dashboard')showDashboard(remote);}if(row.logo){localStorage.setItem(logoStorageKey,row.logo);showBrandLogo(row.logo);}}
- else if(localTime>remoteTime){await syncWorkspaceToCloud(local);}
+ if(!local||remoteTime>localTime){mergeDashboardList(remote);if(isActive){setActiveWorkspace(remote);if(getCurrentPage()==='dashboard')showDashboard(remote);}}
+ else{if(local.cloudId!==row.id){local={...local,cloudId:row.id};mergeDashboardList(local);if(isActive)setActiveWorkspace(local);}if(localTime>remoteTime)await syncWorkspaceToCloud(local);}
+ if(row.logo){localStorage.setItem(logoStorageKey,row.logo);showBrandLogo(row.logo);}
 }
 async function loadAndSyncWorkspace(user){
  const assignedRole=user?.app_metadata?.sajilohub_role;
@@ -586,7 +589,7 @@ const initialDashboard={
  language:'Hindi',
  _moduleRecords:{}
 };
-function getSaved(){try{const current=JSON.parse(localStorage.getItem(storageKey));if(current)return current;const list=readDashboardList();const active=localStorage.getItem(activeDashboardKey);return list.find(item=>item.id===active)||list[0]||null;}catch(error){return null;}}
+function getSaved(){try{const list=readDashboardList();const active=localStorage.getItem(activeDashboardKey);if(active){const selected=list.find(item=>item.id===active);if(selected)return selected;}const current=JSON.parse(localStorage.getItem(storageKey));if(current)return current;return list[0]||null;}catch(error){return null;}}
 const pageStateKey='sajilohub_current_page_v1';
 function saveCurrentPage(page){try{localStorage.setItem(pageStateKey,page);}catch(error){}}
 function getCurrentPage(){try{return localStorage.getItem(pageStateKey)||'home';}catch(error){return 'home';}}
