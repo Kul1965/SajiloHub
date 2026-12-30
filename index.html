@@ -417,11 +417,14 @@ async function applyCloudWorkspace(row){
  const list=readDashboardList();
  let local=list.find(item=>item.cloudId===row.id||item.id===row.id);
  if(!local){const sameName=list.filter(item=>!item.cloudId&&String(item.name||'').trim().toLowerCase()===String(row.name||'').trim().toLowerCase());if(sameName.length===1)local=sameName[0];}
- const remote={id:local?.id||row.id,cloudId:row.id,name:row.name,type:row.business_type||'Business',purpose:config.purpose||'',modules:Array.isArray(config.modules)?config.modules:[],language:config.language||'English',_moduleRecords:config.module_records||{},_updatedAt:config.client_updated_at||row.updated_at||new Date().toISOString()};
+ const cloudModules=Array.isArray(config.modules)?config.modules:[];
+ const restoredModules=row.name==='HAMISABAIKO DUKAN'?[...new Set([...cloudModules,'Staff','Delivery Boy'])]:cloudModules;
+ const remote={id:local?.id||row.id,cloudId:row.id,name:row.name,type:row.business_type||'Business',purpose:config.purpose||'',modules:restoredModules,language:config.language||'English',_moduleRecords:config.module_records||{},_updatedAt:config.client_updated_at||row.updated_at||new Date().toISOString()};
  const activeId=localStorage.getItem(activeDashboardKey);const isActive=!!local&&activeId===local.id;
- const localTime=local?(Date.parse(local._updatedAt)||0):0;const remoteTime=Date.parse(remote._updatedAt)||0;
- if(!local||remoteTime>localTime){mergeDashboardList(remote);if(isActive){setActiveWorkspace(remote);if(getCurrentPage()==='dashboard')showDashboard(remote);}}
- else{if(local.cloudId!==row.id){local={...local,cloudId:row.id};mergeDashboardList(local);if(isActive)setActiveWorkspace(local);}if(localTime>remoteTime)await syncWorkspaceToCloud(local);}
+ // Supabase is the source of truth whenever a cloud row exists. Never push a
+ // newer-looking local shell over a cloud workspace during initial restore.
+ mergeDashboardList(remote);
+ if(isActive){setActiveWorkspace(remote);if(getCurrentPage()==='dashboard')showDashboard(remote);}
  if(row.logo){localStorage.setItem(logoStorageKey,row.logo);showBrandLogo(row.logo);}
 }
 async function loadAndSyncWorkspace(user){
