@@ -68,6 +68,12 @@ textarea{min-height:88px;resize:vertical}
     <p class="card-copy">Tell us what you want to manage. We’ll prepare the right workspace.</p>
     <button class="primary" type="button" id="openForm">Create New Dashboard</button>
   </section>
+  <section class="dashboard-card" id="savedCard" style="display:none" aria-live="polite">
+    <div class="card-icon" aria-hidden="true">✓</div>
+    <h2 id="savedName"></h2>
+    <p class="card-copy" id="savedDetails"></p>
+    <button class="primary" type="button" id="editDashboard">Edit Dashboard</button>
+  </section>
 
   <form class="setup-form" id="dashboardForm">
     <div class="form-head">
@@ -121,36 +127,78 @@ textarea{min-height:88px;resize:vertical}
     </div>
     <div class="form-actions">
       <button class="secondary" type="button" id="cancelForm">Cancel</button>
-      <button type="submit">Continue</button>
+      <button type="submit" id="saveDashboard">Save Dashboard</button>
     </div>
     <div id="formMessage" role="status"></div>
   </form>
 </main>
 <script>
 const form=document.getElementById('dashboardForm');
-document.getElementById('openForm').addEventListener('click',()=>{
-  document.getElementById('startCard').style.display='none';
+const startCard=document.getElementById('startCard');
+const savedCard=document.getElementById('savedCard');
+const message=document.getElementById('formMessage');
+const storageKey='sajilohub_dashboard_setup_v1';
+let editing=false;
+function showSavedDashboard(data){
+  document.getElementById('savedName').textContent=data.name;
+  const features=data.modules.length ? data.modules.join(', ') : 'No features selected';
+  document.getElementById('savedDetails').textContent=data.type+' · '+features+' · '+data.language;
+  savedCard.style.display='block';
+  startCard.style.display='none';
+  form.classList.remove('open');
+  document.querySelector('.intro h1').textContent=data.name;
+  document.querySelector('.subtitle').textContent='Your dashboard setup is saved on this device.';
+}
+function openEditor(data){
+  editing=!!data;
+  form.reset();
+  const grid=document.getElementById('moduleGrid');
+  grid.querySelectorAll('.custom-module').forEach(item=>item.remove());
+  if(data){
+    document.getElementById('dashboardName').value=data.name;
+    document.getElementById('dashboardType').value=data.type;
+    document.getElementById('purpose').value=data.purpose||'';
+    document.getElementById('language').value=data.language||'English';
+    const builtIn=['Customers','Staff','Products','Sales','Accounts','Reports','Attendance','Inventory'];
+    grid.querySelectorAll('input[name="modules"]').forEach(box=>box.checked=data.modules.includes(box.value));
+    data.modules.filter(name=>!builtIn.includes(name)).forEach(name=>addModule(name,true));
+  }
+  document.getElementById('saveDashboard').textContent=editing?'Save Changes':'Save Dashboard';
+  message.style.display='none';
+  startCard.style.display='none';
+  savedCard.style.display='none';
   form.classList.add('open');
   document.getElementById('dashboardName').focus();
+}
+function addModule(name,checked){
+  const grid=document.getElementById('moduleGrid');
+  const exists=[...grid.querySelectorAll('input[name="modules"]')].some(box=>box.value.toLowerCase()===name.toLowerCase());
+  if(exists)return;
+  const label=document.createElement('label');
+  label.className='module custom-module';
+  const checkbox=document.createElement('input');
+  checkbox.type='checkbox';checkbox.name='modules';checkbox.value=name;checkbox.checked=checked;
+  label.append(checkbox,document.createTextNode(name));
+  grid.appendChild(label);
+}
+document.getElementById('openForm').addEventListener('click',()=>openEditor(null));
+document.getElementById('editDashboard').addEventListener('click',()=>{
+  try{openEditor(JSON.parse(localStorage.getItem(storageKey)));}catch(error){openEditor(null);}
 });
 document.getElementById('cancelForm').addEventListener('click',()=>{
   form.classList.remove('open');
-  document.getElementById('startCard').style.display='block';
-  document.getElementById('formMessage').style.display='none';
+  const saved=localStorage.getItem(storageKey);
+  if(saved){savedCard.style.display='block';startCard.style.display='none';}
+  else{startCard.style.display='block';savedCard.style.display='none';}
+  message.style.display='none';
 });
 document.getElementById('addFeature').addEventListener('click',()=>{
   const input=document.getElementById('newFeature');
   const name=input.value.trim();
   if(!name){input.focus();return;}
-  const grid=document.getElementById('moduleGrid');
-  const exists=[...grid.querySelectorAll('input[name="modules"]')].some(box=>box.value.toLowerCase()===name.toLowerCase());
+  const exists=[...document.querySelectorAll('input[name="modules"]')].some(box=>box.value.toLowerCase()===name.toLowerCase());
   if(exists){input.setCustomValidity('This feature is already listed.');input.reportValidity();input.setCustomValidity('');return;}
-  const label=document.createElement('label');
-  label.className='module';
-  const checkbox=document.createElement('input');
-  checkbox.type='checkbox';checkbox.name='modules';checkbox.value=name;checkbox.checked=true;
-  label.append(checkbox,document.createTextNode(name));
-  grid.appendChild(label);
+  addModule(name,true);
   input.value='';
   input.focus();
 });
@@ -159,13 +207,27 @@ document.getElementById('newFeature').addEventListener('keydown',event=>{
 });
 form.addEventListener('submit',event=>{
   event.preventDefault();
-  if(!form.reportValidity()) return;
+  if(!form.reportValidity())return;
   const data=new FormData(form);
-  const selected=data.getAll('modules');
-  const message=document.getElementById('formMessage');
-  message.textContent='Setup details entered for “'+data.get('dashboardName')+'”. Dashboard saving and workspace creation will be connected in the next step.';
-  message.style.display='block';
+  const dashboard={
+    name:data.get('dashboardName').trim(),
+    type:data.get('dashboardType'),
+    purpose:data.get('purpose').trim(),
+    modules:data.getAll('modules'),
+    language:data.get('language')
+  };
+  try{
+    localStorage.setItem(storageKey,JSON.stringify(dashboard));
+    showSavedDashboard(dashboard);
+  }catch(error){
+    message.textContent='Could not save on this device. Please check browser storage settings and try again.';
+    message.style.display='block';
+  }
 });
+try{
+  const saved=localStorage.getItem(storageKey);
+  if(saved)showSavedDashboard(JSON.parse(saved));
+}catch(error){}
 </script>
 </body>
 </html>
