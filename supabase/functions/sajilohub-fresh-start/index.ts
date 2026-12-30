@@ -23,15 +23,19 @@ Deno.serve(async(req:Request)=>{
   ]);
   if(roleError)throw roleError;if(memberError)throw memberError;
   const accountSet=new Set<string>([...(roleRows||[]).map((x:any)=>x.user_id),...(memberRows||[]).map((x:any)=>x.auth_user_id)]);
-  // This project currently has one SajiloHub organization. Include older standalone
-  // username registrations that predate organization-account mapping as well.
-  for(let page=1;;page++){
-   const {data,error}=await admin.auth.admin.listUsers({page,perPage:1000});
-   if(error)throw error;
-   for(const user of data.users){
-    if(user.id!==authData.user.id && user.email?.toLowerCase().endsWith("@login.sajilohub.invalid")) accountSet.add(user.id);
+  // Include older standalone username registrations only while this project
+  // contains a single organization; never sweep accounts across multiple businesses.
+  const {count:orgCount,error:countError}=await admin.from("sajilohub_organizations").select("id",{count:"exact",head:true});
+  if(countError)throw countError;
+  if(orgCount===1){
+   for(let page=1;;page++){
+    const {data,error}=await admin.auth.admin.listUsers({page,perPage:1000});
+    if(error)throw error;
+    for(const user of data.users){
+     if(user.id!==authData.user.id && user.email?.toLowerCase().endsWith("@login.sajilohub.invalid")) accountSet.add(user.id);
+    }
+    if(data.users.length<1000)break;
    }
-   if(data.users.length<1000)break;
   }
   const accountIds=[...accountSet].filter((id)=>id&&id!==authData.user.id);
   const {data:resetResult,error:resetError}=await caller.rpc("sajilohub_reset_org_data",{p_org_id:org.id,p_owner_id:authData.user.id});
