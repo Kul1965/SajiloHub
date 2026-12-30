@@ -21,6 +21,7 @@ header{width:calc(100% + 36px);max-width:none;margin:0 -18px;padding:12px 12px 8
 .logo{width:52px;height:52px;flex:0 0 52px;border:1px solid rgba(23,107,67,.2);padding:0;overflow:hidden;border-radius:15px;background:linear-gradient(145deg,#d1f0dc,#91d2a9);display:grid;place-items:center;color:#145b38;font-size:25px;font-weight:850;box-shadow:0 5px 0 #679777,0 8px 14px rgba(28,83,54,.16);cursor:pointer}
 .logo img{width:100%;height:100%;object-fit:cover;display:block}
 .brand-wrap{min-width:0;display:flex;flex-direction:column;gap:3px}
+.brand-title-row{min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.header-online{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:10px;font-weight:750;line-height:1;color:#a8edbd}.online-dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#8fe6a8;box-shadow:0 0 5px rgba(143,230,168,.75)}.header-online.offline{color:#d6e4d9}.header-online.offline .online-dot{background:#d6e4d9;box-shadow:none}
 .brand-tagline{font-size:12px;font-weight:700;letter-spacing:.1px;color:#174c35;line-height:1.35}
 @media(max-width:420px){.brand-tagline{font-size:11px}}
 .brand{font-size:21px;font-weight:950;letter-spacing:-.6px;color:#e0a800!important;-webkit-text-fill-color:#e0a800;text-shadow:0 1px 0 #fff4bd,0 2px 0 #bd8500,0 3px 0 #946600,0 4px 0 #704b00,0 5px 8px rgba(70,45,0,.48)}
@@ -134,7 +135,7 @@ textarea{min-height:88px;resize:vertical}
   <button class="logo" id="logoPicker" type="button" aria-label="लोगो छान्नुहोस्">S</button>
   <input id="logoFile" type="file" accept="image/*" hidden>
   <div class="brand-wrap">
-    <div class="brand">KP.ACHARYA HUB</div>
+    <div class="brand-title-row"><div class="brand">KP.ACHARYA HUB</div><span class="header-online" id="headerOnlineStatus"><span class="online-dot"></span><span id="headerOnlineText">Online</span></span></div>
     <div class="brand-tagline">तपाईंको व्यवसाय, सजिलो व्यवस्थापन</div>
   </div>
   <button type="button" class="header-login" id="openLoginPage">लगइन</button>
@@ -266,6 +267,10 @@ const cloudClient=window.supabase&&window.supabase.createClient
 let cloudUser=null;
 let workspaceChannel=null;
 function setCloudStatus(text){const el=document.getElementById('cloudStatus');if(el)el.textContent=text;}
+function updateHeaderOnlineStatus(){const badge=document.getElementById('headerOnlineStatus');const label=document.getElementById('headerOnlineText');if(!badge||!label)return;const online=navigator.onLine;label.textContent=online?'Online':'Offline';badge.classList.toggle('offline',!online);badge.setAttribute('aria-label',online?'Internet connection online':'Internet connection offline');}
+updateHeaderOnlineStatus();
+window.addEventListener('online',updateHeaderOnlineStatus);
+window.addEventListener('offline',updateHeaderOnlineStatus);
 function openLoginPage(){
  document.getElementById('loginPage').classList.add('open');
  document.getElementById('homeMain').classList.add('login-hidden');
