@@ -1075,6 +1075,7 @@ if(savedBeforeRestore&&String(savedBeforeRestore.name||'').trim().toUpperCase()=
  savedBeforeRestore._updatedAt=new Date(Date.now()+1000).toISOString();
  localWorkspace(savedBeforeRestore);
 }
+if(savedBeforeRestore&&String(savedBeforeRestore.name||'').trim().toUpperCase()==='HAMISABAIKO DUKAN'&&Array.isArray(savedBeforeRestore.modules)&&!savedBeforeRestore.modules.includes('Owner Capital')){savedBeforeRestore.modules.push('Owner Capital');savedBeforeRestore._updatedAt=new Date(Date.now()+2000).toISOString();localWorkspace(savedBeforeRestore);}
 const restorePage=getCurrentPage();
 showHome(getSaved());
 if(restorePage==='dashboard'&&getSaved())showDashboard(getSaved());
