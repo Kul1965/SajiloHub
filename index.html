@@ -39,6 +39,10 @@ textarea{min-height:88px;resize:vertical}
 .module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .module{display:flex;align-items:center;gap:9px;border:1px solid #e0ece4;background:#fbfefc;border-radius:11px;padding:11px;font-size:13px;font-weight:600}
 .module input{accent-color:var(--green);width:16px;height:16px;margin:0}
+.add-feature{display:flex;gap:8px;margin-top:12px}
+.add-feature input{min-width:0;flex:1;border:1px solid #d9e8de;background:#fbfefc;color:var(--ink);border-radius:11px;padding:12px;font:inherit;font-size:13px}
+.add-button{white-space:nowrap;padding:11px 13px;font-size:12px;box-shadow:none}
+@media(max-width:380px){.add-feature{flex-direction:column}.add-button{width:100%}}
 .upload{display:block;border:1px dashed #b9d9c4;border-radius:12px;padding:14px;background:#f8fdf9;font-size:13px;color:#557563}
 .upload input{display:block;margin-top:9px;max-width:100%;font-size:12px}
 .form-actions{display:flex;gap:10px;margin-top:22px}
@@ -87,7 +91,7 @@ textarea{min-height:88px;resize:vertical}
     </div>
     <div class="field">
       <span class="field-label">Choose features you may need</span>
-      <div class="module-grid">
+      <div class="module-grid" id="moduleGrid">
         <label class="module"><input type="checkbox" name="modules" value="Customers">Customers</label>
         <label class="module"><input type="checkbox" name="modules" value="Staff">Staff</label>
         <label class="module"><input type="checkbox" name="modules" value="Products">Products</label>
@@ -97,7 +101,11 @@ textarea{min-height:88px;resize:vertical}
         <label class="module"><input type="checkbox" name="modules" value="Attendance">Attendance</label>
         <label class="module"><input type="checkbox" name="modules" value="Inventory">Inventory</label>
       </div>
-      <p class="hint">You can select more than one. These choices can be changed later.</p>
+      <div class="add-feature">
+        <input id="newFeature" type="text" placeholder="Type another feature..." maxlength="40" aria-label="New feature name">
+        <button class="add-button" type="button" id="addFeature">＋ Add Feature</button>
+      </div>
+      <p class="hint">Select the features you need, or add your own feature above.</p>
     </div>
     <div class="field">
       <label for="language">Preferred language</label>
@@ -129,6 +137,25 @@ document.getElementById('cancelForm').addEventListener('click',()=>{
   form.classList.remove('open');
   document.getElementById('startCard').style.display='block';
   document.getElementById('formMessage').style.display='none';
+});
+document.getElementById('addFeature').addEventListener('click',()=>{
+  const input=document.getElementById('newFeature');
+  const name=input.value.trim();
+  if(!name){input.focus();return;}
+  const grid=document.getElementById('moduleGrid');
+  const exists=[...grid.querySelectorAll('input[name="modules"]')].some(box=>box.value.toLowerCase()===name.toLowerCase());
+  if(exists){input.setCustomValidity('This feature is already listed.');input.reportValidity();input.setCustomValidity('');return;}
+  const label=document.createElement('label');
+  label.className='module';
+  const checkbox=document.createElement('input');
+  checkbox.type='checkbox';checkbox.name='modules';checkbox.value=name;checkbox.checked=true;
+  label.append(checkbox,document.createTextNode(name));
+  grid.appendChild(label);
+  input.value='';
+  input.focus();
+});
+document.getElementById('newFeature').addEventListener('keydown',event=>{
+  if(event.key==='Enter'){event.preventDefault();document.getElementById('addFeature').click();}
 });
 form.addEventListener('submit',event=>{
   event.preventDefault();
