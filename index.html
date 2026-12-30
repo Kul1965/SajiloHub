@@ -606,9 +606,8 @@ function makeModuleField(field){
 function renderModulePage(name){
  const data=getSaved();if(!data)return;
  activeModule=name;saveCurrentPage('module:'+name);
- dashboardView.classList.remove('open');dashboardView.style.display='none';
+ dashboardView.style.display='';dashboardView.classList.add('open');
  modulePage.classList.add('open');modulePage.style.display='block';
- window.scrollTo({top:0,behavior:'instant'});
  const definition=moduleDefinitions[name]||{description:'Manage '+name+'.',fields:[['Name','text','name',true],['Notes','text','notes']]};
  const moduleTitleIcons={Home:'🏠',Shop:'🛍️',Customers:'👥',Shareholders:'🤝',Investment:'💰','Share Return':'📈',Accounts:'🧾',Settings:'⚙️'};
  document.getElementById('modulePageTitle').textContent=(moduleTitleIcons[name]||'📂')+' '+(name==='Customers'?'Customer व्यवस्थापन':name==='Shareholders'?'Share Holder व्यवस्थापन':name+' व्यवस्थापन');
@@ -721,17 +720,30 @@ function renderModulePage(name){
   formNode.addEventListener('submit',async event=>{event.preventDefault();const values=new FormData(formNode);const updated={...getSaved(),name:String(values.get('name')).trim(),type:String(values.get('type')||''),language:String(values.get('language')||''),purpose:String(values.get('purpose')||''),_updatedAt:new Date().toISOString()};localWorkspace(updated);document.getElementById('viewName').textContent=updated.name;await syncWorkspaceToCloud(updated);alert('Settings saved.');});
   modulePageBody.appendChild(formNode);return;
  }
+ const addButton=document.createElement('button');addButton.type='button';addButton.className='customer-add-button';addButton.textContent='＋ Add '+(name==='Accounts'?'Entry':name==='Share Return'?'Request':'Record');
+ const recordsWrap=document.createElement('div');recordsWrap.id='moduleRecords';recordsWrap.className='module-records';
+ const overlay=document.createElement('div');overlay.className='customer-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+ const panel=document.createElement('div');panel.className='customer-overlay-panel';
+ const header=document.createElement('div');header.className='customer-overlay-header';
+ const heading=document.createElement('h3');heading.className='customer-form-heading';heading.textContent='Add '+name+' Record';
+ const close=document.createElement('button');close.type='button';close.className='customer-overlay-close';close.textContent='×';close.setAttribute('aria-label','Close form');header.append(heading,close);
  const formNode=document.createElement('form');formNode.className='module-form';
  definition.fields.forEach(field=>formNode.appendChild(makeModuleField(field)));
- const submit=document.createElement('button');submit.type='submit';submit.className='module-submit';submit.textContent='Save '+(name==='Accounts'?'Entry':name==='Share Return'?'Request':'Record');formNode.appendChild(submit);
+ const actions=document.createElement('div');actions.className='customer-form-actions';
+ const submit=document.createElement('button');submit.type='submit';submit.className='module-submit';submit.textContent='Save '+(name==='Accounts'?'Entry':name==='Share Return'?'Request':'Record');
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='customer-cancel';cancel.textContent='Cancel';actions.append(submit,cancel);formNode.appendChild(actions);
+ panel.append(header,formNode);overlay.appendChild(panel);
+ modulePageBody.append(addButton,recordsWrap,overlay);
+ function closeModuleForm(){overlay.classList.remove('open');formNode.reset();}
+ addButton.addEventListener('click',()=>{heading.textContent='Add '+name+' Record';overlay.classList.add('open');});
+ close.addEventListener('click',closeModuleForm);cancel.addEventListener('click',closeModuleForm);
+ overlay.addEventListener('click',event=>{if(event.target===overlay)closeModuleForm();});
  formNode.addEventListener('submit',async event=>{
-  event.preventDefault();const values=new FormData(formNode);const record={id:Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),createdAt:new Date().toISOString()};
+  event.preventDefault();const values=new FormData(formNode);const current=getSaved();const record={id:Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),createdAt:new Date().toISOString()};
   definition.fields.forEach(field=>{const key=field[2];record[key]=String(values.get(key)||'').trim();});
-  const updated={...getSaved(),_moduleRecords:{...(getSaved()._moduleRecords||{}),[name]:[...getModuleRecords(getSaved(),name),record]},_updatedAt:new Date().toISOString()};
-  localWorkspace(updated);formNode.reset();renderModuleRecords(name);await syncWorkspaceToCloud(updated);
+  const updated={...current,_moduleRecords:{...(current._moduleRecords||{}),[name]:[...getModuleRecords(current,name),record]},_updatedAt:new Date().toISOString()};
+  localWorkspace(updated);closeModuleForm();renderModuleRecords(name);await syncWorkspaceToCloud(updated);
  });
- modulePageBody.appendChild(formNode);
- const recordsWrap=document.createElement('div');recordsWrap.id='moduleRecords';recordsWrap.className='module-records';modulePageBody.appendChild(recordsWrap);
  renderModuleRecords(name);
 }
 function renderModuleRecords(name){
@@ -748,7 +760,7 @@ function renderModuleRecords(name){
   card.append(info,remove);wrap.appendChild(card);
  });
 }
-document.getElementById('moduleBack').addEventListener('click',()=>{modulePage.classList.remove('open');modulePage.style.display='none';dashboardView.style.display='';dashboardView.classList.add('open');saveCurrentPage('dashboard');window.scrollTo({top:0,behavior:'instant'});});
+document.getElementById('moduleBack').addEventListener('click',()=>{modulePage.classList.remove('open');modulePage.style.display='none';dashboardView.style.display='';dashboardView.classList.add('open');saveCurrentPage('dashboard');});
 function addModule(name,checked){
  const grid=document.getElementById('moduleGrid');
  const exists=[...grid.querySelectorAll('input[name="modules"]')].some(box=>box.value.toLowerCase()===name.toLowerCase());
