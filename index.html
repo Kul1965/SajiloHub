@@ -37,7 +37,7 @@ main{width:min(100%,680px);margin:0 auto;padding:38px 0}
 .cloud-auth-grid button,.cloud-signed-row button{padding:9px 12px;border-radius:9px;font-size:11px;white-space:nowrap;box-shadow:0 2px 0 #a87922,0 4px 7px rgba(100,69,12,.12)}
 .cloud-auth-grid .cloud-register,.cloud-signed-row .cloud-register{background:#f4e7c3;color:#674a12}
 .cloud-signed-row{margin-top:8px}
-@media(max-width:520px){.cloud-auth-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}.cloud-auth-grid input{grid-column:1/-1}.cloud-auth-grid button{width:auto;min-width:104px;justify-self:start;padding:8px 16px;font-size:11px}.cloud-auth-grid .cloud-register{justify-self:start}}
+@media(max-width:520px){.cloud-auth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 12px}.cloud-auth-grid input{grid-column:1/-1!important}.cloud-auth-grid button,.cloud-auth-grid .cloud-register{grid-column:auto!important;width:max-content;min-width:104px;justify-self:start;padding:8px 16px;font-size:11px}}
 @media(max-width:360px){.cloud-auth-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 10px}.cloud-auth-grid input{grid-column:1/-1}.cloud-auth-grid button{width:auto;min-width:0;justify-self:stretch;padding:8px 6px;font-size:11px}.cloud-auth-grid .cloud-register{justify-self:stretch}}
 
 .intro{text-align:center;margin-bottom:25px}
