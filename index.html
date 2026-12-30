@@ -276,11 +276,13 @@ updateHeaderOnlineStatus();
 window.addEventListener('online',updateHeaderOnlineStatus);
 window.addEventListener('offline',updateHeaderOnlineStatus);
 function openLoginPage(){
+ saveCurrentPage('login');
  document.getElementById('loginPage').classList.add('open');
  document.getElementById('homeMain').classList.add('login-hidden');
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function closeLoginPage(){
+ saveCurrentPage('home');
  document.getElementById('loginPage').classList.remove('open');
  document.getElementById('homeMain').classList.remove('login-hidden');
 }
@@ -524,7 +526,11 @@ const initialDashboard={
  language:'Hindi'
 };
 function getSaved(){try{return JSON.parse(localStorage.getItem(storageKey));}catch(error){return null;}}
+const pageStateKey='sajilohub_current_page_v1';
+function saveCurrentPage(page){try{sessionStorage.setItem(pageStateKey,page);}catch(error){}}
 function showHome(data){
+ saveCurrentPage('home');
+ form.classList.remove('open');
  dashboardView.classList.remove('open');
  document.getElementById('deleteConfirm').classList.remove('open');
  if(data){
@@ -539,6 +545,7 @@ function showHome(data){
 }
 function showDashboard(data){
  if(!data)return;
+ saveCurrentPage('dashboard');
  document.getElementById('viewName').textContent=data.name;
  document.getElementById('viewMeta').textContent=data.type+'  •  '+data.language;
  const purpose=document.getElementById('viewPurpose');
@@ -567,6 +574,7 @@ function addModule(name,checked){
  label.append(checkbox,document.createTextNode(name));grid.appendChild(label);
 }
 function openEditor(data){
+ saveCurrentPage('editor');
  form.reset();
  const grid=document.getElementById('moduleGrid');
  grid.querySelectorAll('.custom-module').forEach(item=>item.remove());
@@ -598,7 +606,11 @@ document.getElementById('keepDashboard').addEventListener('click',()=>document.g
 document.getElementById('confirmDelete').addEventListener('click',()=>{
  localStorage.removeItem(storageKey);showHome(null);
 });
-document.getElementById('cancelForm').addEventListener('click',()=>{form.classList.remove('open');showHome(getSaved());
+document.getElementById('cancelForm').addEventListener('click',()=>{form.classList.remove('open');let restorePage='home';try{restorePage=sessionStorage.getItem(pageStateKey)||'home';}catch(error){}
+showHome(getSaved());
+if(restorePage==='dashboard'&&getSaved())showDashboard(getSaved());
+else if(restorePage==='editor')openEditor(getSaved());
+else if(restorePage==='login')openLoginPage();
 initializeCloudSync();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline cache registration failed:',error));}message.style.display='none';});
 document.getElementById('addFeature').addEventListener('click',()=>{
