@@ -133,7 +133,7 @@ textarea{min-height:88px;resize:vertical}
 .home-mini-delete{background:linear-gradient(180deg,#fff8f2 0%,#f3d8c6 100%);border-color:#c18b5b;color:#87451f;box-shadow:0 3px 0 #a66d3d,0 5px 8px rgba(100,69,12,.16),inset 0 1px 1px #fff}
 .home-mini-action:active{transform:translateY(2px);box-shadow:0 1px 0 #a87922,0 2px 4px rgba(100,69,12,.15)}
 @media(max-width:420px){.home-card-row{gap:9px}#startCard,#savedCard{min-height:76px;padding:11px 14px;gap:10px;border-radius:15px}.tile-mark{width:58px;height:58px;flex-basis:58px;font-size:32px}.tile-words h2,#savedCard h2,#startCard h2{font-size:15px}.inline-card-icon{font-size:24px}}
-</style>
+.shareholder-rate-panel{display:flex;flex-direction:column;gap:3px;margin:18px 0 20px;padding:14px 16px;border:1px solid #d6b54a;border-radius:16px;background:linear-gradient(145deg,#fffdf2,#f4f8e9);box-shadow:0 4px 0 rgba(158,119,20,.18)}.shareholder-rate-panel span{font-size:13px;color:#6b6f5e;font-weight:700}.shareholder-rate-panel strong{font-size:25px;line-height:1.25;color:#176b4b}.shareholder-rate-panel small{font-size:11px;color:#6b7d70}.shareholder-preview{grid-column:1/-1;display:grid;gap:8px;padding:13px;border:1px solid #d8c477;border-radius:13px;background:#fff9e8;color:#594a1b;font-weight:700}.shareholder-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.shareholder-metrics>div{padding:10px;border:1px solid #e0d49d;border-radius:12px;background:#fffdf4;min-width:0}.shareholder-metrics small{display:block;color:#778579;font-size:11px}.shareholder-metrics strong{display:block;color:#185b42;font-size:14px;margin-top:3px;overflow-wrap:anywhere}.shareholder-form .module-field.wide{grid-column:1/-1}@media(min-width:560px){.shareholder-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 </head>
 <body>
@@ -598,7 +598,7 @@ const moduleDefinitions={
  Shop:{description:'Add and manage products, stock and selling prices.',fields:[['Product name','text','name',true],['SKU / Code','text','sku'],['Quantity in stock','number','quantity'],['Cost price (₹)','number','cost'],['Selling price (₹)','number','price']]},
  Customers:{description:'Customer profiles, registration & purchase details.',fields:[['Customer name','text','name',true],['Phone number','tel','phone',true],['Date','date','date'],['Customer photo','file','photo'],['Address','text','address'],['Notes','text','notes']]},
  Staff:{description:'Register and manage staff members.',fields:[['Staff name','text','name',true],['Phone number','tel','phone',true],['Role / Position','text','role'],['Joining date','date','date'],['Staff photo','file','photo'],['Address / Notes','text','notes']]},
- Shareholders:{description:'Register shareholders and record their shareholding.',fields:[['Shareholder name','text','name',true],['Phone','tel','phone'],['Number of shares','number','shares'],['Investment amount (₹)','number','amount']]},
+ Shareholders:{description:'Choose a registered customer, enter the investment amount, and automatically track shares and today’s value.',fields:[]},
  Investment:{description:'Record capital and investment received.',fields:[['Investor name','text','name',true],['Amount received (₹)','number','amount',true],['Date','date','date'],['Payment method','text','method'],['Note','text','note']]},
  'Share Return':{description:'Record share-return requests for review and approval.',fields:[['Shareholder name','text','name',true],['Shares requested','number','shares',true],['Amount requested (₹)','number','amount'],['Request date','date','date'],['Notes','text','notes']]},
  Accounts:{description:'Record business income and expenses.',fields:[['Entry type','select','entryType',true,['Income','Expense']],['Category','text','category',true],['Amount (₹)','number','amount',true],['Date','date','date'],['Description','text','description']]},
@@ -819,6 +819,98 @@ function renderModulePage(name){
    localWorkspace(updated);closeCustomerForm();renderCustomers();await syncWorkspaceToCloud(updated);
   });
   renderCustomers();return;
+ }
+
+ if(name==='Shareholders'){
+  const addButton=document.createElement('button');addButton.type='button';addButton.className='customer-add-button';addButton.textContent='＋ Add Shareholder';pageActions.insertBefore(addButton,backButton);
+  const intro=document.createElement('div');intro.className='shareholder-rate-panel';
+  const rateTitle=document.createElement('span');rateTitle.textContent='Today’s Share Rate';
+  const rateValue=document.createElement('strong');
+  const rateNote=document.createElement('small');rateNote.textContent='Calculated from starting capital and recorded business income / expenses.';
+  intro.append(rateTitle,rateValue,rateNote);
+  const listHeading=document.createElement('div');listHeading.className='customer-list-heading';const listTitle=document.createElement('strong');listTitle.textContent='Shareholder Records';const count=document.createElement('span');listHeading.append(listTitle,count);
+  const recordsWrap=document.createElement('div');recordsWrap.className='module-records';
+  const overlay=document.createElement('div');overlay.className='customer-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Shareholder investment form');
+  const panel=document.createElement('div');panel.className='customer-overlay-panel';
+  const formHeader=document.createElement('div');formHeader.className='customer-overlay-header';const heading=document.createElement('h3');heading.className='customer-form-heading';heading.textContent='Add Shareholder Investment';
+  const close=document.createElement('button');close.type='button';close.className='customer-overlay-close';close.textContent='×';close.setAttribute('aria-label','Close form');formHeader.append(heading,close);
+  const formNode=document.createElement('form');formNode.className='module-form shareholder-form';
+  const customerWrap=document.createElement('div');customerWrap.className='module-field wide';const customerLabel=document.createElement('label');customerLabel.textContent='Select registered customer';customerLabel.htmlFor='shareholderCustomer';
+  const customerSelect=document.createElement('select');customerSelect.id='shareholderCustomer';customerSelect.name='customerId';customerSelect.required=true;customerWrap.append(customerLabel,customerSelect);
+  const amountWrap=document.createElement('div');amountWrap.className='module-field wide';const amountLabel=document.createElement('label');amountLabel.textContent='Investment amount (₹)';amountLabel.htmlFor='shareholderAmount';const amountInput=document.createElement('input');amountInput.id='shareholderAmount';amountInput.name='amount';amountInput.type='number';amountInput.min='1';amountInput.step='1';amountInput.required=true;amountInput.placeholder='Enter amount only';amountWrap.append(amountLabel,amountInput);
+  const preview=document.createElement('div');preview.className='shareholder-preview';const previewRate=document.createElement('div');const previewShares=document.createElement('div');const previewValue=document.createElement('div');preview.append(previewRate,previewShares,previewValue);
+  const actions=document.createElement('div');actions.className='customer-form-actions';const submit=document.createElement('button');submit.type='submit';submit.className='module-submit';submit.textContent='Save Investment';const cancel=document.createElement('button');cancel.type='button';cancel.className='customer-cancel';cancel.textContent='Cancel';actions.append(submit,cancel);
+  formNode.append(customerWrap,amountWrap,preview,actions);panel.append(formHeader,formNode);overlay.appendChild(panel);modulePageBody.append(intro,listHeading,recordsWrap,overlay);
+  let editingId=null,editingContributionId=null;
+  const money=value=>'₹'+(Number(value)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+  function startingCapital(data){const text=String(data?.purpose||'');const match=text.match(/(?:starting\\s+investment|initial\\s+investment|starting\\s+capital|initial\\s+capital)[^₹]{0,50}₹\\s*([\\d,]+)/i);return match?Number(match[1].replace(/,/g,'')):1000000;}
+  function shareholderContributions(record){if(Array.isArray(record.contributions))return record.contributions;const amount=Number(record.amount)||0;const shares=Number(record.shares)||0;return amount>0?[{id:'legacy-'+record.id,amount,rate:shares>0?amount/shares:100,shares,date:record.date||record.createdAt||new Date().toISOString(),legacy:true}]:[];}
+  function rateInfo(data){
+   const base=startingCapital(data),baseRate=100,ownerShares=base/baseRate;
+   const all=getModuleRecords(data,'Shareholders').flatMap(shareholderContributions);
+   const contributed=all.reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+   const issued=all.reduce((sum,item)=>sum+(Number(item.shares)||0),0);
+   const accounts=getModuleRecords(data,'Accounts');
+   const net=accounts.reduce((sum,item)=>sum+(String(item.entryType).toLowerCase()==='income'?(Number(item.amount)||0):String(item.entryType).toLowerCase()==='expense'?-(Number(item.amount)||0):0),0);
+   const valuation=Math.max(0,base+net+contributed);
+   const rate=valuation/Math.max(1,ownerShares+issued);
+   return {base,baseRate,ownerShares,contributed,issued,net,valuation,rate:Math.max(0.01,rate)};
+  }
+  function fillCustomerOptions(selectedId=''){
+   const customers=getModuleRecords(getSaved(),'Customers');customerSelect.replaceChildren();
+   const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=customers.length?'Choose a customer':'No registered customers — add a customer first';customerSelect.appendChild(placeholder);
+   customers.forEach(customer=>{const option=document.createElement('option');option.value=customer.id;option.textContent=(customer.name||'Unnamed customer')+(customer.phone?' · '+customer.phone:'');customerSelect.appendChild(option);});
+   customerSelect.value=selectedId||'';
+   customerSelect.disabled=!customers.length;
+   submit.disabled=!customers.length;
+  }
+  function updatePreview(){
+   const info=rateInfo(getSaved());const amount=Math.max(0,Number(amountInput.value)||0);const shares=Math.floor(amount/info.rate+1e-9);const used=shares*info.rate;const balance=amount-used;
+   previewRate.textContent='Today’s rate: '+money(info.rate)+' per share';
+   previewShares.textContent='Shares to be allotted: '+shares.toLocaleString('en-IN')+' whole shares';
+   previewValue.textContent='Unused balance: '+money(balance);
+   rateValue.textContent=money(info.rate);
+  }
+  function closeForm(){overlay.classList.remove('open');formNode.reset();editingId=null;editingContributionId=null;heading.textContent='Add Shareholder Investment';submit.textContent='Save Investment';updatePreview();}
+  function openForm(record=null,contribution=null){
+   editingId=record?.id||null;editingContributionId=contribution?.id||null;fillCustomerOptions(record?.customerId||'');
+   amountInput.value=contribution?String(contribution.amount||''):'';
+   heading.textContent=contribution?'Edit Investment':'Add Shareholder Investment';submit.textContent=contribution?'Update Investment':'Save Investment';overlay.classList.add('open');updatePreview();
+  }
+  function renderShareholders(){
+   const dataNow=getSaved();const info=rateInfo(dataNow);rateValue.textContent=money(info.rate);recordsWrap.replaceChildren();
+   const records=getModuleRecords(dataNow,'Shareholders');count.textContent=records.length+' total';
+   if(!records.length){const empty=document.createElement('div');empty.className='module-empty';empty.textContent='No shareholders yet. Add a registered customer as a shareholder.';recordsWrap.appendChild(empty);return;}
+   [...records].reverse().forEach(record=>{
+    const customer=getModuleRecords(dataNow,'Customers').find(item=>item.id===record.customerId);
+    const contributions=shareholderContributions(record);const totalAmount=contributions.reduce((sum,item)=>sum+(Number(item.amount)||0),0);const totalShares=contributions.reduce((sum,item)=>sum+(Number(item.shares)||0),0);const currentValue=totalShares*info.rate;const profit=currentValue-totalAmount;
+    const card=document.createElement('article');card.className='customer-record';const top=document.createElement('div');top.className='customer-record-top';const identity=document.createElement('div');identity.className='customer-identity';const avatar=document.createElement('span');avatar.className='customer-avatar';
+    if(customer?.photo){const image=document.createElement('img');image.src=customer.photo;image.alt='Customer photo';image.style.width='100%';image.style.height='100%';image.style.objectFit='cover';image.style.borderRadius='inherit';avatar.appendChild(image);}else avatar.textContent=String(customer?.name||record.name||'S').trim().charAt(0).toUpperCase();
+    const infoBox=document.createElement('div');const title=document.createElement('strong');title.textContent=customer?.name||record.name||'Shareholder';const phone=document.createElement('small');phone.textContent=customer?.phone||record.phone||'Customer link unavailable';infoBox.append(title,phone);identity.append(avatar,infoBox);top.appendChild(identity);card.appendChild(top);
+    const metrics=document.createElement('div');metrics.className='shareholder-metrics';[[ 'Invested',money(totalAmount)],['Shares',totalShares.toLocaleString('en-IN')],['Today’s value',money(currentValue)],['Profit / Loss',(profit>=0?'+':'−')+money(Math.abs(profit))]].forEach(([label,value])=>{const tile=document.createElement('div');const caption=document.createElement('small');caption.textContent=label;const strong=document.createElement('strong');strong.textContent=value;tile.append(caption,strong);metrics.appendChild(tile);});card.appendChild(metrics);
+    const buttons=document.createElement('div');buttons.className='customer-actions';const view=document.createElement('button');view.type='button';view.className='customer-action-view';view.textContent='View';const edit=document.createElement('button');edit.type='button';edit.className='customer-action-edit';edit.textContent='Add Investment';const del=document.createElement('button');del.type='button';del.className='customer-action-delete';del.textContent='Delete';buttons.append(view,edit,del);card.appendChild(buttons);
+    const details=document.createElement('div');details.className='customer-details';details.hidden=true;
+    [['Customer',customer?.name||record.name],['Phone',customer?.phone||record.phone],['Total investment',money(totalAmount)],['Total shares',totalShares.toLocaleString('en-IN')],['Average purchase rate',totalShares?money(totalAmount/totalShares):'—'],['Today’s share rate',money(info.rate)],['Today’s value',money(currentValue)],['Profit / Loss',(profit>=0?'+':'−')+money(Math.abs(profit))]].forEach(([label,value])=>{const line=document.createElement('div');line.className='customer-detail-line';const key=document.createElement('span');key.textContent=label;const val=document.createElement('strong');val.textContent=value||'—';line.append(key,val);details.appendChild(line);});
+    const historyTitle=document.createElement('h4');historyTitle.textContent='Investment History';details.appendChild(historyTitle);
+    contributions.forEach((item,index)=>{const line=document.createElement('div');line.className='customer-detail-line';const key=document.createElement('span');key.textContent=(item.date?new Date(item.date).toLocaleDateString():'Investment '+(index+1))+' · '+money(item.rate)+' × '+Number(item.shares||0).toLocaleString('en-IN');const val=document.createElement('strong');val.textContent=money(item.amount);line.append(key,val);details.appendChild(line);});
+    card.appendChild(details);view.addEventListener('click',()=>{details.hidden=!details.hidden;view.textContent=details.hidden?'View':'Hide';});
+    edit.addEventListener('click',()=>openForm(record));
+    del.addEventListener('click',async()=>{if(!window.confirm('Delete this shareholder ledger? Customer registration will remain unchanged.'))return;const current=getSaved();const updated={...current,_moduleRecords:{...(current._moduleRecords||{}),Shareholders:getModuleRecords(current,'Shareholders').filter(item=>item.id!==record.id)},_updatedAt:new Date().toISOString()};localWorkspace(updated);renderShareholders();await syncWorkspaceToCloud(updated);});
+    card.appendChild(details);recordsWrap.appendChild(card);
+   });
+  }
+  addButton.addEventListener('click',()=>openForm());close.addEventListener('click',closeForm);cancel.addEventListener('click',closeForm);overlay.addEventListener('click',event=>{if(event.target===overlay)closeForm();});amountInput.addEventListener('input',updatePreview);
+  formNode.addEventListener('submit',async event=>{
+   event.preventDefault();const current=getSaved();const customer=getModuleRecords(current,'Customers').find(item=>item.id===customerSelect.value);const amount=Number(amountInput.value);if(!customer||!Number.isFinite(amount)||amount<=0){alert('Please select a registered customer and enter a valid amount.');return;}
+   const info=rateInfo(current);const existing=getModuleRecords(current,'Shareholders');let record=existing.find(item=>item.id===editingId)||existing.find(item=>item.customerId===customer.id);
+   const contributions=record?shareholderContributions(record).map(item=>({...item})):[];
+   const rate=editingContributionId?(contributions.find(item=>item.id===editingContributionId)?.rate||info.rate):info.rate;const shares=Math.floor(amount/rate+1e-9);const contribution={id:editingContributionId||Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),amount,rate,shares,date:editingContributionId?(contributions.find(item=>item.id===editingContributionId)?.date||new Date().toISOString()):new Date().toISOString()};
+   const index=contributions.findIndex(item=>item.id===editingContributionId);if(index>=0)contributions[index]=contribution;else contributions.push(contribution);
+   const updatedRecord={...(record||{}),id:record?.id||Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),customerId:customer.id,name:customer.name,phone:customer.phone||'',contributions,amount:contributions.reduce((sum,item)=>sum+Number(item.amount||0),0),shares:contributions.reduce((sum,item)=>sum+Number(item.shares||0),0),createdAt:record?.createdAt||new Date().toISOString()};
+   const next=record?existing.map(item=>item.id===record.id?updatedRecord:item):[...existing,updatedRecord];
+   const updated={...current,_moduleRecords:{...(current._moduleRecords||{}),Shareholders:next},_updatedAt:new Date().toISOString()};localWorkspace(updated);closeForm();renderShareholders();await syncWorkspaceToCloud(updated);
+  });
+  fillCustomerOptions();renderShareholders();updatePreview();return;
  }
  if(name==='Settings'){
   const editButton=document.createElement('button');editButton.type='button';editButton.className='customer-add-button';editButton.textContent='✎ Edit Business Settings';
