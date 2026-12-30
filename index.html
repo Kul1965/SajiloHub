@@ -541,6 +541,7 @@ function saveCurrentPage(page){try{localStorage.setItem(pageStateKey,page);}catc
 function getCurrentPage(){try{return localStorage.getItem(pageStateKey)||'home';}catch(error){return 'home';}}
 function showHome(data){
  saveCurrentPage('home');
+ if(!dashboardView.isConnected)modulePage.before(dashboardView);
  modulePage.classList.remove('open');modulePage.style.display='none';dashboardView.style.display='';
  form.classList.remove('open');
  dashboardView.classList.remove('open');
@@ -557,6 +558,7 @@ function showHome(data){
 }
 function showDashboard(data){
  if(!data)return;
+ if(!dashboardView.isConnected)modulePage.before(dashboardView);
  saveCurrentPage('dashboard');
  modulePage.classList.remove('open');
  document.getElementById('viewName').textContent=data.name;
@@ -607,7 +609,7 @@ function makeModuleField(field){
 function renderModulePage(name){
  const data=getSaved();if(!data)return;
  activeModule=name;saveCurrentPage('module:'+name);
- dashboardView.style.display='';dashboardView.classList.add('open');
+ dashboardView.remove();
  modulePage.classList.add('open');modulePage.style.display='block';
  const definition=moduleDefinitions[name]||{description:'Manage '+name+'.',fields:[['Name','text','name',true],['Notes','text','notes']]};
  const moduleTitleIcons={Home:'🏠',Shop:'🛍️',Customers:'👥',Shareholders:'🤝',Investment:'💰','Share Return':'📈',Accounts:'🧾',Settings:'⚙️'};
@@ -761,7 +763,7 @@ function renderModuleRecords(name){
   card.append(info,remove);wrap.appendChild(card);
  });
 }
-document.getElementById('moduleBack').addEventListener('click',()=>{modulePage.classList.remove('open');modulePage.style.display='none';dashboardView.style.display='';dashboardView.classList.add('open');saveCurrentPage('dashboard');});
+document.getElementById('moduleBack').addEventListener('click',()=>{modulePage.classList.remove('open');modulePage.style.display='none';if(!dashboardView.isConnected)modulePage.before(dashboardView);dashboardView.style.display='';dashboardView.classList.add('open');saveCurrentPage('dashboard');});
 function addModule(name,checked){
  const grid=document.getElementById('moduleGrid');
  const exists=[...grid.querySelectorAll('input[name="modules"]')].some(box=>box.value.toLowerCase()===name.toLowerCase());
