@@ -94,26 +94,17 @@ textarea{min-height:88px;resize:vertical}
     <div class="card-icon" aria-hidden="true">✓</div>
     <h2 id="savedName"></h2>
     <p class="card-copy" id="savedDetails"></p>
-    <div class="saved-actions">
-      <button type="button" id="viewDashboard">View Dashboard</button>
-      <button type="button" class="secondary" id="editDashboard">Edit</button>
-      <button type="button" class="secondary" id="createAnother">＋ Create New Dashboard</button>
-      <button type="button" class="danger" id="deleteDashboard">Delete Dashboard</button>
-    </div>
-    <p class="hint" id="newDashboardNote" style="display:none">Creating a new dashboard will replace the current saved dashboard on this device. Multi-dashboard saving is not connected yet.</p>
-    <div class="confirm-delete" id="deleteConfirm">
-      <p><strong>Delete this dashboard?</strong><br>This removes its saved setup from this device. This action cannot be undone.</p>
-      <div class="confirm-actions">
-        <button type="button" class="secondary" id="keepDashboard">Keep Dashboard</button>
-        <button type="button" class="danger" id="confirmDelete">Yes, Delete</button>
-      </div>
-    </div>
   </section>
   <section class="view-page" id="dashboardView" aria-live="polite">
     <div class="view-top">
       <h2 id="viewName">Dashboard</h2>
-      <button type="button" class="secondary" id="backToHome">Back</button>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end">
+        <button type="button" class="secondary" id="editDashboard">Edit</button>
+        <button type="button" class="danger" id="deleteDashboard">Delete</button>
+        <button type="button" class="secondary" id="backToHome">Back</button>
+      </div>
     </div>
+    <div class="confirm-delete" id="deleteConfirm"><p><strong>Delete this dashboard?</strong></p><div class="confirm-actions"><button type="button" class="secondary" id="keepDashboard">Keep</button><button type="button" class="danger" id="confirmDelete">Yes, Delete</button></div></div>
     <p class="view-meta" id="viewMeta"></p>
     <div class="purpose-box" id="viewPurpose"></div>
     <h3 class="feature-heading">Dashboard Features</h3>
