@@ -161,6 +161,8 @@ textarea{min-height:88px;resize:vertical}
 .shop-item-panel .shop-item-form .module-submit{padding:9px 8px;border:1px solid #8bc8a7;border-radius:9px;background:linear-gradient(145deg,#bfe8ce,#91d2aa);color:#174c35;font-size:12px;box-shadow:0 2px 0 #72b88f}
 .shop-item-panel .shop-item-form .customer-cancel{padding:8px 11px;border:1px solid #8bc8a7;border-radius:9px;background:#f7fff9;color:#24563e;font-size:12px}
 @media(max-width:360px){.shop-item-panel{width:min(100%,320px);padding:10px}.shop-item-panel .shop-item-form{gap:5px}.shop-item-panel .shop-item-form>.module-field:has(input[name=sku])>button{padding:7px 6px;font-size:9px}}
+
+.dashboard-list-grid{display:grid;gap:14px;width:min(100%,390px);margin:0 auto}.dashboard-list-card{width:100%;min-height:112px;margin:0;padding:18px 16px;text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:7px}.dashboard-list-card h2{margin:0;color:#a87808;font-size:17px;overflow-wrap:anywhere}.dashboard-list-card p{margin:0;color:#24563e;font-size:12px;font-weight:700}.dashboard-list-card .home-card-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:7px}.dashboard-list-card .home-mini-action{min-width:0;padding:10px 5px;font-size:12px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 </head>
@@ -308,6 +310,12 @@ const savedCard=document.getElementById('savedCard');
 const dashboardView=document.getElementById('dashboardView');
 const message=document.getElementById('formMessage');
 const storageKey='sajilohub_dashboard_setup_v1';
+const dashboardListKey='sajilohub_dashboard_list_v1';
+const activeDashboardKey='sajilohub_active_dashboard_v1';
+function readDashboardList(){try{const value=JSON.parse(localStorage.getItem(dashboardListKey)||'[]');return Array.isArray(value)?value:[];}catch(error){return [];}}
+function makeDashboardId(){return 'dash_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9);}
+function setActiveWorkspace(data){if(!data)return;const value={...data};localStorage.setItem(storageKey,JSON.stringify(value));if(value.id)localStorage.setItem(activeDashboardKey,value.id);}
+function mergeDashboardList(data){if(!data)return null;const list=readDashboardList();const value={...data,id:data.id||makeDashboardId()};const index=list.findIndex(item=>item.id===value.id||(item.cloudId&&item.cloudId===value.cloudId));if(index>=0)list[index]={...list[index],...value};else list.push(value);localStorage.setItem(dashboardListKey,JSON.stringify(list));return value;}
 const SUPABASE_URL='https://jmxmtavjfyfgkktpqcuq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_pMeFT27dotym46DqNYbcGg_V4e-l654';
 const cloudClient=window.supabase&&window.supabase.createClient
@@ -364,12 +372,14 @@ function updateCloudAuthUI(user){
  }
 }
 function localWorkspace(data){
- const value={...data,_updatedAt:data._updatedAt||new Date().toISOString()};
+ const value={...data,id:data.id||makeDashboardId(),_updatedAt:data._updatedAt||new Date().toISOString()};
  localStorage.setItem(storageKey,JSON.stringify(value));
+ localStorage.setItem(activeDashboardKey,value.id);
+ mergeDashboardList(value);
  return value;
 }
 function cloudWorkspacePayload(data,user){
- return {id:'sajilohub_'+user.id,owner_id:user.id,name:data.name,business_type:data.type||'Business',
+ return {id:data.cloudId||('sajilohub_'+user.id+'_'+data.id),owner_id:user.id,name:data.name,business_type:data.type||'Business',
   logo:localStorage.getItem(logoStorageKey)||null,
   dashboard_config:{purpose:data.purpose||'',modules:Array.isArray(data.modules)?data.modules:[],language:data.language||'English',client_updated_at:data._updatedAt||new Date().toISOString(),schema_version:1,module_records:data._moduleRecords||{}},
   updated_at:new Date().toISOString()};
@@ -391,22 +401,10 @@ async function syncWorkspaceToCloud(data){
 async function applyCloudWorkspace(row){
  if(!row||!row.dashboard_config)return;
  const config=row.dashboard_config;
- const remote={name:row.name,type:row.business_type||'Business',purpose:config.purpose||'',modules:Array.isArray(config.modules)?config.modules:[],language:config.language||'English',_moduleRecords:config.module_records||{},_updatedAt:config.client_updated_at||row.updated_at||new Date().toISOString()};
- const local=getSaved();
- const remoteTime=Date.parse(remote._updatedAt)||0;
- const localTime=local?(Date.parse(local._updatedAt)||0):0;
- if(!local||remoteTime>localTime){
-  localStorage.setItem(storageKey,JSON.stringify(remote));
-  if(row.logo){localStorage.setItem(logoStorageKey,row.logo);showBrandLogo(row.logo);}
-  const currentPage=getCurrentPage();
-  if(currentPage==='home')showHome(remote);
-  else if(currentPage==='dashboard')showDashboard(remote);
-  setCloudStatus('क्लाउडबाट नयाँ डाटा यस डिभाइसमा आयो');
- }else if(localTime>remoteTime){
-  await syncWorkspaceToCloud(local);
- }else{
-  setCloudStatus('सिंक भयो · यो डिभाइस र क्लाउडमा सुरक्षित छ');
- }
+ const remote={id:row.id,cloudId:row.id,name:row.name,type:row.business_type||'Business',purpose:config.purpose||'',modules:Array.isArray(config.modules)?config.modules:[],language:config.language||'English',_moduleRecords:config.module_records||{},_updatedAt:config.client_updated_at||row.updated_at||new Date().toISOString()};
+ const list=readDashboardList();const local=list.find(item=>item.cloudId===row.id||item.id===row.id);const localTime=local?(Date.parse(local._updatedAt)||0):0;const remoteTime=Date.parse(remote._updatedAt)||0;
+ if(!local||remoteTime>localTime){mergeDashboardList(remote);const active=getSaved();if(!active||active.id===local?.id||active.cloudId===row.id){setActiveWorkspace(remote);if(getCurrentPage()==='home')showHome(null);else if(getCurrentPage()==='dashboard')showDashboard(remote);}if(row.logo){localStorage.setItem(logoStorageKey,row.logo);showBrandLogo(row.logo);}}
+ else if(localTime>remoteTime){await syncWorkspaceToCloud(local);}
 }
 async function loadAndSyncWorkspace(user){
  const assignedRole=user?.app_metadata?.sajilohub_role;
@@ -420,10 +418,10 @@ async function loadAndSyncWorkspace(user){
  if(!navigator.onLine){setCloudStatus('अफलाइन: स्थानीय डाटा उपलब्ध छ, अनलाइन भएपछि सिंक हुनेछ।');return;}
  setCloudStatus('क्लाउड डाटा जाँच हुँदैछ…');
  try{
-  const {data,error}=await cloudClient.from('sajilohub_organizations').select('id,name,business_type,logo,dashboard_config,updated_at').eq('owner_id',user.id).maybeSingle();
+  const {data,error}=await cloudClient.from('sajilohub_organizations').select('id,name,business_type,logo,dashboard_config,updated_at').eq('owner_id',user.id).order('updated_at',{ascending:false});
   if(error)throw error;
-  if(data)await applyCloudWorkspace(data);
-  else await syncWorkspaceToCloud(getSaved());
+  if(Array.isArray(data)&&data.length){for(const row of data)await applyCloudWorkspace(row);if(!getSaved()&&readDashboardList().length)setActiveWorkspace(readDashboardList()[0]);}
+  else{const local=getSaved();if(local)await syncWorkspaceToCloud(local);}
   if(!workspaceChannel){
    workspaceChannel=cloudClient.channel('sajilohub-workspace-'+user.id)
     .on('postgres_changes',{event:'*',schema:'public',table:'sajilohub_organizations',filter:'owner_id=eq.'+user.id},payload=>{
@@ -585,29 +583,36 @@ const initialDashboard={
  modules:moduleItems.map(item=>item.name),
  language:'Hindi'
 };
-function getSaved(){try{return JSON.parse(localStorage.getItem(storageKey));}catch(error){return null;}}
+function getSaved(){try{const current=JSON.parse(localStorage.getItem(storageKey));if(current)return current;const list=readDashboardList();const active=localStorage.getItem(activeDashboardKey);return list.find(item=>item.id===active)||list[0]||null;}catch(error){return null;}}
 const pageStateKey='sajilohub_current_page_v1';
 function saveCurrentPage(page){try{localStorage.setItem(pageStateKey,page);}catch(error){}}
 function getCurrentPage(){try{return localStorage.getItem(pageStateKey)||'home';}catch(error){return 'home';}}
+function renderDashboardCards(){
+ let wrap=document.getElementById('dashboardList');
+ if(!wrap){wrap=document.createElement('div');wrap.id='dashboardList';wrap.className='dashboard-list-grid';startCard.parentNode.insertBefore(wrap,savedCard.nextSibling);}
+ wrap.replaceChildren();savedCard.style.display='none';
+ const list=readDashboardList();
+ list.forEach(item=>{
+  const card=document.createElement('section');card.className='dashboard-card dashboard-list-card';
+  const title=document.createElement('h2');title.textContent=item.name||'Untitled Dashboard';
+  const desc=document.createElement('p');desc.textContent=(item.type||'Business')+' · '+(item.language||'English');
+  const actions=document.createElement('div');actions.className='home-card-actions';
+  [['View','view'],['Edit','edit'],['Delete','delete']].forEach(([label,action])=>{const button=document.createElement('button');button.type='button';button.className='home-mini-action'+(action==='delete'?' home-mini-delete':'');button.textContent=label;button.dataset.dashboardAction=action;button.dataset.dashboardId=item.id;actions.append(button);});
+  card.append(title,desc,actions);wrap.append(card);
+ });
+}
 function showHome(data){
  saveCurrentPage('home');
  if(!dashboardView.isConnected)modulePage.before(dashboardView);
  modulePage.classList.remove('open');modulePage.style.display='none';dashboardView.style.display='';
- form.classList.remove('open');
- dashboardView.classList.remove('open');
+ form.classList.remove('open');dashboardView.classList.remove('open');
  document.getElementById('deleteConfirm').classList.remove('open');
- if(data){
-  document.getElementById('savedName').textContent=data.name;
-  savedCard.style.display='block';startCard.style.display='flex';
-  document.querySelector('.intro h1').textContent=data.name;
-  document.querySelector('.subtitle').textContent='Your dashboard setup is saved on this device.';
- }else{
-  savedCard.style.display='block';startCard.style.display='none';
-  document.getElementById('savedName').textContent=initialDashboard.name;
- }
+ if(data){const saved=localWorkspace(data);document.querySelector('.intro h1').textContent=saved.name;document.querySelector('.subtitle').textContent='Your dashboards are saved on this device and cloud.';}
+ renderDashboardCards();startCard.style.display='flex';
 }
 function showDashboard(data){
  if(!data)return;
+ setActiveWorkspace(data);
  if(!dashboardView.isConnected)modulePage.before(dashboardView);
  saveCurrentPage('dashboard');
  modulePage.classList.remove('open');
@@ -1157,6 +1162,7 @@ function addModule(name,checked){
 }
 let editingDashboard=false;
 function openEditor(data){
+ if(data)setActiveWorkspace(data);
  saveCurrentPage('editor');
  editingDashboard=!!data;
  form.reset();
@@ -1183,17 +1189,19 @@ function openEditor(data){
 document.getElementById('homeView').addEventListener('click',()=>showDashboard(getSaved()));
 document.getElementById('viewModules').addEventListener('click',event=>{const card=event.target.closest('[data-module]');if(card)renderModulePage(card.dataset.module);});
 document.getElementById('homeEdit').addEventListener('click',()=>openEditor(getSaved()));
-document.getElementById('homeDelete').addEventListener('click',()=>{
- showDashboard(getSaved());
- document.getElementById('deleteConfirm').classList.add('open');
-});
+document.getElementById('homeDelete').addEventListener('click',()=>{showDashboard(getSaved());document.getElementById('deleteConfirm').classList.add('open');});
+document.addEventListener('click',event=>{const button=event.target.closest('[data-dashboard-action]');if(!button)return;const item=readDashboardList().find(entry=>entry.id===button.dataset.dashboardId);if(!item)return;setActiveWorkspace(item);if(button.dataset.dashboardAction==='view')showDashboard(item);else if(button.dataset.dashboardAction==='edit')openEditor(item);else{showDashboard(item);document.getElementById('deleteConfirm').classList.add('open');}});
 startCard.addEventListener('click',()=>openEditor(null));
 startCard.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openEditor(null);}});
 document.getElementById('backToHome').addEventListener('click',()=>showHome(getSaved()));
 document.getElementById('deleteDashboard').addEventListener('click',()=>document.getElementById('deleteConfirm').classList.add('open'));
 document.getElementById('keepDashboard').addEventListener('click',()=>document.getElementById('deleteConfirm').classList.remove('open'));
-document.getElementById('confirmDelete').addEventListener('click',()=>{
- localStorage.removeItem(storageKey);showHome(null);
+document.getElementById('confirmDelete').addEventListener('click',async()=>{
+ const current=getSaved();const remaining=readDashboardList().filter(item=>item.id!==current?.id);
+ localStorage.setItem(dashboardListKey,JSON.stringify(remaining));localStorage.removeItem(storageKey);localStorage.removeItem(activeDashboardKey);
+ if(current?.cloudId&&cloudClient&&cloudUser&&navigator.onLine){const {error}=await cloudClient.from('sajilohub_organizations').delete().eq('id',current.cloudId).eq('owner_id',cloudUser.id);if(error)setCloudStatus('Local dashboard removed · cloud delete pending');}
+ else if(current?.id&&cloudClient&&cloudUser&&navigator.onLine){const cloudId='sajilohub_'+cloudUser.id+'_'+current.id;await cloudClient.from('sajilohub_organizations').delete().eq('id',cloudId).eq('owner_id',cloudUser.id);}
+ showHome(getSaved());
 });
 document.getElementById('cancelForm').addEventListener('click',()=>{form.classList.remove('open');showHome(getSaved());
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline cache registration failed:',error));}message.style.display='none';});
@@ -1223,8 +1231,11 @@ if(savedBeforeRestore&&String(savedBeforeRestore.name||'').trim().toUpperCase()=
  localWorkspace(savedBeforeRestore);
 }
 if(savedBeforeRestore&&String(savedBeforeRestore.name||'').trim().toUpperCase()==='HAMISABAIKO DUKAN'&&Array.isArray(savedBeforeRestore.modules)&&!savedBeforeRestore.modules.includes('Owner Capital')){savedBeforeRestore.modules.push('Owner Capital');savedBeforeRestore._updatedAt=new Date(Date.now()+2000).toISOString();localWorkspace(savedBeforeRestore);}
+const legacyDashboard=getSaved();
+if(legacyDashboard)localWorkspace(legacyDashboard);
+else if(readDashboardList().length)setActiveWorkspace(readDashboardList()[0]);
 const restorePage=getCurrentPage();
-showHome(getSaved());
+showHome(null);
 if(restorePage==='dashboard'&&getSaved())showDashboard(getSaved());
 else if(restorePage.startsWith('module:')&&getSaved()){showDashboard(getSaved());renderModulePage(restorePage.slice(7));}
 else if(restorePage==='editor')openEditor(getSaved());
