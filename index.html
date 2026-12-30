@@ -142,8 +142,6 @@ textarea{min-height:88px;resize:vertical}
 <header>
   <button class="logo" id="logoPicker" type="button" aria-label="लोगो छान्नुहोस्">S</button>
   <input id="logoFile" type="file" accept="image/*" hidden>
-  <input id="logoCameraFile" type="file" accept="image/*" capture="environment" hidden>
-  <button class="logo-camera-button" id="logoCameraPicker" type="button" aria-label="क्यामेराबाट लोगो खिच्नुहोस्">📷</button>
   <div class="brand-wrap">
     <div class="brand-title-row"><div class="brand">KP.ACHARYA HUB</div><span class="header-online" id="headerOnlineStatus"><span class="online-dot"></span><span id="headerOnlineText">🗽 Cloud online</span></span></div>
     <div class="brand-tagline">तपाईंको व्यवसाय, सजिलो व्यवस्थापन</div>
@@ -481,7 +479,7 @@ function showBrandLogo(dataUrl){
  }
 }
 try{showBrandLogo(localStorage.getItem(logoStorageKey));}catch(error){showBrandLogo(null);}
-const logoCameraFile=document.getElementById('logoCameraFile');const logoCameraPicker=document.getElementById('logoCameraPicker');logoPicker.addEventListener('click',()=>logoFile.click());logoCameraPicker.addEventListener('click',()=>logoCameraFile.click());
+logoPicker.addEventListener('click',()=>logoFile.click());
 async function compressLogoUnder50KB(file){
  const imageUrl=await new Promise((resolve,reject)=>{
   const reader=new FileReader();
@@ -531,7 +529,7 @@ async function saveBrandLogoFile(file){
  }
 }
 logoFile.addEventListener('change',async()=>{const file=logoFile.files&&logoFile.files[0];if(file)await saveBrandLogoFile(file);logoFile.value='';});
-logoCameraFile.addEventListener('change',async()=>{const file=logoCameraFile.files&&logoCameraFile.files[0];if(file)await saveBrandLogoFile(file);logoCameraFile.value='';});
+
 const moduleDescriptions={
  Home:'Business overview, sales summary, investment and important alerts.',
  Shop:'POS billing, products, purchases, stock and daily sales.',
