@@ -371,7 +371,9 @@ document.getElementById('cloudLogin').addEventListener('click',async()=>{
   const {email,password}=getUsernameLoginValues();
   setCloudStatus('Username बाट लगइन हुँदैछ…');
   const {error}=await cloudClient.auth.signInWithPassword({email,password});
-  setCloudStatus(error?'लगइन भएन: Username वा Password जाँच गर्नुहोस्।':'लगइन सफल · क्लाउड सिंक सुरु भयो');
+  if(error)throw error;
+  setCloudStatus('लगइन सफल · क्लाउड सिंक सुरु भयो');
+  closeLoginPage();
  }catch(error){setCloudStatus(error.message);}
 });
 document.getElementById('cloudRegister').addEventListener('click',async()=>{
@@ -385,6 +387,7 @@ document.getElementById('cloudRegister').addEventListener('click',async()=>{
   const login=await cloudClient.auth.signInWithPassword({email,password});
   if(login.error)throw login.error;
   setCloudStatus('खाता बन्यो र लगइन भयो · क्लाउड सिंक सुरु भयो');
+  closeLoginPage();
  }catch(error){setCloudStatus('खाता बनेन: '+(error.message||'फेरि प्रयास गर्नुहोस्'));}
 });
 document.getElementById('cloudSignOut').addEventListener('click',async()=>{
