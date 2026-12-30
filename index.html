@@ -229,6 +229,7 @@ textarea{min-height:88px;resize:vertical}
       <div class="module-grid" id="moduleGrid">
         <label class="module"><input type="checkbox" name="modules" value="Customers">Customers</label>
         <label class="module"><input type="checkbox" name="modules" value="Staff">Staff</label>
+        <label class="module"><input type="checkbox" name="modules" value="Delivery Boy">Delivery Boy</label>
         <label class="module"><input type="checkbox" name="modules" value="Products">Products</label>
         <label class="module"><input type="checkbox" name="modules" value="Sales">Sales</label>
         <label class="module"><input type="checkbox" name="modules" value="Accounts">Accounts</label>
@@ -794,8 +795,8 @@ function openEditor(data){
   document.getElementById('dashboardType').value=data.type||'';
   document.getElementById('purpose').value=data.purpose||'';
   document.getElementById('language').value=data.language||'English';
-  const builtIn=['Customers','Staff','Products','Sales','Accounts','Reports','Attendance','Inventory','Home','Shop','Shareholders','Investment','Share Return','Settings'];
-  grid.querySelectorAll('input[name="modules"]').forEach(box=>box.checked=savedModules.includes(box.value));
+  const builtIn=['Customers','Staff','Delivery Boy','Products','Sales','Accounts','Reports','Attendance','Inventory','Home','Shop','Shareholders','Investment','Share Return','Settings'];
+  grid.querySelectorAll('input[name="modules"]').forEach(box=>box.checked=savedModules.includes(box.value)||box.value==='Staff'||box.value==='Delivery Boy');
   savedModules.filter(name=>!builtIn.includes(name)).forEach(name=>addModule(name,true));
  }else{
   grid.querySelectorAll('input[name="modules"]').forEach(box=>box.checked=false);
