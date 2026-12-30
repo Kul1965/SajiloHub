@@ -10,6 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 30%,#c9e5d2 0,#afd5bc 58%,#91c4a3 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 18px 40px}
 .header-login{margin-left:auto;align-self:flex-end;flex:0 0 auto;padding:6px 11px;border-radius:8px;background:#e8f3ed;border:1px solid #4f8969;color:#24583d;font-size:11px;font-weight:750;line-height:1.1;box-shadow:0 1px 0 #4f8969}
+.header-login.signed-in{background:linear-gradient(180deg,#dff4e5 0%,#b9e5c7 100%);border-color:#4b9a69;color:#155c38;box-shadow:0 2px 0 #398356,0 3px 6px rgba(28,83,54,.14)}
 .login-page{display:none;width:min(100%,620px);margin:12px auto 0;padding:12px;border:1px solid rgba(23,107,67,.16);border-radius:16px;background:rgba(255,255,255,.82);box-shadow:0 8px 20px rgba(28,83,54,.1)}
 .login-page.open{display:block}
 .login-page-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -280,14 +281,25 @@ function closeLoginPage(){
  document.getElementById('loginPage').classList.remove('open');
  document.getElementById('homeMain').classList.remove('login-hidden');
 }
-document.getElementById('openLoginPage').addEventListener('click',openLoginPage);
+document.getElementById('openLoginPage').addEventListener('click',async()=>{
+ if(cloudUser&&cloudClient){
+  const {error}=await cloudClient.auth.signOut();
+  if(error)setCloudStatus('लगआउट भएन: '+error.message);
+ }else openLoginPage();
+});
 document.getElementById('closeLoginPage').addEventListener('click',closeLoginPage);
 function updateCloudAuthUI(user){
  const controls=document.getElementById('cloudAuthControls');
  const signed=document.getElementById('cloudSignedControls');
  const email=document.getElementById('cloudSignedEmail');
- if(user){controls.hidden=true;signed.hidden=false;email.textContent=user.user_metadata?.login_username||'Signed in';}
- else{controls.hidden=false;signed.hidden=true;}
+ const headerButton=document.getElementById('openLoginPage');
+ if(user){
+  controls.hidden=true;signed.hidden=false;email.textContent=user.user_metadata?.login_username||'Signed in';
+  headerButton.textContent='लगआउट';headerButton.classList.add('signed-in');headerButton.setAttribute('aria-label','Logout');
+ }else{
+  controls.hidden=false;signed.hidden=true;
+  headerButton.textContent='लगइन';headerButton.classList.remove('signed-in');headerButton.setAttribute('aria-label','Login');
+ }
 }
 function localWorkspace(data){
  const value={...data,_updatedAt:data._updatedAt||new Date().toISOString()};
@@ -361,7 +373,7 @@ async function initializeCloudSync(){
  cloudClient.auth.onAuthStateChange((event,session)=>{
   setTimeout(()=>{
    if(session)loadAndSyncWorkspace(session.user);
-   else{cloudUser=null;workspaceChannel=null;updateCloudAuthUI(null);setCloudStatus('स्थानीय रूपमा सुरक्षित · क्लाउडका लागि लगइन गर्नुहोस्');}
+   else{cloudUser=null;workspaceChannel=null;updateCloudAuthUI(null);closeLoginPage();setCloudStatus('स्थानीय रूपमा सुरक्षित · क्लाउडका लागि लगइन गर्नुहोस्');}
   },0);
  });
 }
