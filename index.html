@@ -134,7 +134,7 @@ textarea{min-height:88px;resize:vertical}
     <span id="cloudAccount" hidden></span>
   </div>
   <div class="cloud-auth-grid" id="cloudAuthControls">
-    <input id="cloudEmail" type="email" autocomplete="email" placeholder="ईमेल ठेगाना" aria-label="ईमेल ठेगाना">
+    <input id="cloudUsername" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Username" aria-label="Username">
     <input id="cloudPassword" type="password" autocomplete="current-password" minlength="8" placeholder="पासवर्ड (कम्तीमा ८ अक्षर)" aria-label="पासवर्ड">
     <button type="button" id="cloudLogin">लगइन</button>
     <button type="button" class="cloud-register" id="cloudRegister">नयाँ खाता</button>
@@ -253,7 +253,7 @@ function updateCloudAuthUI(user){
  const controls=document.getElementById('cloudAuthControls');
  const signed=document.getElementById('cloudSignedControls');
  const email=document.getElementById('cloudSignedEmail');
- if(user){controls.hidden=true;signed.hidden=false;email.textContent=user.email||'Signed in';}
+ if(user){controls.hidden=true;signed.hidden=false;email.textContent=user.user_metadata?.login_username||'Signed in';}
  else{controls.hidden=false;signed.hidden=true;}
 }
 function localWorkspace(data){
@@ -332,25 +332,34 @@ async function initializeCloudSync(){
   },0);
  });
 }
+function getUsernameLoginValues(){
+ const username=document.getElementById('cloudUsername').value.trim().toLowerCase();
+ const password=document.getElementById('cloudPassword').value;
+ if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username))throw new Error('Username 3–30 अक्षरको हुनुपर्छ: a-z, 0-9, dot, _ वा -');
+ if(password.length<8)throw new Error('Password कम्तीमा ८ अक्षरको राख्नुहोस्।');
+ return {username,password,email:username+'@login.sajilohub.invalid'};
+}
 document.getElementById('cloudLogin').addEventListener('click',async()=>{
  if(!cloudClient){setCloudStatus('क्लाउड लाइब्रेरी उपलब्ध छैन');return;}
- const email=document.getElementById('cloudEmail').value.trim();
- const password=document.getElementById('cloudPassword').value;
- if(!email||password.length<8){setCloudStatus('ईमेल र कम्तीमा ८ अक्षरको पासवर्ड राख्नुहोस्');return;}
- setCloudStatus('लगइन हुँदैछ…');
- const {error}=await cloudClient.auth.signInWithPassword({email,password});
- setCloudStatus(error?'लगइन भएन: '+error.message:'लगइन सफल');
+ try{
+  const {email,password}=getUsernameLoginValues();
+  setCloudStatus('Username बाट लगइन हुँदैछ…');
+  const {error}=await cloudClient.auth.signInWithPassword({email,password});
+  setCloudStatus(error?'लगइन भएन: Username वा Password जाँच गर्नुहोस्।':'लगइन सफल · क्लाउड सिंक सुरु भयो');
+ }catch(error){setCloudStatus(error.message);}
 });
 document.getElementById('cloudRegister').addEventListener('click',async()=>{
  if(!cloudClient){setCloudStatus('क्लाउड लाइब्रेरी उपलब्ध छैन');return;}
- const email=document.getElementById('cloudEmail').value.trim();
- const password=document.getElementById('cloudPassword').value;
- if(!email||password.length<8){setCloudStatus('ईमेल र कम्तीमा ८ अक्षरको पासवर्ड राख्नुहोस्');return;}
- setCloudStatus('नयाँ खाता बनाउँदैछ…');
- const {data,error}=await cloudClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.href.split('#')[0]}});
- if(error)setCloudStatus('खाता बनेन: '+error.message);
- else if(data.session)setCloudStatus('खाता बन्यो · क्लाउड सिंक सुरु भयो');
- else setCloudStatus('खाता बन्यो · ईमेलमा आएको पुष्टि लिंक खोल्नुहोस्, त्यसपछि लगइन गर्नुहोस्');
+ try{
+  const {username,password,email}=getUsernameLoginValues();
+  setCloudStatus('Username खाता बनाउँदैछ…');
+  const {data,error}=await cloudClient.functions.invoke('sajilohub-register-username',{body:{username,password}});
+  if(error)throw new Error(data?.error||error.message||'खाता बनाउन सकिएन');
+  if(data?.error)throw new Error(data.error);
+  const login=await cloudClient.auth.signInWithPassword({email,password});
+  if(login.error)throw login.error;
+  setCloudStatus('खाता बन्यो र लगइन भयो · क्लाउड सिंक सुरु भयो');
+ }catch(error){setCloudStatus('खाता बनेन: '+(error.message||'फेरि प्रयास गर्नुहोस्'));}
 });
 document.getElementById('cloudSignOut').addEventListener('click',async()=>{
  if(!cloudClient)return;
