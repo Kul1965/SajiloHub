@@ -6,7 +6,7 @@ Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return reply({error:"Method not allowed"},405);
  try{
-  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if(!token)return reply({error:"Owner login required"},401);
   const body=await req.json();
   if(body.confirmation!=="RESET SAJILOHUB")return reply({error:"Type RESET SAJILOHUB to confirm this action"},400);
