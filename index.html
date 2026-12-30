@@ -276,14 +276,17 @@ updateHeaderOnlineStatus();
 window.addEventListener('online',updateHeaderOnlineStatus);
 window.addEventListener('offline',updateHeaderOnlineStatus);
 function openLoginPage(){
+ pageBeforeLogin=getCurrentPage();
  saveCurrentPage('login');
  document.getElementById('loginPage').classList.add('open');
  document.getElementById('homeMain').classList.add('login-hidden');
  window.scrollTo({top:0,behavior:'smooth'});
 }
+let pageBeforeLogin='home';
 function closeLoginPage(){
- saveCurrentPage('home');
- document.getElementById('loginPage').classList.remove('open');
+ const loginPage=document.getElementById('loginPage');
+ if(loginPage.classList.contains('open'))saveCurrentPage(pageBeforeLogin);
+ loginPage.classList.remove('open');
  document.getElementById('homeMain').classList.remove('login-hidden');
 }
 document.getElementById('openLoginPage').addEventListener('click',async()=>{
@@ -609,12 +612,7 @@ document.getElementById('keepDashboard').addEventListener('click',()=>document.g
 document.getElementById('confirmDelete').addEventListener('click',()=>{
  localStorage.removeItem(storageKey);showHome(null);
 });
-document.getElementById('cancelForm').addEventListener('click',()=>{form.classList.remove('open');const restorePage=getCurrentPage();
-showHome(getSaved());
-if(restorePage==='dashboard'&&getSaved())showDashboard(getSaved());
-else if(restorePage==='editor')openEditor(getSaved());
-else if(restorePage==='login')openLoginPage();
-initializeCloudSync();
+document.getElementById('cancelForm').addEventListener('click',()=>{form.classList.remove('open');showHome(getSaved());
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline cache registration failed:',error));}message.style.display='none';});
 document.getElementById('addFeature').addEventListener('click',()=>{
  const input=document.getElementById('newFeature');const name=input.value.trim();
@@ -634,7 +632,11 @@ form.addEventListener('submit',async event=>{
 if(!getSaved()){
  try{localStorage.setItem(storageKey,JSON.stringify(initialDashboard));}catch(error){}
 }
+const restorePage=getCurrentPage();
 showHome(getSaved());
+if(restorePage==='dashboard'&&getSaved())showDashboard(getSaved());
+else if(restorePage==='editor')openEditor(getSaved());
+else if(restorePage==='login')openLoginPage();
 initializeCloudSync();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline cache registration failed:',error));}
 </script>
