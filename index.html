@@ -265,7 +265,8 @@ function openEditor(data){
  form.classList.add('open');document.getElementById('dashboardName').focus();
 }
 document.getElementById('openForm').addEventListener('click',()=>openEditor(null));
-savedCard.addEventListener('click',()=>showDashboard(getSaved()));\nsavedCard.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showDashboard(getSaved());}});
+savedCard.addEventListener('click',()=>showDashboard(getSaved()));
+savedCard.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showDashboard(getSaved());}});
 document.getElementById('backToHome').addEventListener('click',()=>showHome(getSaved()));
 document.getElementById('editDashboard').addEventListener('click',()=>openEditor(getSaved()));
 document.getElementById('createAnother').addEventListener('click',()=>{
