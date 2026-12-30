@@ -879,7 +879,7 @@ if(name==='Shareholders'){
   function fillCustomerOptions(selectedId=''){
    const customers=getModuleRecords(getSaved(),'Customers');customerSelect.replaceChildren();
    const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=customers.length?'Choose a customer':'No registered customers — add a customer first';customerSelect.appendChild(placeholder);
-   customers.forEach(customer=>{const option=document.createElement('option');option.value=customer.id;option.textContent=(customer.name||'Unnamed customer')+(customer.phone?' · '+customer.phone:'');customerSelect.appendChild(option);});
+   customers.forEach(customer=>{const option=document.createElement('option');option.value=customer.id;option.textContent=customer.name||'Unnamed customer';customerSelect.appendChild(option);});
    customerSelect.value=selectedId||'';
    customerSelect.disabled=!customers.length;
    submit.disabled=!customers.length;
