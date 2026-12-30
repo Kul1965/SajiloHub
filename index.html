@@ -72,19 +72,19 @@ textarea{min-height:88px;resize:vertical}
 .confirm-actions button{flex:1;font-size:13px;padding:12px 8px}
 @media(max-width:420px){.view-page{padding:18px}.view-modules{gap:7px}.view-module{padding:12px}.view-top h2{font-size:19px}}
 @media(max-width:420px){main{padding-top:30px}.setup-form{padding:19px}.module-grid{gap:7px}.module{padding:10px 8px;font-size:12px}}
-/* Bright side-by-side dashboard cards */
-.home-card-row{width:min(100%,900px);margin:0 auto;display:grid;grid-template-columns:1fr;gap:16px;align-items:stretch}
-#startCard,#savedCard{width:100%;min-width:0;min-height:122px;margin:0;padding:16px 24px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:22px;text-align:left;border-radius:22px;cursor:pointer;position:relative;overflow:hidden}
+/* Compact dashboard cards: less empty space, clearer icons */
+.home-card-row{width:min(100%,620px);margin:0 auto;display:grid;grid-template-columns:1fr;gap:11px;align-items:stretch}
+#startCard,#savedCard{width:100%;min-width:0;min-height:84px;margin:0;padding:12px 18px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;text-align:left;border-radius:17px;cursor:pointer;position:relative;overflow:hidden}
 #startCard{background:linear-gradient(145deg,#25b9df 0%,#287de0 100%);border:1px solid #2382c4;box-shadow:0 12px 25px rgba(32,119,190,.24)}
 #savedCard{background:linear-gradient(145deg,#36c982 0%,#15965f 100%);border:1px solid #168b59;box-shadow:0 12px 25px rgba(20,139,87,.23);margin-top:0}
 .tile-mark{width:64px;height:64px;flex:0 0 64px;border-radius:19px;display:grid;place-items:center;font-size:40px;line-height:1;white-space:nowrap}
 .create-mark,.shop-mark{background:rgba(255,255,255,.22);color:#fff;box-shadow:inset 0 1px 2px rgba(255,255,255,.3)}
-.tile-words{min-width:0}.inline-card-icon{display:inline-block;vertical-align:middle;margin-left:7px;font-size:27px;line-height:1;white-space:nowrap}
+.tile-words{min-width:0}.inline-card-icon{display:inline-block;vertical-align:middle;margin-left:6px;font-size:26px;line-height:1;white-space:nowrap}
 .tile-words h2,#savedCard h2,#startCard h2{margin:0 0 7px;font-size:clamp(13px,3.5vw,17px);line-height:1.25;letter-spacing:-.25px;color:#fff}
 .tile-words p{margin:0;font-size:12px;font-weight:750;letter-spacing:.1px;color:#fff}
 #startCard:focus-visible,#savedCard:focus-visible{outline:3px solid #f7d45b;outline-offset:3px}
 #startCard:active,#savedCard:active{transform:translateY(1px)}
-@media(max-width:420px){.home-card-row{gap:12px}#startCard,#savedCard{min-height:112px;padding:14px 16px;gap:15px}.tile-mark{width:58px;height:58px;flex-basis:58px;font-size:32px}.tile-words h2,#savedCard h2,#startCard h2{font-size:16px}}
+@media(max-width:420px){.home-card-row{gap:9px}#startCard,#savedCard{min-height:76px;padding:11px 14px;gap:10px;border-radius:15px}.tile-mark{width:58px;height:58px;flex-basis:58px;font-size:32px}.tile-words h2,#savedCard h2,#startCard h2{font-size:15px}.inline-card-icon{font-size:24px}}
 </style>
 </head>
 <body>
