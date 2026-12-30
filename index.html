@@ -297,7 +297,11 @@ function updateCloudAuthUI(user){
  const headerButton=document.getElementById('openLoginPage');
  if(user){
   controls.hidden=true;signed.hidden=false;email.textContent=user.user_metadata?.login_username||'Signed in';
-  document.getElementById('headerRole').hidden=false;
+  const profile=user.user_metadata||{};
+  const adminName=profile.full_name||profile.name||profile.display_name||profile.login_username||user.email?.split('@')[0]||'Admin';
+  const roleLabel=document.getElementById('headerRole');
+  roleLabel.textContent=adminName;
+  roleLabel.hidden=false;
   headerButton.textContent='लगआउट';headerButton.classList.add('signed-in');headerButton.setAttribute('aria-label','Logout');
  }else{
   controls.hidden=false;signed.hidden=true;
