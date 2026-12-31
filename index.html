@@ -841,8 +841,8 @@ function renderModulePage(name){
   document.getElementById('modulePageTitle').textContent='🚚 Delivery Dashboard';
   document.getElementById('modulePageDescription').textContent='Deliveries, private in-app chat, duty and profile.';
   const css=document.createElement('style');css.textContent=`
-   .sh-delivery-shell{padding-bottom:86px}
-   .sh-delivery-tabs{position:fixed;z-index:999;left:0;right:0;bottom:0;padding:8px 7px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:rgba(239,250,243,.97);border-top:1px solid #d2b04e;box-shadow:0 -8px 26px rgba(15,63,39,.13);backdrop-filter:blur(14px)}
+   .sh-delivery-shell{padding-bottom:16px}
+   .sh-delivery-tabs{position:static;display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px;padding:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none}
    .sh-delivery-tabs button{border:0;border-radius:12px;background:transparent;color:#397da8;font-size:11px;font-weight:800;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:3px}
    .sh-delivery-tabs button span{font-size:19px}.sh-delivery-tabs button.active{background:#d8f0df;color:#075c3b;box-shadow:inset 0 0 0 1px #d6aa37}
    .sh-chat-layout{display:grid;grid-template-columns:minmax(0, .8fr) minmax(0,1.2fr);gap:12px;margin-top:12px}
@@ -861,7 +861,7 @@ function renderModulePage(name){
   `;
   modulePageBody.replaceChildren(css);
   const shell=document.createElement('div');shell.className='sh-delivery-shell';const content=document.createElement('div');const nav=document.createElement('nav');nav.className='sh-delivery-tabs';nav.setAttribute('aria-label','Delivery dashboard navigation');shell.append(content);modulePageBody.append(shell,nav);
-  const tabs=[['home','🏠','Home'],['deliveries','🚚','Deliveries'],['chat','💬','Chat'],['duty','📋','Duty'],['profile','👤','Profile']];
+  const tabs=[['deliveries','🚚','Deliveries'],['chat','💬','Chat'],['duty','📋','Duty']];
   let activeTab='home',accounts=[],deliveryStaff=[],selectedDelivery=null,chatRows=[],chatChannel=null,orders=[],chatLoadedFor=null;
   const staff=getModuleRecords(getSaved(),'Staff').filter(person=>/delivery/i.test(String(person.role||'')));
   const escape=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
