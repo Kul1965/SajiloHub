@@ -414,6 +414,7 @@ function closeLoginPage(){
  loginPage.classList.remove('open');
  document.getElementById('homeMain').classList.remove('login-hidden');
 }
+if(new URLSearchParams(window.location.search).get('delivery')==='1'){const deliveryUsername=new URLSearchParams(window.location.search).get('username')||'';if(deliveryUsername)document.getElementById('cloudUsername').value=deliveryUsername;setTimeout(()=>openLoginPage(),0);}
 document.getElementById('openLoginPage').addEventListener('click',async()=>{
  if(cloudUser&&cloudClient){
   const {error}=await cloudClient.auth.signOut();
