@@ -24,10 +24,11 @@ Deno.serve(async(req:Request)=>{
   const requestedOrgId=String(body.organization_id||"").trim();
   const org=requestedOrgId?orgs.find((item:any)=>item.id===requestedOrgId):orgs.length===1?orgs[0]:null;
   if(action==="list"){
-   const orgIds=requestedOrgId?(org?[org.id]:[]):orgs.map((item:any)=>item.id);
-   if(!orgIds.length)throw new Error("Organization not found or access denied");
+   // Owners may have multiple locally cached dashboards. If a stale local cloudId
+   // is supplied, safely fall back to all organizations owned by this authenticated user.
+   const orgIds=org?[org.id]:orgs.map((item:any)=>item.id);
    const {data,error}=await admin.from("sajilohub_user_accounts").select("user_id,username,display_name,role,assigned_shops,is_active,created_at,organization_id").in("organization_id",orgIds).order("created_at",{ascending:false});
-   if(error)throw error;
+   if(error){console.error("Account list query failed:",error.message);throw new Error("Account list failed: "+error.message);}
    return reply({ok:true,accounts:data||[]});
   }
   if(!org)throw new Error(orgs.length>1?"Select the active business before managing accounts":"Organization not found or access denied");
