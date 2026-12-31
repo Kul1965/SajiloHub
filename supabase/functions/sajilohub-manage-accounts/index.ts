@@ -11,7 +11,10 @@ Deno.serve(async(req:Request)=>{
   const token=authHeader.replace(/^Bearer\s+/i,"");
   if(!token)throw new Error("Admin login required");
   const url=Deno.env.get("SUPABASE_URL")!;
-  const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const secretKeysRaw=Deno.env.get("SUPABASE_SECRET_KEYS");
+  const secretKeys=secretKeysRaw?JSON.parse(secretKeysRaw):{};
+  const serviceKey=secretKeys.default||Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if(!serviceKey)throw new Error("Supabase admin secret key is not configured");
   const anonKey=Deno.env.get("SUPABASE_ANON_KEY")!;
   const caller=createClient(url,anonKey,{auth:{autoRefreshToken:false,persistSession:false}});
   const {data:authData,error:authError}=await caller.auth.getUser(token);
