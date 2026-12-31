@@ -1298,7 +1298,31 @@ if(name==='Attendance'){
    const index=contributions.findIndex(item=>item.id===editingContributionId);if(index>=0)contributions[index]=contribution;else contributions.push(contribution);
    let runningBalance=0;const ledger=contributions.map(item=>{const available=runningBalance+(Number(item.amount)||0);const itemRate=Math.max(.01,Number(item.rate)||100);const itemShares=Math.floor(available/itemRate+1e-9);runningBalance=available-itemShares*itemRate;return {...item,shares:itemShares,balanceAfter:runningBalance};});
    const updatedRecord={...(record||{}),id:record?.id||Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),customerId:customer.id,name:customer.name,phone:customer.phone||'',contributions:ledger,cashBalance:runningBalance,amount:ledger.reduce((sum,item)=>sum+Number(item.amount||0),0),shares:ledger.reduce((sum,item)=>sum+Number(item.shares||0),0),createdAt:record?.createdAt||new Date().toISOString()};
-   const next=record?existing.map(item=>item.id===record.id?updatedRecord:item):[...existing,updatedRecord];
+   if(!cloudClient||!cloudUser||!navigator.onLine){alert('Apna Share investment needs an active admin cloud login and internet connection. Please reconnect and try again.');return;}
+   const orgId=current.cloudId||('sajilohub_'+cloudUser.id+'_'+current.id);
+   let cloudMemberId=record?.cloudMemberId||null,cloudLedgerId=previous?.ledgerEntryId||null;
+   if(record&&!cloudMemberId){alert('This shareholder is an older dashboard record not yet linked to the Apna Share ledger. I am keeping it unchanged; it needs a safe one-time migration before adding more investment.');return;}
+   if(!cloudMemberId){
+    const {data:duplicate,error:duplicateError}=await cloudClient.from('apna_share_members').select('id').eq('organization_id',orgId).eq('owner_id',cloudUser.id).eq('full_name',customer.name).eq('mobile_number',customer.phone||'').maybeSingle();
+    if(duplicateError)throw duplicateError;
+    if(duplicate){alert('A cloud Apna Share member already exists with this name and mobile. Link/review that member before creating another investment.');return;}
+    const memberCode='KH-'+(crypto.randomUUID?crypto.randomUUID().slice(0,8):Date.now().toString(36)).toUpperCase();
+    const joinedOn=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kathmandu'}).format(new Date());
+    const {data:createdMember,error:memberError}=await cloudClient.from('apna_share_members').insert({organization_id:orgId,owner_id:cloudUser.id,member_code:memberCode,full_name:customer.name,mobile_number:customer.phone||'',complete_address:customer.address||'—',joined_on:joinedOn,initial_investment:amount}).select('id').single();
+    if(memberError)throw memberError;cloudMemberId=createdMember.id;
+    const {data:initialLedger,error:initialLedgerError}=await cloudClient.from('apna_share_ledger').select('id').eq('organization_id',orgId).eq('member_id',cloudMemberId).eq('entry_type','contribution').eq('title','Initial contribution').order('created_at',{ascending:false}).limit(1).maybeSingle();
+    if(initialLedgerError)throw initialLedgerError;cloudLedgerId=initialLedger?.id||null;
+   }else if(editingContributionId){
+    if(!cloudLedgerId){alert('This investment row is not linked to a cloud ledger entry. It will not be edited until it is reconciled.');return;}
+    const {error:ledgerUpdateError}=await cloudClient.from('apna_share_ledger').update({amount,entry_date:String(contribution.date).slice(0,10),updated_at:new Date().toISOString()}).eq('id',cloudLedgerId).eq('organization_id',orgId).eq('member_id',cloudMemberId);
+    if(ledgerUpdateError)throw ledgerUpdateError;
+   }else{
+    const {data:newLedger,error:ledgerInsertError}=await cloudClient.from('apna_share_ledger').insert({organization_id:orgId,member_id:cloudMemberId,entry_type:'contribution',amount,title:'Shareholder investment',entry_date:String(contribution.date).slice(0,10),status:'approved',created_by:cloudUser.id,approved_by:cloudUser.id,approved_at:new Date().toISOString()}).select('id').single();
+    if(ledgerInsertError)throw ledgerInsertError;cloudLedgerId=newLedger.id;
+   }
+   contribution.ledgerEntryId=cloudLedgerId;
+   const cloudLinkedRecord={...updatedRecord,cloudMemberId};
+   const next=record?existing.map(item=>item.id===record.id?cloudLinkedRecord:item):[...existing,cloudLinkedRecord];
    const updated={...current,_moduleRecords:{...(current._moduleRecords||{}),Shareholders:next},_updatedAt:new Date().toISOString()};localWorkspace(updated);closeForm();renderShareholders();await syncWorkspaceToCloud(updated);
   });
   fillCustomerOptions();renderShareholders();updatePreview();return;
