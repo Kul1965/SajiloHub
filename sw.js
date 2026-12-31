@@ -1,7 +1,7 @@
-const CACHE_NAME='sajilohub-shell-v60';;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+const CACHE_NAME='sajilohub-shell-v61';;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 const APP_ROOT=new URL('./',self.location).pathname;
 const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0';
-const APP_FILES=[APP_ROOT,APP_ROOT+'index.html'];
+const APP_FILES=[APP_ROOT,APP_ROOT+'index.html',APP_ROOT+'manifest.webmanifest',APP_ROOT+'icons/kh-app-icon.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE_NAME);
