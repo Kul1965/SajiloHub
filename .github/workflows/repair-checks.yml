@@ -45,4 +45,4 @@ jobs:
           grep -q "from('apna_share_ledger')" index.html
           grep -q "sajilohub_admin_scan_member_attendance" index.html
           grep -q "sajilohub_attendance_records" index.html
-          grep -q "sajilohub-shell-v89" sw.js
+          grep -q "sajilohub-shell-v90" sw.js
