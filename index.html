@@ -1318,7 +1318,17 @@ else if(restorePage.startsWith('module:')&&getSaved()){showDashboard(getSaved())
 else if(restorePage==='editor')openEditor(getSaved());
 else if(restorePage==='login')openLoginPage();
 initializeCloudSync();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline cache registration failed:',error));}
+if('serviceWorker' in navigator){
+ let appUpdateReloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(appUpdateReloaded)return;
+  appUpdateReloaded=true;
+  window.location.reload();
+ });
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>{
+  return registration.update().catch(error=>console.warn('PWA update check skipped:',error));
+ }).catch(error=>console.warn('Offline cache registration failed:',error));
+}
 </script>
 </body>
 </html>
