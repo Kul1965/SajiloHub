@@ -1293,6 +1293,7 @@ if(name==='Attendance'){
   formNode.addEventListener('submit',async event=>{
    event.preventDefault();const current=getSaved();const customer=getModuleRecords(current,'Customers').find(item=>item.id===customerSelect.value);const amount=Number(amountInput.value);if(!customer||!Number.isFinite(amount)||amount<=0){alert('Please select a registered customer and enter a valid amount.');return;}
    const info=rateInfo(current);const existing=getModuleRecords(current,'Shareholders');
+   if(existing.some(item=>!item.cloudMemberId&&shareholderContributions(item).length)){alert('Older shareholder records need a one-time ledger migration first. No new cloud valuation or investment was written.');return;}
    const valuationDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kathmandu'}).format(new Date());
    const {data:latestValuation,error:valuationReadError}=await cloudClient.from('apna_share_daily_valuations').select('unit_price').eq('organization_id',current.cloudId||('sajilohub_'+cloudUser.id+'_'+current.id)).lte('valuation_date',valuationDate).order('valuation_date',{ascending:false}).limit(1).maybeSingle();
    if(valuationReadError)throw valuationReadError;
