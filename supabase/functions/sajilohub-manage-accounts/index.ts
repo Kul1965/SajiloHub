@@ -17,15 +17,20 @@ Deno.serve(async(req:Request)=>{
   const {data:authData,error:authError}=await caller.auth.getUser(token);
   if(authError||!authData.user)throw new Error("Admin session invalid");
   const admin=createClient(url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
-  const {data:org,error:orgError}=await admin.from("sajilohub_organizations").select("id,owner_id").eq("owner_id",authData.user.id).maybeSingle();
-  if(orgError||!org)throw new Error("Only the organization owner can manage accounts");
+  const {data:orgs,error:orgError}=await admin.from("sajilohub_organizations").select("id,owner_id").eq("owner_id",authData.user.id);
+  if(orgError||!orgs?.length)throw new Error("Only the organization owner can manage accounts");
   const body=await req.json();
   const action=String(body.action||"list");
+  const requestedOrgId=String(body.organization_id||"").trim();
+  const org=requestedOrgId?orgs.find((item:any)=>item.id===requestedOrgId):orgs.length===1?orgs[0]:null;
   if(action==="list"){
-   const {data,error}=await admin.from("sajilohub_user_accounts").select("user_id,username,display_name,role,assigned_shops,is_active,created_at").eq("organization_id",org.id).order("created_at",{ascending:false});
+   const orgIds=requestedOrgId?(org?[org.id]:[]):orgs.map((item:any)=>item.id);
+   if(!orgIds.length)throw new Error("Organization not found or access denied");
+   const {data,error}=await admin.from("sajilohub_user_accounts").select("user_id,username,display_name,role,assigned_shops,is_active,created_at,organization_id").in("organization_id",orgIds).order("created_at",{ascending:false});
    if(error)throw error;
    return reply({ok:true,accounts:data||[]});
   }
+  if(!org)throw new Error(orgs.length>1?"Select the active business before managing accounts":"Organization not found or access denied");
   if(action==="create"){
    const username=String(body.username||"").trim().toLowerCase();
    const password=String(body.password||"");
