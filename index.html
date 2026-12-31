@@ -1292,6 +1292,7 @@ if(name==='Attendance'){
   addButton.addEventListener('click',()=>openForm());close.addEventListener('click',closeForm);cancel.addEventListener('click',closeForm);overlay.addEventListener('click',event=>{if(event.target===overlay)closeForm();});amountInput.addEventListener('input',updatePreview);customerSelect.addEventListener('change',updatePreview);
   formNode.addEventListener('submit',async event=>{
    event.preventDefault();const current=getSaved();const customer=getModuleRecords(current,'Customers').find(item=>item.id===customerSelect.value);const amount=Number(amountInput.value);if(!customer||!Number.isFinite(amount)||amount<=0){alert('Please select a registered customer and enter a valid amount.');return;}
+   if(!cloudClient||!cloudUser||!navigator.onLine){alert('Apna Share investment needs an active admin cloud login and internet connection. Please reconnect and try again.');return;}
    const info=rateInfo(current);const existing=getModuleRecords(current,'Shareholders');
    if(existing.some(item=>!item.cloudMemberId&&shareholderContributions(item).length)){alert('Older shareholder records need a one-time ledger migration first. No new cloud valuation or investment was written.');return;}
    const valuationDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kathmandu'}).format(new Date());
@@ -1304,7 +1305,6 @@ if(name==='Attendance'){
    const index=contributions.findIndex(item=>item.id===editingContributionId);if(index>=0)contributions[index]=contribution;else contributions.push(contribution);
    let runningBalance=0;const ledger=contributions.map(item=>{const available=runningBalance+(Number(item.amount)||0);const itemRate=Math.max(.01,Number(item.rate)||100);const itemShares=Math.floor(available/itemRate+1e-9);runningBalance=available-itemShares*itemRate;return {...item,shares:itemShares,balanceAfter:runningBalance};});
    const updatedRecord={...(record||{}),id:record?.id||Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),customerId:customer.id,name:customer.name,phone:customer.phone||'',contributions:ledger,cashBalance:runningBalance,amount:ledger.reduce((sum,item)=>sum+Number(item.amount||0),0),shares:ledger.reduce((sum,item)=>sum+Number(item.shares||0),0),createdAt:record?.createdAt||new Date().toISOString()};
-   if(!cloudClient||!cloudUser||!navigator.onLine){alert('Apna Share investment needs an active admin cloud login and internet connection. Please reconnect and try again.');return;}
    const orgId=current.cloudId||('sajilohub_'+cloudUser.id+'_'+current.id);
    let cloudMemberId=record?.cloudMemberId||null,cloudLedgerId=previous?.ledgerEntryId||null;
    if(record&&!cloudMemberId){alert('This shareholder is an older dashboard record not yet linked to the Apna Share ledger. I am keeping it unchanged; it needs a safe one-time migration before adding more investment.');return;}
