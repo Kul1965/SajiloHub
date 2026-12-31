@@ -341,6 +341,16 @@ const cloudClient=window.supabase&&window.supabase.createClient
  : null;
 let cloudUser=null;
 let workspaceChannel=null;
+let cloudToastTimer=null;
+function showCloudToast(message,kind='success'){
+ let toast=document.getElementById('shCloudToast');
+ if(!toast){toast=document.createElement('div');toast.id='shCloudToast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');toast.style.cssText='position:fixed;z-index:1000000;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);width:min(calc(100% - 28px),460px);padding:14px 17px;border-radius:15px;background:#fff;border:1px solid #cfe3d5;border-left:5px solid #26966a;box-shadow:0 12px 32px rgba(12,44,27,.22);color:#17442e;font-size:14px;font-weight:800;line-height:1.4;text-align:center;';document.body.appendChild(toast);}
+ toast.textContent=(kind==='error'?'⚠️ ':'☁️ ')+message;
+ toast.style.borderLeftColor=kind==='error'?'#c65b50':'#26966a';
+ toast.style.display='block';
+ if(cloudToastTimer)clearTimeout(cloudToastTimer);
+ cloudToastTimer=setTimeout(()=>{toast.style.display='none';},3600);
+}
 function setCloudStatus(text){const el=document.getElementById('cloudStatus');if(el)el.textContent=text;}
 function updateHeaderOnlineStatus(){const badge=document.getElementById('headerOnlineStatus');const label=document.getElementById('headerOnlineText');if(!badge||!label)return;const online=navigator.onLine;label.textContent=online?'🗽 Internet online':'🗽 Internet offline';badge.classList.toggle('offline',!online);badge.setAttribute('aria-label',online?'Internet online':'Internet offline');}
 updateHeaderOnlineStatus();
@@ -420,10 +430,10 @@ async function syncWorkspaceToCloud(data){
    if(backupError)throw backupError;
    const {error}=await cloudClient.from('sajilohub_organizations').upsert(payload,{onConflict:'id'});
    if(error)throw error;
-   setCloudStatus('क्लाउडमा सुरक्षित · version backup सहित');
+   setCloudStatus('क्लाउडमा सुरक्षित · version backup सहित');showCloudToast('सफलतापूर्वक Supabase मा सुरक्षित भयो।');
   }catch(error){
    console.error('SajiloHub cloud sync:',error);
-   setCloudStatus('स्थानीय रूपमा सुरक्षित · क्लाउड सिंक बाँकी छ');
+   setCloudStatus('स्थानीय रूपमा सुरक्षित · क्लाउड सिंक बाँकी छ');showCloudToast('डाटा device मा सुरक्षित छ, Supabase sync बाँकी छ।', 'error');
    throw error;
   }
  };
