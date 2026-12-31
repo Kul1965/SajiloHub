@@ -1,0 +1,48 @@
+name: SajiloHub repair checks
+
+on:
+  push:
+    branches:
+      - repair/restore-kp-hub-cloud-frontend
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  syntax-and-cloud-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check inline JavaScript syntax
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          let checked = 0;
+          for (const [index, match] of scripts.entries()) {
+            if (/\\bsrc\\s*=/.test(match[1])) continue;
+            const code = match[2].trim();
+            if (!code) continue;
+            const file = `/tmp/sajilohub-inline-${index}.js`;
+            fs.writeFileSync(file, code);
+            require('child_process').execFileSync('node', ['--check', file], {stdio: 'inherit'});
+            checked++;
+          }
+          if (!checked) throw new Error('No inline scripts were checked');
+          console.log(`Checked ${checked} inline script(s)`);
+          NODE
+      - name: Check service worker syntax
+        run: node --check sw.js
+      - name: Verify cloud integration contracts
+        shell: bash
+        run: |
+          grep -q "from('apna_share_members')" index.html
+          grep -q "from('apna_share_ledger')" index.html
+          grep -q "sajilohub_admin_scan_member_attendance" index.html
+          grep -q "sajilohub_attendance_records" index.html
+          grep -q "sajilohub-shell-v89" sw.js
