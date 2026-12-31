@@ -497,6 +497,9 @@ async function applyCloudWorkspace(row){
  // Supabase is the source of truth whenever a cloud row exists. Never push a
  // newer-looking local shell over a cloud workspace during initial restore.
  mergeDashboardList(remote);
+ // Cloud workspace restore must refresh the home dashboard list immediately.
+ // Previously the records were merged into local storage but the visible list stayed empty.
+ renderDashboardCards();
  if(isActive){setActiveWorkspace(remote);if(getCurrentPage()==='dashboard')showDashboard(remote);}
  if(row.logo){localStorage.setItem(logoStorageKey,row.logo);showBrandLogo(row.logo);}
 }
