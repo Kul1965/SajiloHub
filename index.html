@@ -1210,7 +1210,7 @@ function renderModuleRecords(name){
   const firstField=definition.fields[0]?.[2];title.textContent=record[firstField]||name;
   const detail=document.createElement('small');detail.textContent=definition.fields.slice(1).filter(field=>field[1]!=='file').map(field=>field[0]+': '+(record[field[2]]||'—')).join(' · ');if(record.photo){const photo=document.createElement('img');photo.src=record.photo;photo.alt=name+' photo';photo.className='module-record-photo';photo.style.width='52px';photo.style.height='52px';photo.style.objectFit='cover';photo.style.borderRadius='12px';photo.style.marginRight='10px';info.prepend(photo);}
   info.append(title,detail);const remove=document.createElement('button');remove.type='button';remove.textContent='Delete';
-  remove.addEventListener('click',async()=>{const current=getSaved();const updated={...current,_moduleRecords:{...(current._moduleRecords||{}),[name]:getModuleRecords(current,name).filter(item=>item.id!==record.id)},_updatedAt:new Date().toISOString()};localWorkspace(updated);renderModuleRecords(name);await syncWorkspaceToCloud(updated);});
+  remove.addEventListener('click',async()=>{if(!window.confirm('Permanently delete this '+name.toLowerCase()+' record? This cannot be undone.'))return;const current=getSaved();const updated={...current,_moduleRecords:{...(current._moduleRecords||{}),[name]:getModuleRecords(current,name).filter(item=>item.id!==record.id)},_updatedAt:new Date().toISOString()};localWorkspace(updated);renderModuleRecords(name);await syncWorkspaceToCloud(updated);});
   card.append(info,remove);wrap.appendChild(card);
  });
 }
