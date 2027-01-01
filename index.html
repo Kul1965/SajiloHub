@@ -87,6 +87,11 @@
     .nav-item { color: #2d5240; border: 1px solid transparent; }
     .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(20, 42, 31, 0.55); display: none; align-items: center; justify-content: center; padding: 12px; }
     .modal-backdrop.open { display: flex; }
+    body.auth-locked { overflow: hidden; }
+    #auth-gate { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(180deg, #c8e3d2 0%, #9bc4ad 100%); }
+    #auth-gate.hidden { display: none; }
+    .auth-panel { width: 100%; max-width: 390px; background: linear-gradient(180deg,#edf7f0 0%,#dff0e5 100%); border: 1.5px solid #b8d8c3; border-radius: 22px; padding: 22px; box-shadow: 0 12px 30px rgba(31,58,45,.18); }
+
     @media print {
       body * { visibility: hidden !important; }
       #print-area, #print-area * { visibility: visible !important; }
@@ -95,7 +100,37 @@
     }
   </style>
 </head>
-<body>
+<body class="auth-locked">
+  <section id="auth-gate" aria-label="Administrator login">
+    <div class="auth-panel">
+      <div class="text-center mb-5">
+        <div class="text-3xl mb-1">🔐</div>
+        <h1 class="text-xl font-black text-[#b47812]">KP.ACHARYA HUB</h1>
+        <p class="text-xs text-[#4b6e5c] mt-1">Secure administrator login</p>
+      </div>
+      <div id="auth-login-panel" class="space-y-3">
+        <label class="block text-xs font-bold text-[#244435]">Username</label>
+        <input id="auth-username" class="inp" autocomplete="username" value="acharya65" readonly>
+        <label class="block text-xs font-bold text-[#244435]">Password</label>
+        <input id="auth-password" class="inp" type="password" autocomplete="current-password" placeholder="Enter your password">
+        <button onclick="authLogin()" class="btn-gold w-full py-3 text-sm">Login</button>
+        <button onclick="showAuthPanel('setup')" class="w-full text-xs font-bold text-[#246b48] underline">First time? Create admin password</button>
+      </div>
+      <div id="auth-setup-panel" class="space-y-3 hidden">
+        <p class="text-xs text-[#4b6e5c]">Create the password for the real owner account.</p>
+        <label class="block text-xs font-bold text-[#244435]">One-time setup code</label>
+        <input id="auth-setup-code" class="inp" autocomplete="off" placeholder="Enter setup code">
+        <label class="block text-xs font-bold text-[#244435]">New password (10+ characters)</label>
+        <input id="auth-new-password" class="inp" type="password" autocomplete="new-password" placeholder="Create password">
+        <label class="block text-xs font-bold text-[#244435]">Confirm password</label>
+        <input id="auth-confirm-password" class="inp" type="password" autocomplete="new-password" placeholder="Confirm password">
+        <button onclick="authCreateAdmin()" class="btn-gold w-full py-3 text-sm">Create password &amp; connect</button>
+        <button onclick="showAuthPanel('login')" class="w-full text-xs font-bold text-[#246b48] underline">Back to login</button>
+      </div>
+      <p id="auth-message" class="text-xs text-center text-[#8f3b2b] font-bold mt-3" role="status"></p>
+      <p class="text-[10px] text-center text-[#4b6e5c] mt-3">Account name: KUL PRASAD ACHARYA</p>
+    </div>
+  </section>
   <header class="app-header sticky top-0 z-30">
     <div class="max-w-4xl mx-auto px-3 pt-2 pb-1.5 space-y-1.5">
       <div class="flex items-start justify-between gap-2">
@@ -116,7 +151,7 @@
             <p id="hdr-biz-tagline" class="text-[10.5px] text-[#224333] truncate font-medium">Har Saman Mein Bharosa, Har Bill Mein Bachat</p>
             <div class="flex items-center gap-1.5 text-[9.5px] font-extrabold text-[#244435] truncate">
               <span class="px-1.5 py-0.2 rounded bg-[#4b7c63] text-white">ADMIN</span>
-              <span>KUL PRASAD ACHARYA</span>
+              <span id="admin-display-name">KUL PRASAD ACHARYA</span>
             </div>
           </div>
         </div>
@@ -126,6 +161,7 @@
             <button onclick="setLang('hi')" id="lang-hi" class="px-2 py-1 rounded-lg">HI</button>
             <button onclick="setLang('ne')" id="lang-ne" class="px-2 py-1 rounded-lg">NE</button>
           </div>
+          <button id="auth-header-btn" onclick="authSignOut()" class="hidden btn-dark px-2 py-1.5 text-[10px] whitespace-nowrap">Logout</button>
         </div>
       </div>
 
@@ -419,6 +455,87 @@
   </nav>
 
   <script>
+    const AUTH_SUPABASE_URL = 'https://jmxmtavjfyfgkktpqcuq.supabase.co';
+    const AUTH_SUPABASE_KEY = 'sb_publishable_pMeFT27dotym46DqNYbcGg_V4e-l654';
+    const authClient = window.supabase.createClient(AUTH_SUPABASE_URL, AUTH_SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    let activeAuthSession = null;
+    function showAuthPanel(panel) {
+      document.getElementById('auth-login-panel').classList.toggle('hidden', panel !== 'login');
+      document.getElementById('auth-setup-panel').classList.toggle('hidden', panel !== 'setup');
+      document.getElementById('auth-message').textContent = '';
+    }
+    function setAuthMessage(message, good=false) {
+      const el = document.getElementById('auth-message');
+      el.textContent = message;
+      el.style.color = good ? '#246b48' : '#8f3b2b';
+    }
+    function applyAuthSession(session) {
+      activeAuthSession = session || null;
+      const gate = document.getElementById('auth-gate');
+      const headerButton = document.getElementById('auth-header-btn');
+      if (activeAuthSession) {
+        document.body.classList.remove('auth-locked');
+        gate.classList.add('hidden');
+        headerButton.classList.remove('hidden');
+        const meta = activeAuthSession.user?.user_metadata || {};
+        const displayName = meta.full_name || meta.display_name || 'KUL PRASAD ACHARYA';
+        const adminName = document.getElementById('admin-display-name');
+        if (adminName) adminName.textContent = displayName;
+      } else {
+        document.body.classList.add('auth-locked');
+        gate.classList.remove('hidden');
+        headerButton.classList.add('hidden');
+        document.getElementById('auth-password').value = '';
+      }
+    }
+    async function authLogin() {
+      const username = document.getElementById('auth-username').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      if (!password) return setAuthMessage('Password enter karein.');
+      setAuthMessage('Connecting to Supabase…', true);
+      const {data, error} = await authClient.auth.signInWithPassword({email: username + '@login.sajilohub.invalid', password});
+      if (error) return setAuthMessage(error.message || 'Login failed.');
+      applyAuthSession(data.session);
+      setAuthMessage('');
+    }
+    async function authCreateAdmin() {
+      const password = document.getElementById('auth-new-password').value;
+      const confirm = document.getElementById('auth-confirm-password').value;
+      const setupCode = document.getElementById('auth-setup-code').value.trim();
+      if (password.length < 10) return setAuthMessage('Password kam se kam 10 characters ka rakhein.');
+      if (password !== confirm) return setAuthMessage('Dono passwords match nahi karte.');
+      if (!setupCode) return setAuthMessage('One-time setup code enter karein.');
+      setAuthMessage('Creating secure owner account…', true);
+      try {
+        const response = await fetch(AUTH_SUPABASE_URL + '/functions/v1/sajilohub-bootstrap-admin', {
+          method:'POST',
+          headers:{'Content-Type':'application/json','apikey':AUTH_SUPABASE_KEY},
+          body:JSON.stringify({username:'acharya65',password,setupCode})
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.error || 'Account setup failed.');
+        const {data, error} = await authClient.auth.signInWithPassword({email:'acharya65@login.sajilohub.invalid',password});
+        if (error) throw error;
+        applyAuthSession(data.session);
+        setAuthMessage('Owner account created and connected.', true);
+      } catch (error) {
+        setAuthMessage(error.message || 'Account setup failed.');
+      }
+    }
+    async function authSignOut() {
+      const {error} = await authClient.auth.signOut();
+      if (error) return toast('Logout failed: ' + error.message);
+      applyAuthSession(null);
+      showAuthPanel('login');
+      setAuthMessage('You have been logged out.', true);
+    }
+    authClient.auth.onAuthStateChange((_event, session) => applyAuthSession(session));
+    async function initAuth() {
+      const {data, error} = await authClient.auth.getSession();
+      if (error) setAuthMessage('Supabase connection error: ' + error.message);
+      applyAuthSession(data?.session || null);
+    }
+
     const STORAGE_KEY = 'smartretail_pro_v1';
     const I18N = {
       en: { todaySales:"Today's Sales", totalOrders:'Total Orders', pending:'Needs Porter', stockValue:'Stock Value', quickActions:'Quick Actions', newBill:'+ New Bill', scanQr:'Scan Bill', scanAddStock:'Scan + Add Stock', addCust:'+ Customer', allBiz:'All Your Businesses', billingTitle:'QR & Barcode Billing', cartTitle:'Cart & Checkout', completeBill:'Complete Bill & Save Order', ordersTitle:'Orders & Porter Assign' },
@@ -903,6 +1020,7 @@
       document.getElementById('sb-key').value = state.supabase.key || '';
     }
     renderAll();
+    initAuth();
   </script>
 </body>
 </html>
