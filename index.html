@@ -452,7 +452,7 @@
       </div>
 
       <div id="m-members" class="m-panel hidden card-3d p-3.5 space-y-2.5">
-        <h3 class="text-sm font-black text-[#b47812]">Customer</h3>
+        <h3 class="text-sm font-black text-[#b47812]">Participation</h3>
         <p class="text-xs text-[#4b6e5c]">All shop customers and their Udhar are managed in one place. No duplicate member list.</p>
         <button onclick="switchTab('customers')" class="btn-gold w-full py-2 text-xs">Open Customer</button>
       </div>
@@ -1507,23 +1507,41 @@
       list.innerHTML='<p class="text-xs text-[#587464]">हिसाब लोड हुँदैछ…</p>';
       try{
         const org='b2';
-        const [mr,lr,ur]=await Promise.all([
+        const [mr,lr,ur,tr]=await Promise.all([
           authClient.from('apna_share_members').select('id,member_code,full_name,mobile_number').eq('organization_id',org).order('joined_on',{ascending:true}),
-          authClient.from('apna_share_ledger').select('member_id,entry_type,amount').eq('organization_id',org).eq('status','approved'),
-          authClient.from('apna_share_unit_allotments').select('member_id,units').eq('organization_id',org)
+          authClient.from('apna_share_ledger').select('id,member_id,entry_type,amount,status,entry_date,created_at').eq('organization_id',org).eq('status','approved'),
+          authClient.from('apna_share_unit_allotments').select('member_id,units,allotment_date,ledger_entry_id').eq('organization_id',org),
+          authClient.from('apna_share_unit_transfers').select('buyer_member_id,seller_member_id,units,transferred_at').eq('organization_id',org)
         ]);
-        if(mr.error)throw mr.error;if(lr.error)throw lr.error;if(ur.error)throw ur.error;
-        const members=mr.data||[],ledger=lr.data||[],allotments=ur.data||[];
+        if(mr.error)throw mr.error;if(lr.error)throw lr.error;if(ur.error)throw ur.error;if(tr.error)throw tr.error;
+        const members=mr.data||[],ledger=lr.data||[],allotments=ur.data||[],transfers=tr.data||[];
+        const contributions=ledger.filter(x=>x.entry_type==='contribution');
+        const profitRows=ledger.filter(x=>x.entry_type==='income'||x.entry_type==='expense');
         const totalUnits=allotments.reduce((a,x)=>a+Number(x.units||0),0);
-        const net=ledger.filter(x=>x.entry_type==='income').reduce((a,x)=>a+Number(x.amount||0),0)-ledger.filter(x=>x.entry_type==='expense').reduce((a,x)=>a+Number(x.amount||0),0);
+        const net=profitRows.reduce((a,x)=>a+(x.entry_type==='income'?1:-1)*Number(x.amount||0),0);
         document.getElementById('dividend-net').textContent=(net<0?'−':'')+formatHissMoney(Math.abs(net));
         document.getElementById('dividend-units').textContent=totalUnits.toLocaleString('en-IN',{maximumFractionDigits:4});
+        const unitsAtEvent=(memberId,p)=>{
+          const pDate=String(p.entry_date||'').slice(0,10),pCreated=new Date(p.created_at||0).getTime();
+          const base=allotments.filter(a=>{
+            const c=contributions.find(x=>x.id===a.ledger_entry_id);
+            return c&&a.member_id===memberId&&(String(a.allotment_date||'').slice(0,10)<pDate||(String(a.allotment_date||'').slice(0,10)===pDate&&new Date(c.created_at||0).getTime()<=pCreated));
+          }).reduce((a,x)=>a+Number(x.units||0),0);
+          const bought=transfers.filter(t=>t.buyer_member_id===memberId&&new Date(t.transferred_at||0).getTime()<=pCreated).reduce((a,x)=>a+Number(x.units||0),0);
+          const sold=transfers.filter(t=>t.seller_member_id===memberId&&new Date(t.transferred_at||0).getTime()<=pCreated).reduce((a,x)=>a+Number(x.units||0),0);
+          return base+bought-sold;
+        };
         list.innerHTML=members.map(m=>{
-          const held=allotments.filter(x=>x.member_id===m.id).reduce((a,x)=>a+Number(x.units||0),0);
-          const share=totalUnits>0?held/totalUnits:0;
-          const amount=net*share;
-          const label=amount<0?'नोक्सान हिस्सा':'अनुमानित नाफा हिस्सा';
-          return '<article class="rounded-xl border border-[#c5dfce] bg-white/75 p-3"><div class="flex justify-between gap-2"><div class="min-w-0"><b class="text-xs text-[#244435]">'+reviewTextSafe(m.full_name)+'</b><p class="text-[10px] text-[#587464]">'+reviewTextSafe(m.member_code||'')+'</p></div><b class="text-xs text-[#245a40]">'+(share*100).toFixed(2)+'%</b></div><div class="mt-2 grid grid-cols-2 gap-2 text-[10px]"><span>शेयर संख्या: <b>'+held.toLocaleString('en-IN',{maximumFractionDigits:4})+'</b></span><span>'+label+': <b>'+(amount<0?'−':'')+formatHissMoney(Math.abs(amount))+'</b></span></div></article>';
+          let memberResult=0;
+          profitRows.forEach(p=>{
+            const totalAtEvent=members.reduce((a,x)=>a+unitsAtEvent(x.id,p),0);
+            if(totalAtEvent>0)memberResult+=(p.entry_type==='income'?1:-1)*Number(p.amount||0)*unitsAtEvent(m.id,p)/totalAtEvent;
+          });
+          const held=allotments.filter(x=>x.member_id===m.id).reduce((a,x)=>a+Number(x.units||0),0)
+            +transfers.filter(x=>x.buyer_member_id===m.id).reduce((a,x)=>a+Number(x.units||0),0)
+            -transfers.filter(x=>x.seller_member_id===m.id).reduce((a,x)=>a+Number(x.units||0),0);
+          const label=memberResult<0?'नोक्सान हिस्सा':'अनुमानित नाफा हिस्सा';
+          return '<article class="rounded-xl border border-[#c5dfce] bg-white/75 p-3"><div class="flex justify-between gap-2"><div class="min-w-0"><b class="text-xs text-[#244435]">'+reviewTextSafe(m.full_name)+'</b><p class="text-[10px] text-[#587464]">'+reviewTextSafe(m.member_code||'')+'</p></div><b class="text-xs text-[#245a40]">'+(totalUnits>0?(held/totalUnits*100).toFixed(2):'0.00')+'%</b></div><div class="mt-2 grid grid-cols-2 gap-2 text-[10px]"><span>शेयर संख्या: <b>'+held.toLocaleString('en-IN',{maximumFractionDigits:4})+'</b></span><span>'+label+': <b>'+(memberResult<0?'−':'')+formatHissMoney(Math.abs(memberResult))+'</b></span></div></article>';
         }).join('')||'<p class="text-xs text-[#587464]">अहिलेसम्म शेयर सदस्य दर्ता भएको छैन।</p>';
       }catch(e){list.innerHTML='<p class="text-xs text-[#91412f]">लाभांश विवरण लोड भएन: '+reviewTextSafe(e.message||'Please retry')+'</p>';}
     }
