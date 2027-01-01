@@ -847,8 +847,153 @@
     const I18N = {
       en: { todaySales:"Today's Sales", totalOrders:'Total Orders', pending:'Needs Porter', stockValue:'Stock Value', quickActions:'Quick Actions', newBill:'+ New Bill', scanQr:'Scan Bill', scanAddStock:'Scan + Add Stock', addCust:'+ Customer', allBiz:'All Your Businesses', billingTitle:'QR & Barcode Billing', cartTitle:'Cart & Checkout', completeBill:'Complete Bill & Save Order', ordersTitle:'Orders & Porter Assign' },
       hi: { todaySales:'आज की बिक्री', totalOrders:'कुल ऑर्डर', pending:'पोर्टर बाकी', stockValue:'स्टॉक मूल्य', quickActions:'त्वरित कार्य', newBill:'+ नया बिल', scanQr:'बिल स्कैन', scanAddStock:'स्कैन + स्टॉक', addCust:'+ ग्राहक', allBiz:'आपके सभी व्यापार', billingTitle:'QR और बारकोड बिलिंग', cartTitle:'कार्ट और चेकआउट', completeBill:'बिल पूरा करें और सेव करें', ordersTitle:'ऑर्डर और पोर्टर' },
-      ne: { todaySales:'आजको बिक्री', totalOrders:'जम्मा अर्डर', pending:'पोर्टर बाँकी', stockValue:'स्टक मूल्य', quickActions:'छिटो कार्य', newBill:'+ नयाँ बिल', scanQr:'बिल स्क्यान', scanAddStock:'स्क्यान + स्टक', addCust:'+ ग्राहक', allBiz:'तपाईंका व्यवसायहरू', billingTitle:'QR र बारकोड बिलिङ', cartTitle:'कार्ट र चेकआउट', completeBill:'बिल पूरा गरी सेभ गर्नुहोस्', ordersTitle:'अर्डर र पोर्टर' }
+      ne: { todaySales:'आजको बिक्री', totalOrders:'जम्मा अर्डर', pending:'डेलिभरी बाँकी', stockValue:'स्टक मूल्य', quickActions:'छिटो कार्य', newBill:'+ नयाँ बिल', scanQr:'बिल स्क्यान', scanAddStock:'स्क्यान + स्टक', addCust:'+ ग्राहक', allBiz:'तपाईंका व्यवसायहरू', billingTitle:'QR र बारकोड बिलिङ', cartTitle:'कार्ट र चेकआउट', completeBill:'बिल पूरा गरी सेभ गर्नुहोस्', ordersTitle:'अर्डर र डेलिभरी' }
     };
+    // UI translations are applied to static and dynamically rendered text without changing app logic.
+    const UI_WORDS = {
+      en: {},
+      hi: {
+        'Secure administrator login':'सुरक्षित एडमिन लॉगिन','Username':'यूज़रनेम','Password':'पासवर्ड','Login':'लॉगिन','Logout':'लॉगआउट',
+        'First time? Create admin password':'पहली बार? एडमिन पासवर्ड बनाएं','Create the password for the real owner account.':'मालिक के खाते के लिए पासवर्ड बनाएं।',
+        'One-time setup code':'एक बार का सेटअप कोड','New password (8+ characters)':'नया पासवर्ड (8+ अक्षर)','Confirm password':'पासवर्ड की पुष्टि करें',
+        'Create password & connect':'पासवर्ड बनाएं और कनेक्ट करें','Back to login':'लॉगिन पर वापस जाएं','Account name:':'खाता नाम:',
+        'Local Mode':'लोकल मोड','Internet online':'इंटरनेट ऑनलाइन','Start Camera':'कैमरा चालू करें','Stop Camera':'कैमरा बंद करें',
+        'Ready to connect…':'कनेक्ट होने के लिए तैयार…','Today’s Sales':'आज की बिक्री','Quick Actions':'त्वरित काम','2 Businesses':'2 व्यवसाय',
+        'Scan Bill':'बिल स्कैन करें','Scan + Add Stock':'स्कैन करें + स्टॉक जोड़ें','All Your Businesses':'आपके सभी व्यवसाय',
+        'Export JSON':'JSON एक्सपोर्ट','Import JSON':'JSON इम्पोर्ट','2s cooldown + Mobile & Supabase scan sync':'2 सेकंड अंतर + मोबाइल और Supabase स्कैन सिंक',
+        'Camera Scan':'कैमरा स्कैन','Simulate':'टेस्ट करें','Connect Mobile':'मोबाइल कनेक्ट करें','Camera starting…':'कैमरा शुरू हो रहा है…',
+        'Customers':'ग्राहक','Add Customer':'ग्राहक जोड़ें','+ Add Customer':'+ ग्राहक जोड़ें','Cart & Checkout':'कार्ट और भुगतान',
+        'Clear':'साफ करें','Walk-in Customer':'बिना रजिस्ट्रेशन का ग्राहक','Cash':'नकद','Nepali eSewa QR':'नेपाली eSewa QR',
+        'Fonepay/UPI':'Fonepay/UPI','Udhar':'उधार','Subtotal':'उप-योग','Grand Total':'कुल राशि',
+        'Complete Bill & Save Order':'बिल पूरा करें और ऑर्डर सेव करें','Orders & Porter Assign':'ऑर्डर और डिलीवरी असाइन करें',
+        'Orders':'ऑर्डर','Status':'स्थिति','Private one-to-one customer chat':'ग्राहक से निजी चैट','Alert ON':'अलर्ट चालू',
+        'Select Customer':'ग्राहक चुनें','Send':'भेजें','Stock':'स्टॉक','Mobile Scan':'मोबाइल स्कैन','QR Maker':'QR बनाएं',
+        'Customer':'ग्राहक','Reviews':'समीक्षाएं','Porters':'डिलीवरी कर्मचारी','Profit/Loss':'लाभ/हानि','eSewa QR':'eSewa QR',
+        'Supabase':'Supabase','Stock & Inventory':'स्टॉक और इन्वेंटरी','Scan + Add':'स्कैन + जोड़ें','Item':'आइटम','Low Only':'केवल कम स्टॉक',
+        'Wireless Mobile Scanner Connect':'वायरलेस मोबाइल स्कैनर कनेक्ट करें','Make another phone a wireless barcode scanner.':'दूसरे फोन को वायरलेस बारकोड स्कैनर बनाएं।',
+        'Copy Link':'लिंक कॉपी करें','QR & Barcode Sticker Maker':'QR और बारकोड स्टिकर बनाएं','Print Sticker':'स्टिकर प्रिंट करें',
+        'All shop customers and their Udhar are managed in one place. No duplicate member list.':'दुकान के सभी ग्राहक और उनका उधार एक ही जगह। अलग सदस्य सूची नहीं।',
+        'Open Customer':'ग्राहक खोलें','Customer Reviews':'ग्राहक समीक्षाएं','Ratings received by this shop':'इस दुकान को मिली रेटिंग',
+        'Refresh':'रीफ्रेश','Total':'कुल','Average':'औसत','5-star':'5 स्टार','Loading reviews…':'समीक्षाएं लोड हो रही हैं…',
+        'Hissedari · Share Capital':'हिस्सेदारी · शेयर पूंजी','Approved capital':'स्वीकृत पूंजी','Share units':'शेयर यूनिट','Investors':'निवेशक',
+        'Business net P/L':'व्यवसाय का शुद्ध लाभ/हानि','Add Hissedaar':'निवेशक जोड़ें','Hissedaar Register':'निवेशक रजिस्टर',
+        'Save Hissedaar & Allot Shares':'निवेशक सेव करें और शेयर आवंटित करें','Delivery Porters':'डिलीवरी कर्मचारी','Add':'जोड़ें',
+        'Profit & Loss Report':'लाभ और हानि रिपोर्ट','Nepali eSewa QR Settings':'नेपाली eSewa QR सेटिंग','Save eSewa Config':'eSewa सेटिंग सेव करें',
+        'Supabase Cloud Sync':'Supabase क्लाउड सिंक','Connect & Sync':'कनेक्ट और सिंक','Disconnect':'डिस्कनेक्ट',
+        'Add Business':'व्यवसाय जोड़ें','Create Business':'व्यवसाय बनाएं','Scan Product':'प्रोडक्ट स्कैन करें','Enter SKU manually':'SKU खुद दर्ज करें',
+        'Product photo optional · auto compressed':'प्रोडक्ट फोटो वैकल्पिक · अपने आप छोटा होगा','Save Item':'आइटम सेव करें',
+        'Customer Profile':'ग्राहक प्रोफाइल','Remove photo':'फोटो हटाएं','Customer photo optional · compressed before saving.':'ग्राहक की फोटो वैकल्पिक · सेव करने से पहले छोटी होगी।',
+        'Save Customer':'ग्राहक सेव करें','Customer Statement':'ग्राहक खाता विवरण','Print Statement':'विवरण प्रिंट करें','Customer QR':'ग्राहक QR',
+        'Print QR':'QR प्रिंट करें','More Navigation':'अन्य नेविगेशन','Quick access · All tools':'जल्दी पहुंच · सभी टूल',
+        'Delivery':'डिलीवरी','Reports':'रिपोर्ट','Cloud Sync':'क्लाउड सिंक','Home':'होम','Billing':'बिलिंग','Cart':'कार्ट','Chat':'चैट','More':'और',
+        'Revenue:':'बिक्री:','Profit:':'लाभ:','Remove':'हटाएं','Edit':'संपादित करें','Delete':'हटाएं','View':'देखें','No customers yet. Tap + Add Customer.':'अभी ग्राहक नहीं हैं। + ग्राहक जोड़ें दबाएं।',
+        'Full name':'पूरा नाम','Mobile number':'मोबाइल नंबर','Address':'पता','Investment received (₹)':'प्राप्त निवेश (₹)',
+        'Search name or SKU...':'नाम या SKU खोजें...','Search customer...':'ग्राहक खोजें...','Type message...':'संदेश लिखें...',
+        'Search SKU or name...':'SKU या नाम खोजें...','Discount':'छूट','GST %':'GST %','Create Custom Status (e.g. Packing)':'कस्टम स्थिति बनाएं (जैसे पैकिंग)',
+        'Add porter name...':'डिलीवरी कर्मचारी का नाम जोड़ें...','eSewa ID / Mobile':'eSewa ID / मोबाइल','Merchant Name':'व्यापारी का नाम',
+        'Business Name':'व्यवसाय का नाम','Tagline':'टैगलाइन','Type (e.g. Retail, Restaurant)':'प्रकार (जैसे रिटेल, रेस्टोरेंट)',
+        'SKU / Barcode':'SKU / बारकोड','Product Name':'प्रोडक्ट का नाम','Category':'श्रेणी','Cost Price':'खरीद मूल्य','Sell Price':'बिक्री मूल्य',
+        'Stock Qty':'स्टॉक मात्रा','Customer Name':'ग्राहक का नाम','Phone':'फोन','Full Address':'पूरा पता','Opening Udhar':'शुरुआती उधार',
+        'Supabase Project URL':'Supabase प्रोजेक्ट URL','Supabase Anon Key':'Supabase Anon Key','No phone':'फोन नहीं'
+      },
+      ne: {
+        'Secure administrator login':'सुरक्षित एडमिन लगइन','Username':'प्रयोगकर्ता नाम','Password':'पासवर्ड','Login':'लगइन','Logout':'लगआउट',
+        'First time? Create admin password':'पहिलो पटक? एडमिन पासवर्ड बनाउनुहोस्','Create the password for the real owner account.':'मालिकको खाताका लागि पासवर्ड बनाउनुहोस्।',
+        'One-time setup code':'एकपटक प्रयोग हुने सेटअप कोड','New password (8+ characters)':'नयाँ पासवर्ड (८+ अक्षर)','Confirm password':'पासवर्ड पुष्टि गर्नुहोस्',
+        'Create password & connect':'पासवर्ड बनाएर जडान गर्नुहोस्','Back to login':'लगइनमा फर्कनुहोस्','Account name:':'खाता नाम:',
+        'Local Mode':'लोकल मोड','Internet online':'इन्टरनेट अनलाइन','Start Camera':'क्यामेरा सुरु गर्नुहोस्','Stop Camera':'क्यामेरा बन्द गर्नुहोस्',
+        'Ready to connect…':'जडानका लागि तयार…','Quick Actions':'छिटो काम','2 Businesses':'२ व्यवसाय',
+        'Scan Bill':'बिल स्क्यान','Scan + Add Stock':'स्क्यान + स्टक थप्नुहोस्','All Your Businesses':'तपाईंका सबै व्यवसाय',
+        'Export JSON':'JSON निर्यात','Import JSON':'JSON आयात','2s cooldown + Mobile & Supabase scan sync':'२ सेकेन्ड अन्तर + मोबाइल र Supabase स्क्यान सिंक',
+        'Camera Scan':'क्यामेरा स्क्यान','Simulate':'परीक्षण','Connect Mobile':'मोबाइल जडान','Camera starting…':'क्यामेरा सुरु हुँदैछ…',
+        'Customers':'ग्राहक','Add Customer':'ग्राहक थप्नुहोस्','+ Add Customer':'+ ग्राहक थप्नुहोस्','Cart & Checkout':'कार्ट र भुक्तानी',
+        'Clear':'खाली गर्नुहोस्','Walk-in Customer':'साधारण ग्राहक','Cash':'नगद','Nepali eSewa QR':'नेपाली eSewa QR',
+        'Fonepay/UPI':'Fonepay/UPI','Udhar':'उधारो','Subtotal':'जम्मा','Grand Total':'कुल जम्मा',
+        'Complete Bill & Save Order':'बिल पूरा गरी अर्डर सेभ गर्नुहोस्','Orders & Porter Assign':'अर्डर र डेलिभरी जिम्मा',
+        'Orders':'अर्डर','Status':'अवस्था','Private one-to-one customer chat':'ग्राहकसँग निजी कुराकानी','Alert ON':'सूचना चालु',
+        'Select Customer':'ग्राहक छान्नुहोस्','Send':'पठाउनुहोस्','Stock':'स्टक','Mobile Scan':'मोबाइल स्क्यान','QR Maker':'QR बनाउनुहोस्',
+        'Customer':'ग्राहक','Reviews':'समीक्षा','Porters':'डेलिभरी कर्मचारी','Profit/Loss':'नाफा/नोक्सान','eSewa QR':'eSewa QR',
+        'Supabase':'Supabase','Stock & Inventory':'स्टक तथा मौज्दात','Scan + Add':'स्क्यान + थप्नुहोस्','Item':'सामान','Low Only':'कम स्टक मात्र',
+        'Wireless Mobile Scanner Connect':'वायरलेस मोबाइल स्क्यानर जडान','Make another phone a wireless barcode scanner.':'अर्को फोनलाई वायरलेस बारकोड स्क्यानर बनाउनुहोस्।',
+        'Copy Link':'लिङ्क कपी गर्नुहोस्','QR & Barcode Sticker Maker':'QR र बारकोड स्टिकर बनाउने','Print Sticker':'स्टिकर प्रिन्ट',
+        'All shop customers and their Udhar are managed in one place. No duplicate member list.':'पसलका सबै ग्राहक र उधारो एउटै ठाउँमा राखिन्छ। छुट्टै सदस्य सूची छैन।',
+        'Open Customer':'ग्राहक खोल्नुहोस्','Customer Reviews':'ग्राहक समीक्षा','Ratings received by this shop':'यो पसलले पाएका रेटिङ',
+        'Refresh':'रिफ्रेस','Total':'जम्मा','Average':'औसत','5-star':'५ स्टार','Loading reviews…':'समीक्षा लोड हुँदैछ…',
+        'Hissedari · Share Capital':'हिस्सेदारी · शेयर पूँजी','Approved capital':'स्वीकृत पूँजी','Share units':'शेयर कित्ता','Investors':'लगानीकर्ता',
+        'Add Hissedaar':'लगानीकर्ता थप्नुहोस्','Hissedaar Register':'लगानीकर्ता दर्ता',
+        'Save Hissedaar & Allot Shares':'लगानीकर्ता सेभ गरी शेयर बाँड्नुहोस्','Delivery Porters':'डेलिभरी कर्मचारी','Add':'थप्नुहोस्',
+        'Profit & Loss Report':'नाफा तथा नोक्सान प्रतिवेदन','Nepali eSewa QR Settings':'नेपाली eSewa QR सेटिङ','Save eSewa Config':'eSewa सेटिङ सेभ गर्नुहोस्',
+        'Supabase Cloud Sync':'Supabase क्लाउड सिंक','Connect & Sync':'जडान र सिंक','Disconnect':'जडान हटाउनुहोस्',
+        'Add Business':'व्यवसाय थप्नुहोस्','Create Business':'व्यवसाय बनाउनुहोस्','Scan Product':'सामान स्क्यान','Enter SKU manually':'SKU आफैं लेख्नुहोस्',
+        'Product photo optional · auto compressed':'सामानको फोटो ऐच्छिक · आफैं सानो हुन्छ','Save Item':'सामान सेभ गर्नुहोस्',
+        'Customer Profile':'ग्राहक विवरण','Remove photo':'फोटो हटाउनुहोस्','Customer photo optional · compressed before saving.':'ग्राहकको फोटो ऐच्छिक · सेभ गर्नुअघि सानो बनाइन्छ।',
+        'Save Customer':'ग्राहक सेभ गर्नुहोस्','Customer Statement':'ग्राहक हिसाब','Print Statement':'हिसाब प्रिन्ट','Customer QR':'ग्राहक QR',
+        'Print QR':'QR प्रिन्ट','More Navigation':'थप नेभिगेसन','Quick access · All tools':'छिटो पहुँच · सबै उपकरण',
+        'Delivery':'डेलिभरी','Reports':'प्रतिवेदन','Cloud Sync':'क्लाउड सिंक','Home':'गृहपृष्ठ','Billing':'बिलिङ','Cart':'कार्ट','Chat':'च्याट','More':'थप',
+        'Revenue:':'बिक्री:','Profit:':'नाफा:','Remove':'हटाउनुहोस्','Edit':'सम्पादन','Delete':'मेटाउनुहोस्','View':'हेर्नुहोस्','No customers yet. Tap + Add Customer.':'अहिलेसम्म ग्राहक छैनन्। + ग्राहक थप्नुहोस् थिच्नुहोस्।',
+        'Full name':'पूरा नाम','Mobile number':'मोबाइल नम्बर','Address':'ठेगाना','Investment received (₹)':'प्राप्त लगानी (₹)',
+        'Search name or SKU...':'नाम वा SKU खोज्नुहोस्...','Search customer...':'ग्राहक खोज्नुहोस्...','Type message...':'सन्देश लेख्नुहोस्...',
+        'Search SKU or name...':'SKU वा नाम खोज्नुहोस्...','Discount':'छुट','GST %':'GST %','Create Custom Status (e.g. Packing)':'आफ्नै अवस्था बनाउनुहोस् (जस्तै प्याकिङ)',
+        'Add porter name...':'डेलिभरी कर्मचारीको नाम थप्नुहोस्...','eSewa ID / Mobile':'eSewa ID / मोबाइल','Merchant Name':'व्यापारीको नाम',
+        'Business Name':'व्यवसायको नाम','Tagline':'नारा','Type (e.g. Retail, Restaurant)':'प्रकार (जस्तै खुद्रा, रेस्टुरेन्ट)',
+        'SKU / Barcode':'SKU / बारकोड','Product Name':'सामानको नाम','Category':'वर्ग','Cost Price':'खरिद मूल्य','Sell Price':'बिक्री मूल्य',
+        'Stock Qty':'स्टक संख्या','Customer Name':'ग्राहकको नाम','Phone':'फोन','Full Address':'पूरा ठेगाना','Opening Udhar':'सुरुको उधारो',
+        'Supabase Project URL':'Supabase प्रोजेक्ट URL','Supabase Anon Key':'Supabase Anon Key','No phone':'फोन छैन'
+      }
+    };
+    const originalTextNodes = new WeakMap();
+    const originalAttributes = new WeakMap();
+    function translateTextValue(value, lang) {
+      if (!value || lang === 'en') return value;
+      const words = UI_WORDS[lang] || {};
+      let out = value;
+      const keys = Object.keys(words).sort((a,b) => b.length-a.length);
+      for (const key of keys) out = out.split(key).join(words[key]);
+      return out;
+    }
+    function translateElementText(root = document.body) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+        const original = originalTextNodes.get(node);
+        const translated = translateTextValue(original, state.lang);
+        if (node.nodeValue !== translated) node.nodeValue = translated;
+      }
+      const elements = root.nodeType === 1 ? [root, ...root.querySelectorAll('*')] : [...root.querySelectorAll('*')];
+      for (const el of elements) {
+        for (const attr of ['placeholder','title','aria-label']) {
+          if (!el.hasAttribute?.(attr)) continue;
+          let saved = originalAttributes.get(el);
+          if (!saved) { saved = {}; originalAttributes.set(el, saved); }
+          if (!(attr in saved)) saved[attr] = el.getAttribute(attr);
+          const translated = translateTextValue(saved[attr], state.lang);
+          if (el.getAttribute(attr) !== translated) el.setAttribute(attr, translated);
+        }
+      }
+    }
+    const languageObserver = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'childList') {
+          record.addedNodes.forEach(node => {
+            if (node.nodeType === 1) translateElementText(node);
+            else if (node.nodeType === 3 && !originalTextNodes.has(node)) {
+              originalTextNodes.set(node, node.nodeValue);
+              const translated = translateTextValue(node.nodeValue, state.lang);
+              if (node.nodeValue !== translated) node.nodeValue = translated;
+            }
+          });
+        } else if (record.type === 'characterData') {
+          const node = record.target;
+          if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+          const translated = translateTextValue(originalTextNodes.get(node), state.lang);
+          if (node.nodeValue !== translated) node.nodeValue = translated;
+        } else if (record.type === 'attributes') {
+          translateElementText(record.target);
+        }
+      }
+    });
+    languageObserver.observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['placeholder','title','aria-label'] });
 
     const defaultState = () => ({
       lang: 'en',
@@ -899,12 +1044,16 @@
     function curBiz() { return state.businesses.find(b => b.id === state.activeBiz) || state.businesses[0]; }
 
     function setLang(lang) {
-      state.lang = lang; saveState();
+      if (!I18N[lang]) lang = 'en';
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      saveState();
       ['en','hi','ne'].forEach(l => document.getElementById('lang-'+l).className = 'px-2 py-1 rounded-lg ' + (l===lang ? 'bg-[#e5be6b] text-[#4f3506]' : 'text-[#2d5240]'));
       document.querySelectorAll('[data-i]').forEach(el => {
         const k = el.dataset.i;
         if (I18N[lang]?.[k]) el.textContent = I18N[lang][k];
       });
+      translateElementText(document.body);
     }
 
     function switchTab(tab) {
