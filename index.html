@@ -88,6 +88,14 @@
     }
     .nav-item.active { color: #8c5a08; background: rgba(229, 190, 107, 0.35); border: 1px solid #d89b28; }
     .nav-item { color: #2d5240; border: 1px solid transparent; }
+    .more-nav-backdrop { position:fixed; inset:0; z-index:60; display:flex; align-items:flex-end; justify-content:center; padding:0 10px 74px; background:rgba(24,48,35,.22); }
+    .more-nav-backdrop.hidden { display:none; }
+    .more-nav-panel { width:100%; max-width:420px; padding:12px; border:1.5px solid #a8cdb5; border-radius:18px; background:linear-gradient(180deg,#f8fcf9 0%,#e7f4eb 100%); box-shadow:0 12px 32px rgba(25,58,39,.22); animation:moreMenuPop .16s ease-out; }
+    .more-nav-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+    .more-nav-card { min-width:0; min-height:65px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:1px solid #c4dfcd; border-radius:12px; background:linear-gradient(180deg,#fff 0%,#edf7f0 100%); color:#294b37; font-size:9.5px; font-weight:800; box-shadow:0 2px 5px rgba(31,58,45,.08),inset 0 1px 0 #fff; }
+    .more-nav-card:active { transform:scale(.97); background:#dff0e5; }
+    .more-nav-icon { font-size:21px; line-height:1.1; filter:drop-shadow(0 1px 1px rgba(0,0,0,.12)); }
+    @keyframes moreMenuPop { from { opacity:0; transform:translateY(8px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
     .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(20, 42, 31, 0.55); display: none; align-items: center; justify-content: center; padding: 12px; }
     .modal-backdrop.open { display: flex; }
     body.auth-locked { overflow: hidden; }
@@ -508,6 +516,22 @@
 
   <div id="print-area" class="hidden"></div>
 
+  <div id="more-nav-backdrop" class="more-nav-backdrop hidden" onclick="closeMoreMenu()">
+    <div class="more-nav-panel" role="dialog" aria-label="More navigation" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-2"><div><div class="text-xs font-black text-[#8c5a08]">More Navigation</div><div class="text-[9px] text-[#4b6e5c]">Quick access · All tools</div></div><button type="button" onclick="closeMoreMenu()" class="w-7 h-7 rounded-full bg-white border border-[#b8d8c3] text-[#365744] font-black">×</button></div>
+      <div class="more-nav-grid">
+        <button type="button" class="more-nav-card" onclick="openMoreMenuItem('stock')"><span class="more-nav-icon">📦</span><span>Stock</span></button>
+        <button type="button" class="more-nav-card" onclick="openMoreMenuItem('wireless')"><span class="more-nav-icon">📱</span><span>Mobile Scan</span></button>
+        <button type="button" class="more-nav-card" onclick="openMoreMenuItem('qrmaker')"><span class="more-nav-icon">🔳</span><span>QR Maker</span></button>
+        <button type="button" class="more-nav-card" onclick="openMoreMenuItem('members')"><span class="more-nav-icon">👥</span><span>Members</span></button>
+        <button type="button" class="more-nav-card" onclick="openMoreMenuItem('porters')"><span class="more-nav-icon">🚚</span><span>Delivery</span></button>
+        <button type="button" class="more-nav-card" onclick="openMoreMenuItem('reports')"><span class="more-nav-icon">📊</span><span>Reports</span></button>
+        <button type="button" class="more-nav-card" onclick="openMoreMenuItem('esewa')"><span class="more-nav-icon">💳</span><span>eSewa QR</span></button>
+        <button type="button" class="more-nav-card" onclick="openMoreMenuItem('supabase')"><span class="more-nav-icon">☁️</span><span>Cloud Sync</span></button>
+      </div>
+    </div>
+  </div>
+
   <nav class="bottom-nav">
     <div class="max-w-4xl mx-auto grid grid-cols-7 gap-0.5 px-1.5 py-1.5 text-[9px] font-extrabold">
       <button onclick="switchTab('home')" data-t="home" class="nav-item active rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">⌂</span><span>Home</span></button>
@@ -516,7 +540,7 @@
       <button onclick="switchTab('customers')" data-t="customers" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">👥</span><span>Customer</span></button>
       <button onclick="switchTab('orders')" data-t="orders" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">🧾</span><span>Orders</span></button>
       <button onclick="switchTab('chat')" data-t="chat" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">✉</span><span>Chat</span></button>
-      <button onclick="switchTab('more')" data-t="more" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">☰</span><span>More</span></button>
+      <button onclick="toggleMoreMenu()" data-t="more" id="nav-more-btn" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">☰</span><span>More</span></button>
     </div>
   </nav>
 
@@ -1558,6 +1582,18 @@
       document.getElementById('live-clock').textContent = now.toLocaleTimeString();
       document.getElementById('live-date').textContent = now.toLocaleDateString();
     }, 1000);
+
+    function toggleMoreMenu() {
+      const menu = document.getElementById('more-nav-backdrop');
+      if (menu) menu.classList.toggle('hidden');
+    }
+    function closeMoreMenu() {
+      document.getElementById('more-nav-backdrop')?.classList.add('hidden');
+    }
+    function openMoreMenuItem(key) {
+      closeMoreMenu();
+      goMore(key);
+    }
 
     function renderAll() {
       setLang(state.lang); renderHeader(); renderHome(); updateCartBadge();
