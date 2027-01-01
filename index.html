@@ -96,13 +96,19 @@
     #auth-gate.hidden { display: none; }
     .auth-panel { width: 100%; max-width: 390px; background: linear-gradient(180deg,#edf7f0 0%,#dff0e5 100%); border: 1.5px solid #b8d8c3; border-radius: 22px; padding: 22px; box-shadow: 0 12px 30px rgba(31,58,45,.18); }
 
+    #print-area:not(.hidden) { position:fixed; inset:0; z-index:1200; display:block !important; overflow-y:auto; padding:14px; background:rgba(22,45,34,.72); }
+    #print-area .invoice-paper { width:100%; max-width:620px; margin:0 auto 18px; padding:22px 20px; box-sizing:border-box; background:#fff; border-radius:14px; box-shadow:0 12px 36px rgba(0,0,0,.25); }
+    #print-area .invoice-actions { width:100%; max-width:620px; margin:0 auto 10px; display:flex; justify-content:space-between; gap:10px; }
+    #print-area .invoice-actions button { padding:10px 18px; border-radius:12px; font-weight:800; }
     @page { size: A4 portrait; margin: 8mm; }
     @media print {
       html, body { width: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
       body * { display: none !important; }
       #print-area, #print-area * { display: revert !important; visibility: visible !important; }
+      #print-area .invoice-actions { display:none !important; }
       #print-area { position: static !important; width: 100% !important; max-width: 100% !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; color: #000 !important; }
-      #print-area > div { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; page-break-inside: avoid !important; break-inside: avoid-page !important; }
+      #print-area > .invoice-paper { width:100% !important; max-width:100% !important; margin:0 !important; padding:0 !important; border-radius:0 !important; box-shadow:none !important; box-sizing:border-box !important; }
+      #print-area .invoice-paper > div { page-break-inside:auto !important; break-inside:auto !important; }
       #print-area table, #print-area tr { page-break-inside: avoid !important; break-inside: avoid !important; }
     }
   </style>
@@ -898,7 +904,7 @@
             <select ${o.status==='Cancelled'?'disabled':''} onchange="setOrderStatus('${o.id}', this.value)" class="inp py-1 text-xs w-32">
               ${state.statuses.map(s => `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
             </select>
-            <button onclick="printOrder('${o.id}')" class="btn-dark px-2.5 py-1 text-xs">Print</button>
+            <button onclick="printOrder('${o.id}')" class="btn-dark px-2.5 py-1 text-xs">Bill</button>
             ${!['Delivered','Cancelled'].includes(o.status) ? `<button onclick="cancelOrder('${o.id}')" class="btn-gold px-2.5 py-1 text-xs">Cancel</button>` : ''}
             <button onclick="deleteOrder('${o.id}')" class="btn-danger px-2.5 py-1 text-xs">Delete</button>
           </div>
@@ -935,6 +941,8 @@
       const subtotal = o.items.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.qty||0),0);
       const area = document.getElementById('print-area');
       area.innerHTML = `
+        <div class="invoice-actions"><button type="button" class="btn-dark" onclick="closeInvoiceView()">← Back</button><button type="button" class="btn-gold" onclick="window.print()">Print bill</button></div>
+        <div class="invoice-paper">
         <div style="font-family:Arial,sans-serif;color:#172b24;background:#fff;width:100%;max-width:100%;box-sizing:border-box;padding:16px 12px;font-size:16px;line-height:1.5">
           <div style="text-align:center;border-bottom:3px solid #147b69;padding:4px 0 12px">
             <div style="font-size:27px;font-weight:900;letter-spacing:.2px">${safe(biz.name)}</div>
@@ -970,6 +978,7 @@
           <div style="border-top:1px dashed #9aa9a1;margin-top:24px;padding-top:16px;text-align:center;color:#52665e;font-size:14px">
             Thank you! Please visit again.
           </div>
+        </div>
         </div>`;
       if (customer) {
         const qrBox=area.querySelector('#invoice-customer-qr');
@@ -979,14 +988,8 @@
         }
       }
       area.classList.remove('hidden');
-      const restorePrintArea = () => {
-        area.classList.add('hidden');
-        window.removeEventListener('afterprint', restorePrintArea);
-      };
-      window.addEventListener('afterprint', restorePrintArea);
-      // Allow the invoice to render before opening the device print dialog.
-      requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
     }
+    function closeInvoiceView(){document.getElementById('print-area').classList.add('hidden');}
 
     function renderChat() {
       const q = (document.getElementById('chat-search').value || '').toLowerCase();
