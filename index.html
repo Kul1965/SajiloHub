@@ -844,7 +844,7 @@
       document.getElementById('cart-cust-picker').innerHTML = [
         { id:'', label:'👤 Walk-in Customer', udhar:null },
         ...state.customers.map(c => ({ id:String(c.id), label:String(c.name || 'Customer'), udhar:Number(c.udhar || 0) }))
-      ].map(c => `<button type="button" onclick="selectCartCustomer('${encodeURIComponent(c.id)}'.replaceAll('%27','%2527'))" class="block w-full px-3 py-2 text-left text-[12px] leading-tight whitespace-nowrap overflow-hidden text-ellipsis border-b border-[#d7e8dc] last:border-b-0">${c.label}${c.udhar === null ? '' : ' · Udhar Rs ' + c.udhar}</button>`).join('');
+      ].map(c => `<button type="button" class="block w-full px-3 py-2 text-left text-[12px] leading-tight whitespace-nowrap overflow-hidden text-ellipsis border-b border-[#d7e8dc] last:border-b-0">${c.label}${c.udhar === null ? '' : ' · Udhar Rs ' + c.udhar}</button>`).join('');
       document.getElementById('cart-cust-picker').querySelectorAll('button').forEach((b,i) => {
         const id = i === 0 ? '' : String(state.customers[i-1].id);
         b.onclick = () => selectCartCustomer(id);
