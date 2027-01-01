@@ -267,6 +267,17 @@
       <div id="bill-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
     </section>
 
+    <!-- CUSTOMERS -->
+    <section id="view-customers" class="view hidden space-y-2.5">
+      <div class="card-3d p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-[#b47812]">Customers</h2>
+          <button onclick="openCustModal()" class="btn-gold px-3 py-1.5 text-xs">+ Add Customer</button>
+        </div>
+        <div id="customers-list" class="space-y-1.5"></div>
+      </div>
+    </section>
+
     <!-- CART -->
     <section id="view-cart" class="view hidden space-y-2.5">
       <div class="card-3d p-3 space-y-2.5">
@@ -502,7 +513,7 @@
       <button onclick="switchTab('home')" data-t="home" class="nav-item active rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">⌂</span><span>Home</span></button>
       <button onclick="switchTab('billing')" data-t="billing" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">▦</span><span>Billing</span></button>
       <button onclick="switchTab('cart')" data-t="cart" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">🛒</span><span>Cart <span id="nav-cart-cnt">0</span></span></button>
-      <button onclick="openCustomerCheckout()" data-t="customer" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">👥</span><span>Customer</span></button>
+      <button onclick="switchTab('customers')" data-t="customers" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">👥</span><span>Customer</span></button>
       <button onclick="switchTab('orders')" data-t="orders" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">🧾</span><span>Orders</span></button>
       <button onclick="switchTab('chat')" data-t="chat" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">✉</span><span>Chat</span></button>
       <button onclick="switchTab('more')" data-t="more" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">☰</span><span>More</span></button>
@@ -699,6 +710,7 @@
       document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.t === tab));
       if (tab === 'billing') renderBilling();
       if (tab === 'cart') renderCart();
+      if (tab === 'customers') renderCustomers();
       if (tab === 'orders') renderOrders();
       if (tab === 'chat') renderChat();
       if (tab === 'more') renderMore();
@@ -812,11 +824,6 @@
       saveState(); updateCartBadge();
       toast(p.name + ' added · Cart ' + (inCart+1) + ' · Stock ' + Number(p.stock||0));
       if (document.getElementById('view-cart') && !document.getElementById('view-cart').classList.contains('hidden')) renderCart();
-    }
-    function openCustomerCheckout() {
-      switchTab('cart');
-      selectCartCustomer('');
-      document.getElementById('cart-cust-picker')?.classList.remove('hidden');
     }
     function toggleCartCustomerPicker() {
       document.getElementById('cart-cust-picker')?.classList.toggle('hidden');
@@ -1221,17 +1228,31 @@
     function saveCust() {
       const name=document.getElementById('c-name').value.trim();if(!name)return toast('Customer name required');
       state.customers.push({id:'c'+Date.now(),name,phone:document.getElementById('c-phone').value.trim(),address:document.getElementById('c-address').value.trim(),photoData:customerPhotoData,udhar:Number(document.getElementById('c-udhar').value||0)});
-      saveState();closeModal('modal-cust');renderMembers();customerPhotoData='';
+      saveState();closeModal('modal-cust');renderMembers();renderCustomers();customerPhotoData='';
     }
     function deleteCustomer(id) {
       const c=state.customers.find(x=>String(x.id)===String(id));if(!c)return;
       if(state.orders.some(o=>String(o.custId)===String(id)))return toast('Customer has bills. Keep profile for bill history.');
       if(!confirm('Delete customer '+c.name+'? This cannot be undone.'))return;
-      state.customers=state.customers.filter(x=>String(x.id)!==String(id));delete state.chats[id];saveState();renderMembers();renderChat();
+      state.customers=state.customers.filter(x=>String(x.id)!==String(id));delete state.chats[id];saveState();renderMembers();renderCustomers();renderChat();
     }
     function renderMembers() {
       document.getElementById('members-list').innerHTML=state.customers.map(c=>`
         <div class="card-3d p-3 flex justify-between items-center gap-2 text-xs"><div class="flex items-center gap-2 min-w-0">${c.photoData?`<img src="${c.photoData}" class="w-10 h-10 rounded-full object-cover shrink-0" alt="">`:''}<div class="min-w-0"><b>${c.name}</b><div class="text-[10px] text-[#4b6e5c]">${c.phone||'-'}</div><div class="text-[10px] text-[#4b6e5c] truncate">${c.address||''}</div></div></div><div class="text-right shrink-0"><div class="font-black text-[#8f3b2b]">Udhar: Rs ${c.udhar}</div><button onclick="deleteCustomer('${c.id}')" class="text-[10px] text-[#8f3b2b] underline mt-1">Delete</button></div></div>`).join('');
+    }
+    function renderCustomers() {
+      const list = document.getElementById('customers-list');
+      if (!list) return;
+      list.innerHTML = state.customers.map(c => `
+        <div class="card-3d px-2.5 py-2 flex items-center gap-2 min-w-0">
+          ${c.photoData ? `<img src="${c.photoData}" alt="" class="w-8 h-8 rounded-full object-cover shrink-0">` : '<span class="text-base shrink-0">👤</span>'}
+          <div class="min-w-0 flex-1 flex items-center gap-2 whitespace-nowrap overflow-hidden">
+            <b class="text-[11px] truncate">${c.name}</b>
+            <span class="text-[10px] text-[#4b6e5c] truncate">${c.phone || ''}</span>
+          </div>
+          <b class="text-[10px] text-[#8f3b2b] whitespace-nowrap shrink-0">Rs ${Number(c.udhar || 0)}</b>
+          <button onclick="deleteCustomer('${c.id}')" class="text-[10px] text-[#8f3b2b] shrink-0">✕</button>
+        </div>`).join('') || '<div class="text-xs text-[#4b6e5c] py-3 text-center">No customers yet. Tap + Add Customer.</div>';
     }
     function addPorter() {
       const v = document.getElementById('porter-inp').value.trim(); if (!v) return;
