@@ -461,6 +461,45 @@
     const AUTH_SUPABASE_KEY = 'sb_publishable_pMeFT27dotym46DqNYbcGg_V4e-l654';
     const authClient = window.supabase.createClient(AUTH_SUPABASE_URL, AUTH_SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     let activeAuthSession = null;
+    let retailCloudSyncBusy = false;
+    function productCloudRow(p) {
+      return { id:String(p.id), owner_id:activeAuthSession?.user?.id, business_id:String(p.bizId), sku:String(p.sku||''), name:String(p.name||''), category:String(p.cat||'General'), cost:Number(p.cost||0), price:Number(p.price||0), stock:Number(p.stock||0), updated_at:new Date().toISOString() };
+    }
+    async function saveProductCloud(p) {
+      if (!activeAuthSession?.user?.id) return false;
+      const row = productCloudRow(p);
+      const {error} = await authClient.from('sajilohub_retail_products').upsert(row,{onConflict:'owner_id,id'});
+      if (error) { toast('Cloud save failed: '+error.message); return false; }
+      return true;
+    }
+    async function syncRetailProductsCloud() {
+      if (!activeAuthSession?.user?.id || retailCloudSyncBusy) return;
+      retailCloudSyncBusy = true;
+      try {
+        const ownerId = activeAuthSession.user.id;
+        const {data:cloudRows,error} = await authClient.from('sajilohub_retail_products').select('*').eq('owner_id',ownerId);
+        if (error) throw error;
+        if (!cloudRows?.length) {
+          for (const p of state.products) await saveProductCloud(p);
+        } else {
+          const cloudById = new Map(cloudRows.map(row => [String(row.id),row]));
+          const localById = new Map(state.products.map(p => [String(p.id),p]));
+          const merged = cloudRows.map(row => ({ id:String(row.id),bizId:String(row.business_id),sku:row.sku,name:row.name,cat:row.category,cost:Number(row.cost),price:Number(row.price),stock:Number(row.stock) }));
+          for (const p of state.products) {
+            if (!cloudById.has(String(p.id))) { merged.push(p); await saveProductCloud(p); }
+          }
+          state.products = merged;
+          saveState(); renderStock(); renderBilling(); renderHome();
+        }
+        const pill = document.getElementById('cloud-pill');
+        if (pill) pill.textContent = '☁ Cloud online';
+      } catch (error) {
+        const pill = document.getElementById('cloud-pill');
+        if (pill) pill.textContent = '☁ Cloud sync issue';
+        console.error('Retail product cloud sync failed',error);
+        toast('Cloud sync issue: '+(error.message||'Please retry'));
+      } finally { retailCloudSyncBusy = false; }
+    }
     function showAuthPanel(panel) {
       document.getElementById('auth-login-panel').classList.toggle('hidden', panel !== 'login');
       document.getElementById('auth-setup-panel').classList.toggle('hidden', panel !== 'setup');
@@ -900,7 +939,7 @@
     }
     function toggleProductCamera() { if (productCamStream) stopProductCamera(); else startProductCamera(); }
     let pendingBillScanAdd = false;
-    function saveProd() {
+    async function saveProd() {
       const data = {
         bizId: curBiz().id,
         sku: document.getElementById('p-sku').value.trim() || 'SKU-' + Date.now().toString().slice(-4),
@@ -915,7 +954,9 @@
       if (editingProdId) Object.assign(state.products.find(x => x.id===editingProdId), data);
       else { savedProductId = 'p'+Date.now(); state.products.push({ id: savedProductId, ...data }); }
       saveState(); closeModal('modal-prod'); renderStock(); renderBilling(); renderHome();
-      if (pendingBillScanAdd) { pendingBillScanAdd = false; addToCart(savedProductId); toast('New product saved and added to cart.'); }
+      const savedProduct = state.products.find(x => String(x.id)===String(savedProductId));
+      const cloudSaved = await saveProductCloud(savedProduct);
+      if (pendingBillScanAdd) { pendingBillScanAdd = false; addToCart(savedProductId); toast('New product saved and added to cart.'+(activeAuthSession && !cloudSaved ? ' (cloud pending)' : '')); }
     }
 
     function openCustModal() { openModal('modal-cust'); }
