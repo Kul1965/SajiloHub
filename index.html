@@ -437,9 +437,10 @@
         <button onclick="printBox('sticker-box')" class="btn-gold w-full py-2 text-xs">Print Sticker</button>
       </div>
 
-      <div id="m-members" class="m-panel hidden space-y-2">
-        <div class="flex justify-between items-center"><div><h3 class="text-sm font-black text-[#b47812]">Members &amp; Udhar</h3><p class="text-[10px] text-[#4b6e5c]">Membership records · separate from shop customers</p></div><button onclick="openMemberModal()" class="btn-gold px-3 py-1.5 text-xs">+ Add Member</button></div>
-        <div id="members-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      <div id="m-members" class="m-panel hidden card-3d p-3.5 space-y-2.5">
+        <h3 class="text-sm font-black text-[#b47812]">Customers &amp; Udhar</h3>
+        <p class="text-xs text-[#4b6e5c]">All shop customers and their Udhar are managed in one place. No duplicate member list.</p>
+        <button onclick="switchTab('customers')" class="btn-gold w-full py-2 text-xs">Open Customer Directory</button>
       </div>
 
       <div id="m-porters" class="m-panel hidden card-3d p-3.5 space-y-2.5">
@@ -535,19 +536,6 @@
     </div>
   </div>
 
-  <div id="modal-member" class="modal-backdrop">
-    <div class="card-3d w-full max-w-sm p-4 space-y-2.5">
-      <div class="flex justify-between items-center"><h3 class="text-sm font-black text-[#b47812]">Member Profile</h3><button onclick="closeModal('modal-member')" class="text-xs font-bold">✕</button></div>
-      <input id="m-name" placeholder="Member Name" class="inp">
-      <input id="m-phone" placeholder="Phone" class="inp">
-      <input id="m-udhar" type="number" placeholder="Opening Udhar" class="inp">
-      <input id="m-photo" type="file" accept="image/*" capture="user" class="inp" onchange="handleMemberPhoto(this)">
-      <div id="m-photo-preview-wrap" class="hidden text-center"><img id="m-photo-preview" alt="Member photo preview" class="w-16 h-16 rounded-full object-cover mx-auto border-2 border-[#569e79]"></div>
-      <p id="m-photo-status" class="text-[10px] text-[#4b6e5c]">Member photo optional · compressed before saving.</p>
-      <button onclick="saveMember()" class="btn-gold w-full py-2 text-xs">Save Member</button>
-    </div>
-  </div>
-
   <div id="modal-cust-statement" class="modal-backdrop">
     <div class="card-3d w-full max-w-sm max-h-[82vh] overflow-y-auto p-4 space-y-2.5">
       <div class="flex justify-between items-center"><h3 class="text-sm font-black text-[#8c5a08]">Customer Statement</h3><button onclick="closeModal('modal-cust-statement')" class="text-xs font-black">✕</button></div>
@@ -616,7 +604,7 @@
     function businessCloudConfig(biz) {
       return {
         version:1, tagline:biz.tagline||'', business_type:biz.type||'Business',
-        customers:state.customers||[], members:state.members||[], orders:(state.orders||[]).filter(o=>String(o.bizId)===String(biz.id)),
+        customers:state.customers||[], orders:(state.orders||[]).filter(o=>String(o.bizId)===String(biz.id)),
         porters:state.porters||[], statuses:state.statuses||[], chats:state.chats||{},
         saved_at:new Date().toISOString()
       };
@@ -649,7 +637,6 @@
             state.businesses=[...remoteBiz,...state.businesses.filter(b=>!remoteIds.has(String(b.id)))];
             state.activeBiz=String(activeRemote.id);
             state.customers=Array.isArray(cfg.customers)?cfg.customers:state.customers;
-            state.members=Array.isArray(cfg.members)?cfg.members:(state.members||[]);
             state.orders=[...(state.orders||[]).filter(o=>String(o.bizId)!==String(activeRemote.id)),...(Array.isArray(cfg.orders)?cfg.orders:[])];
             state.porters=Array.isArray(cfg.porters)?cfg.porters:state.porters;
             state.statuses=Array.isArray(cfg.statuses)?cfg.statuses:state.statuses;
@@ -852,8 +839,7 @@
         { id: 'c1', name: 'Sita Sharma', phone: '9841000001', udhar: 450 },
         { id: 'c2', name: 'Ram Thapa', phone: '9841000002', udhar: 0 }
       ],
-      members: [],
-      porters: ['Raju Acharya', 'Bikash KC'],
+            porters: ['Raju Acharya', 'Bikash KC'],
       statuses: ['New', 'Assigned', 'Delivered'],
       cart: [],
       orders: [],
@@ -1446,49 +1432,6 @@
       saveState();closeModal('modal-cust');renderMembers();renderCustomers();customerPhotoData='';editingCustomerId=null;
       toast('Customer saved');
     }
-    let memberPhotoData='',editingMemberId=null;
-    function openMemberModal(id=null){
-      editingMemberId=id?String(id):null;
-      const m=id?(state.members||[]).find(x=>String(x.id)===String(id)):null;
-      document.getElementById('m-name').value=m?.name||'';
-      document.getElementById('m-phone').value=m?.phone||'';
-      document.getElementById('m-udhar').value=Number(m?.udhar||0);
-      memberPhotoData=m?.photoData||'';
-      document.getElementById('m-photo-preview-wrap').classList.toggle('hidden',!memberPhotoData);
-      if(memberPhotoData)document.getElementById('m-photo-preview').src=memberPhotoData;
-      document.getElementById('m-photo-status').textContent=memberPhotoData?'Existing member photo':'Member photo optional';
-      document.querySelector('#modal-member h3').textContent=m?'Edit Member':'Member Profile';
-      document.querySelector('#modal-member button[onclick="saveMember()"]').textContent=m?'Update Member':'Save Member';
-      openModal('modal-member');
-    }
-    async function handleMemberPhoto(input){
-      const file=input.files?.[0];if(!file)return;
-      try{
-        const raw=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});
-        const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=raw});
-        const canvas=document.createElement('canvas'),scale=Math.min(1,640/Math.max(img.width,img.height));
-        canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
-        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-        let quality=.7,out=canvas.toDataURL('image/jpeg',quality);
-        while(out.length*.75>48000&&quality>.25){quality-=.1;out=canvas.toDataURL('image/jpeg',quality)}
-        memberPhotoData=out;document.getElementById('m-photo-preview').src=out;document.getElementById('m-photo-preview-wrap').classList.remove('hidden');document.getElementById('m-photo-status').textContent='Photo compressed and ready.';
-      }catch(e){toast('Member photo could not be read.')}
-      input.value='';
-    }
-    function saveMember(){
-      const name=document.getElementById('m-name').value.trim();if(!name)return toast('Member name required');
-      const data={name,phone:document.getElementById('m-phone').value.trim(),udhar:Number(document.getElementById('m-udhar').value||0),photoData:memberPhotoData};
-      if(!Array.isArray(state.members))state.members=[];
-      if(editingMemberId){const m=state.members.find(x=>String(x.id)===editingMemberId);if(!m)return toast('Member not found');Object.assign(m,data)}
-      else state.members.push({id:'m'+Date.now(),...data});
-      saveState();closeModal('modal-member');renderMembers();memberPhotoData='';editingMemberId=null;toast('Member saved');
-    }
-    function deleteMember(id){
-      const m=(state.members||[]).find(x=>String(x.id)===String(id));if(!m)return;
-      if(!confirm('Delete member '+m.name+'?'))return;
-      state.members=state.members.filter(x=>String(x.id)!==String(id));saveState();renderMembers();toast('Member deleted');
-    }
-
     function deleteCustomer(id) {
       const c=state.customers.find(x=>String(x.id)===String(id));if(!c)return;
       if(state.orders.some(o=>String(o.custId)===String(id)))return toast('Customer has bills. Keep profile for bill history.');
