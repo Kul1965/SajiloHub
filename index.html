@@ -120,7 +120,7 @@
         <p class="text-xs text-[#4b6e5c]">Create the password for the real owner account.</p>
         <label class="block text-xs font-bold text-[#244435]">One-time setup code</label>
         <input id="auth-setup-code" class="inp" autocomplete="off" placeholder="Enter setup code">
-        <label class="block text-xs font-bold text-[#244435]">New password (10+ characters)</label>
+        <label class="block text-xs font-bold text-[#244435]">New password (8+ characters)</label>
         <input id="auth-new-password" class="inp" type="password" autocomplete="new-password" placeholder="Create password">
         <label class="block text-xs font-bold text-[#244435]">Confirm password</label>
         <input id="auth-confirm-password" class="inp" type="password" autocomplete="new-password" placeholder="Confirm password">
@@ -502,7 +502,7 @@
       const password = document.getElementById('auth-new-password').value;
       const confirm = document.getElementById('auth-confirm-password').value;
       const setupCode = document.getElementById('auth-setup-code').value.trim();
-      if (password.length < 10) return setAuthMessage('Password kam se kam 10 characters ka rakhein.');
+      if (password.length < 8) return setAuthMessage('Password kam se kam 8 characters ka rakhein.');
       if (password !== confirm) return setAuthMessage('Dono passwords match nahi karte.');
       if (!setupCode) return setAuthMessage('One-time setup code enter karein.');
       setAuthMessage('Creating secure owner account…', true);
