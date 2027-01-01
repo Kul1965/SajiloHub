@@ -650,6 +650,30 @@
             }
           }
         }
+        // Keep admin-created and self-registered customers in one cloud directory.
+        const activeBusinessId=String(state.activeBiz||state.businesses[0]?.id||'');
+        if(activeBusinessId){
+          const localCustomerRows=(state.customers||[]).map(c=>({
+            id:String(c.id),business_id:activeBusinessId,name:String(c.name||'Customer'),
+            phone:String(c.phone||''),address:String(c.address||''),photo_data:c.photoData||null,
+            source:'admin',updated_at:new Date().toISOString()
+          }));
+          if(localCustomerRows.length){
+            const {error:customerSaveError}=await authClient.from('sajilohub_customers').upsert(localCustomerRows,{onConflict:'business_id,id'});
+            if(customerSaveError)throw customerSaveError;
+          }
+          const {data:remoteCustomers,error:customerLoadError}=await authClient.from('sajilohub_customers').select('id,name,phone,address,photo_data,user_id,source').eq('business_id',activeBusinessId);
+          if(customerLoadError)throw customerLoadError;
+          const mergedCustomers=[...(state.customers||[])];
+          for(const row of (remoteCustomers||[])){
+            const byId=mergedCustomers.findIndex(c=>String(c.id)===String(row.id));
+            const mapped={id:String(row.id),name:row.name||'Customer',phone:row.phone||'',address:row.address||'',photoData:row.photo_data||'',userId:row.user_id||null,source:row.source||'admin'};
+            if(byId>=0)mergedCustomers[byId]={...mergedCustomers[byId],...mapped};
+            else mergedCustomers.push(mapped);
+          }
+          state.customers=mergedCustomers;
+          localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+        }
         const {data:cloudProducts,error:productError}=await authClient.from('sajilohub_retail_products').select('*').eq('owner_id',ownerId);
         if(productError)throw productError;
         if(!cloudProducts?.length){
@@ -683,6 +707,18 @@
           const {error}=await authClient.from('sajilohub_organizations').upsert(rows,{onConflict:'id'});
           if(error)throw error;
           for(const p of state.products)await saveProductCloud(p);
+          const activeBusinessId=String(state.activeBiz||state.businesses[0]?.id||'');
+          if(activeBusinessId){
+            const customerRows=(state.customers||[]).map(c=>({
+              id:String(c.id),business_id:activeBusinessId,name:String(c.name||'Customer'),
+              phone:String(c.phone||''),address:String(c.address||''),photo_data:c.photoData||null,
+              source:'admin',updated_at:new Date().toISOString()
+            }));
+            if(customerRows.length){
+              const {error:customerError}=await authClient.from('sajilohub_customers').upsert(customerRows,{onConflict:'business_id,id'});
+              if(customerError)throw customerError;
+            }
+          }
           const pill=document.getElementById('cloud-pill');
           if(pill)pill.textContent='☁ Cloud online';
         }catch(error){
