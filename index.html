@@ -150,9 +150,9 @@
               <span class="px-2 py-0.5 rounded-full bg-[#244435] text-[#e8f5ec] text-[9.5px] font-bold">● Internet online</span>
             </div>
             <p id="hdr-biz-tagline" class="text-[10.5px] text-[#224333] truncate font-medium">Har Saman Mein Bharosa, Har Bill Mein Bachat</p>
-            <div class="flex items-center gap-1.5 text-[9.5px] font-extrabold text-[#244435] truncate">
+            <div class="flex items-center gap-1.5 flex-wrap text-[9.5px] font-extrabold text-[#244435]">
               <span class="px-1.5 py-0.2 rounded bg-[#4b7c63] text-white">ADMIN</span>
-              <span id="admin-display-name">KUL PRASAD ACHARYA</span>
+              <span id="admin-display-name" class="text-red-600 font-black whitespace-normal break-words">KUL PRASAD ACHARYA</span>
             </div>
           </div>
         </div>
@@ -461,6 +461,45 @@
     const AUTH_SUPABASE_KEY = 'sb_publishable_pMeFT27dotym46DqNYbcGg_V4e-l654';
     const authClient = window.supabase.createClient(AUTH_SUPABASE_URL, AUTH_SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     let activeAuthSession = null;
+    let retailCloudSyncBusy = false;
+    function productCloudRow(p) {
+      return { id:String(p.id), owner_id:activeAuthSession?.user?.id, business_id:String(p.bizId), sku:String(p.sku||''), name:String(p.name||''), category:String(p.cat||'General'), cost:Number(p.cost||0), price:Number(p.price||0), stock:Number(p.stock||0), updated_at:new Date().toISOString() };
+    }
+    async function saveProductCloud(p) {
+      if (!activeAuthSession?.user?.id) return false;
+      const row = productCloudRow(p);
+      const {error} = await authClient.from('sajilohub_retail_products').upsert(row,{onConflict:'owner_id,id'});
+      if (error) { toast('Cloud save failed: '+error.message); return false; }
+      return true;
+    }
+    async function syncRetailProductsCloud() {
+      if (!activeAuthSession?.user?.id || retailCloudSyncBusy) return;
+      retailCloudSyncBusy = true;
+      try {
+        const ownerId = activeAuthSession.user.id;
+        const {data:cloudRows,error} = await authClient.from('sajilohub_retail_products').select('*').eq('owner_id',ownerId);
+        if (error) throw error;
+        if (!cloudRows?.length) {
+          for (const p of state.products) await saveProductCloud(p);
+        } else {
+          const cloudById = new Map(cloudRows.map(row => [String(row.id),row]));
+          const localById = new Map(state.products.map(p => [String(p.id),p]));
+          const merged = cloudRows.map(row => ({ id:String(row.id),bizId:String(row.business_id),sku:row.sku,name:row.name,cat:row.category,cost:Number(row.cost),price:Number(row.price),stock:Number(row.stock) }));
+          for (const p of state.products) {
+            if (!cloudById.has(String(p.id))) { merged.push(p); await saveProductCloud(p); }
+          }
+          state.products = merged;
+          saveState(); renderStock(); renderBilling(); renderHome();
+        }
+        const pill = document.getElementById('cloud-pill');
+        if (pill) pill.textContent = '☁ Cloud online';
+      } catch (error) {
+        const pill = document.getElementById('cloud-pill');
+        if (pill) pill.textContent = '☁ Cloud sync issue';
+        console.error('Retail product cloud sync failed',error);
+        toast('Cloud sync issue: '+(error.message||'Please retry'));
+      } finally { retailCloudSyncBusy = false; }
+    }
     function showAuthPanel(panel) {
       document.getElementById('auth-login-panel').classList.toggle('hidden', panel !== 'login');
       document.getElementById('auth-setup-panel').classList.toggle('hidden', panel !== 'setup');
@@ -479,8 +518,7 @@
         document.body.classList.remove('auth-locked');
         gate.classList.add('hidden');
         headerButton.classList.remove('hidden');
-        const meta = activeAuthSession.user?.user_metadata || {};
-        const displayName = meta.full_name || meta.display_name || 'KUL PRASAD ACHARYA';
+        const displayName = 'KUL PRASAD ACHARYA';
         const adminName = document.getElementById('admin-display-name');
         if (adminName) adminName.textContent = displayName;
       } else {
@@ -733,7 +771,7 @@
       } else box.classList.add('hidden');
       return { sub, disc, gst, total: Math.round(total) };
     }
-    function checkoutOrder() {
+    async function checkoutOrder() {
       if (!state.cart.length) return toast('Cart empty');
       const { total } = calcCart();
       const custId = document.getElementById('cart-cust').value;
@@ -757,7 +795,9 @@
       };
       state.orders.unshift(order);
       state.cart = [];
-      saveState(); updateCartBadge(); renderHome(); switchTab('orders'); toast('Bill saved: ' + order.id);
+      saveState();
+      if (activeAuthSession?.user?.id) { for (const item of order.items) { const changed = state.products.find(p => String(p.id)===String(item.id)); if (changed) await saveProductCloud(changed); } }
+      updateCartBadge(); renderHome(); switchTab('orders'); toast('Bill saved: ' + order.id);
     }
 
     function renderOrders() {
@@ -900,7 +940,7 @@
     }
     function toggleProductCamera() { if (productCamStream) stopProductCamera(); else startProductCamera(); }
     let pendingBillScanAdd = false;
-    function saveProd() {
+    async function saveProd() {
       const data = {
         bizId: curBiz().id,
         sku: document.getElementById('p-sku').value.trim() || 'SKU-' + Date.now().toString().slice(-4),
@@ -915,7 +955,9 @@
       if (editingProdId) Object.assign(state.products.find(x => x.id===editingProdId), data);
       else { savedProductId = 'p'+Date.now(); state.products.push({ id: savedProductId, ...data }); }
       saveState(); closeModal('modal-prod'); renderStock(); renderBilling(); renderHome();
-      if (pendingBillScanAdd) { pendingBillScanAdd = false; addToCart(savedProductId); toast('New product saved and added to cart.'); }
+      const savedProduct = state.products.find(x => String(x.id)===String(savedProductId));
+      const cloudSaved = await saveProductCloud(savedProduct);
+      if (pendingBillScanAdd) { pendingBillScanAdd = false; addToCart(savedProductId); toast('New product saved and added to cart.'+(activeAuthSession && !cloudSaved ? ' (cloud pending)' : '')); }
     }
 
     function openCustModal() { openModal('modal-cust'); }
