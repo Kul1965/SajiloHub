@@ -947,10 +947,11 @@
       if (element?.dataset?.i && I18N[lang]?.[element.dataset.i]) return I18N[lang][element.dataset.i];
       if (!value || lang === 'en') return value;
       const words = UI_WORDS[lang] || {};
-      let out = value;
-      const keys = Object.keys(words).sort((a,b) => b.length-a.length);
-      for (const key of keys) out = out.split(key).join(words[key]);
-      return out;
+      const trimmed = value.trim();
+      if (!Object.prototype.hasOwnProperty.call(words, trimmed)) return value;
+      const leading = value.slice(0, value.indexOf(trimmed));
+      const trailing = value.slice(value.indexOf(trimmed) + trimmed.length);
+      return leading + words[trimmed] + trailing;
     }
     function translateElementText(root = document.body) {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
