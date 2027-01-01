@@ -1025,12 +1025,73 @@
         <div class="p-3 rounded-xl bg-[#f7fcf9] border border-[#b8d8c3]">Revenue: <b>Rs ${rev}</b></div>
         <div class="p-3 rounded-xl bg-[#f7fcf9] border border-[#b8d8c3]">Profit: <b class="text-[#246b48]">Rs ${rev-cost}</b></div>`;
     }
-    function renderWireless() {
-      const url = `${location.origin}${location.pathname}`;
-      document.getElementById('room-url').value = url;
-      const qr = document.getElementById('room-qr'); qr.innerHTML = '';
-      new QRCode(qr, { text: url, width: 120, height: 120 });
-      document.getElementById('test-sku').innerHTML = state.products.filter(p => p.bizId === curBiz().id).map(p => `<option value="${p.sku}">${p.sku} - ${p.name}</option>`).join('');
+    async function renderWireless() {
+      const status = document.getElementById('remote-scan-status');
+      if (!activeAuthSession?.user?.id) {
+        status.textContent = 'Admin login required to create a secure scanner link.';
+        return;
+      }
+      try {
+        if (!state.remoteScanToken) {
+          const bytes = new Uint8Array(32);
+          crypto.getRandomValues(bytes);
+          state.remoteScanToken = Array.from(bytes, b => b.toString(16).padStart(2,'0')).join('');
+          saveState();
+        }
+        const token = state.remoteScanToken;
+        const expires = new Date(Date.now() + 12*60*60*1000).toISOString();
+        const {error} = await authClient.from('sajilohub_scan_rooms').upsert({
+          owner_id:activeAuthSession.user.id, room_token:token, business_id:curBiz().id,
+          expires_at:expires, active:true
+        },{onConflict:'room_token'});
+        if (error) throw error;
+        const url = `${location.origin}${location.pathname}?remoteScan=${token}`;
+        document.getElementById('room-url').value = url;
+        const qr = document.getElementById('room-qr'); qr.innerHTML = '';
+        new QRCode(qr, { text:url, width:150, height:150 });
+        document.getElementById('test-sku').innerHTML = state.products.filter(p => p.bizId === curBiz().id).map(p => `<option value="${p.sku}">${p.sku} - ${p.name}</option>`).join('');
+        status.textContent = 'Remote scanner ready · link valid 12 hours.';
+        if (remoteScanChannel) authClient.removeChannel(remoteScanChannel);
+        remoteScanChannel = authClient.channel('retail-scan-'+activeAuthSession.user.id)
+          .on('postgres_changes',{event:'INSERT',schema:'public',table:'sajilohub_scan_events',filter:'owner_id=eq.'+activeAuthSession.user.id},payload => {
+            const event = payload.new;
+            if (event.room_token !== token || event.business_id !== curBiz().id) return;
+            const product = state.products.find(p => p.bizId===event.business_id && String(p.sku).trim().toLowerCase()===String(event.sku).trim().toLowerCase());
+            if (!product) { status.textContent = 'Unknown SKU from remote scanner: '+event.sku; toast('Remote SKU not found: '+event.sku); return; }
+            if (product.stock <= 0) { status.textContent = product.name+': Out of stock'; toast(product.name+': Out of stock'); return; }
+            addToCart(product.id);
+            status.textContent = '✓ Remote scan received: '+product.name;
+            scanBeep();
+          }).subscribe();
+      } catch (error) {
+        status.textContent = 'Remote scanner setup failed: '+(error.message||'Please retry');
+      }
+    }
+    async function sendRemoteScan(sku) {
+      const status = document.getElementById('remote-cam-status');
+      try {
+        const response = await fetch(AUTH_SUPABASE_URL+'/functions/v1/sajilohub-remote-scan',{
+          method:'POST',
+          headers:{'Content-Type':'application/json','apikey':AUTH_SUPABASE_KEY},
+          body:JSON.stringify({token:remoteScanToken,sku})
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.error||'Scan send failed');
+        status.textContent = '✓ Sent to admin: '+sku;
+      } catch(error) {
+        status.textContent = 'Send failed: '+(error.message||'Check internet');
+      }
+    }
+    function bootRemoteScanner() {
+      const token = new URLSearchParams(location.search).get('remoteScan');
+      if (!token) return false;
+      remoteScanToken = token;
+      document.body.classList.add('remote-scanner-mode');
+      document.getElementById('remote-scanner-view').classList.remove('hidden');
+      document.getElementById('auth-gate').classList.add('hidden');
+      document.body.classList.remove('auth-locked');
+      document.getElementById('remote-cam-status').textContent = 'Secure scanner link loaded. Tap Start Camera.';
+      return true;
     }
     function openAdminDashboardLink() {
       const url = document.getElementById('room-url').value || location.href.split('?')[0];
@@ -1218,7 +1279,7 @@
       document.getElementById('sb-key').value = state.supabase.key || '';
     }
     renderAll();
-    initAuth();
+    if (!bootRemoteScanner()) initAuth();
   </script>
 </body>
 </html>
