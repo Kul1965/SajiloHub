@@ -677,7 +677,22 @@
       ).join('');
       document.getElementById('cloud-pill').textContent = state.supabase?.url ? 'Cloud Sync' : 'Local Mode';
     }
-    function selectBiz(id) { state.activeBiz = id; saveState(); renderAll(); }
+    function selectBiz(id) {
+      state.activeBiz = id;
+      state.cat = 'All';
+      saveState();
+      renderAll();
+      const activeView = document.querySelector('.view:not(.hidden)')?.id;
+      if (activeView === 'view-billing') renderBilling();
+      else if (activeView === 'view-orders') renderOrders();
+      else if (activeView === 'view-cart') renderCart();
+      else if (activeView === 'view-chat') renderChat();
+      else if (activeView === 'view-more') {
+        const activePanel = document.querySelector('.m-panel:not(.hidden)')?.id;
+        if (activePanel === 'm-stock') renderStock();
+        else if (activePanel === 'm-reports') renderReports();
+      }
+    }
 
     function addBiz() {
       const name = document.getElementById('biz-name-inp').value.trim();
