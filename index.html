@@ -492,13 +492,14 @@
   <div id="print-area" class="hidden"></div>
 
   <nav class="bottom-nav">
-    <div class="max-w-4xl mx-auto grid grid-cols-6 gap-1 px-2 py-1.5 text-[10px] font-extrabold">
-      <button onclick="switchTab('home')" data-t="home" class="nav-item active rounded-xl py-1.5 flex flex-col items-center"><span>Home</span></button>
-      <button onclick="switchTab('billing')" data-t="billing" class="nav-item rounded-xl py-1.5 flex flex-col items-center"><span>Billing</span></button>
-      <button onclick="switchTab('cart')" data-t="cart" class="nav-item rounded-xl py-1.5 flex flex-col items-center"><span>Cart (<span id="nav-cart-cnt">0</span>)</span></button>
-      <button onclick="switchTab('orders')" data-t="orders" class="nav-item rounded-xl py-1.5 flex flex-col items-center"><span>Orders</span></button>
-      <button onclick="switchTab('chat')" data-t="chat" class="nav-item rounded-xl py-1.5 flex flex-col items-center"><span>Chat</span></button>
-      <button onclick="switchTab('more')" data-t="more" class="nav-item rounded-xl py-1.5 flex flex-col items-center"><span>More</span></button>
+    <div class="max-w-4xl mx-auto grid grid-cols-7 gap-0.5 px-1.5 py-1.5 text-[9px] font-extrabold">
+      <button onclick="switchTab('home')" data-t="home" class="nav-item active rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">⌂</span><span>Home</span></button>
+      <button onclick="switchTab('billing')" data-t="billing" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">▦</span><span>Billing</span></button>
+      <button onclick="switchTab('cart')" data-t="cart" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">🛒</span><span>Cart <span id="nav-cart-cnt">0</span></span></button>
+      <button onclick="startWalkInSale()" data-t="walkin" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">👤</span><span>Walk-in</span></button>
+      <button onclick="switchTab('orders')" data-t="orders" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">🧾</span><span>Orders</span></button>
+      <button onclick="switchTab('chat')" data-t="chat" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">✉</span><span>Chat</span></button>
+      <button onclick="switchTab('more')" data-t="more" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">☰</span><span>More</span></button>
     </div>
   </nav>
 
@@ -806,6 +807,12 @@
       toast(p.name + ' added · Cart ' + (inCart+1) + ' · Stock ' + Number(p.stock||0));
       if (document.getElementById('view-cart') && !document.getElementById('view-cart').classList.contains('hidden')) renderCart();
     }
+    function startWalkInSale() {
+      switchTab('cart');
+      const customerSelect=document.getElementById('cart-cust');
+      if(customerSelect) customerSelect.value='';
+      toast('Walk-in customer selected · Add items and checkout');
+    }
     function updateCartBadge() { document.getElementById('nav-cart-cnt').textContent = state.cart.reduce((s,c) => s + c.qty, 0); }
     function clearCart() { state.cart = []; saveState(); updateCartBadge(); renderCart(); }
     function setPay(pay) {
@@ -814,7 +821,7 @@
       calcCart();
     }
     function renderCart() {
-      document.getElementById('cart-cust').innerHTML = state.customers.map(c => `<option value="${c.id}">${c.name} (Udhar: Rs ${c.udhar})</option>`).join('');
+      document.getElementById('cart-cust').innerHTML = '<option value="">👤 Walk-in Customer</option>' + state.customers.map(c => `<option value="${c.id}">${c.name} (Udhar: Rs ${c.udhar})</option>`).join('');
       document.getElementById('cart-list').innerHTML = state.cart.map((c,i) => `
         <div class="flex items-center justify-between bg-[#f7fcf9] border border-[#b8d8c3] rounded-xl px-3 py-2 text-xs">
           <div><b>${c.name}</b> <span class="text-[#4b6e5c]">x${c.qty}</span></div>
