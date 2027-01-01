@@ -1372,7 +1372,7 @@
       try {
         const biz=curBiz();
         const explicitSlug=String(biz?.business_slug||biz?.slug||'').trim();
-        const generatedSlug=String(biz?.name||'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+        const generatedSlug=String(biz?.name||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
         const slug=explicitSlug||generatedSlug;
         if(!slug)throw new Error('Shop URL slug nahi mila. Shop ka naam check karein.');
         // Verify against the same public shop lookup used by customer.html.
