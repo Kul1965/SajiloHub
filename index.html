@@ -713,6 +713,7 @@
         const activePanel = document.querySelector('.m-panel:not(.hidden)')?.id;
         if (activePanel === 'm-stock') renderStock();
         else if (activePanel === 'm-reports') renderReports();
+        else if (activePanel === 'm-wireless') renderWireless();
       }
     }
 
@@ -1097,7 +1098,7 @@
       return true;
     }
     function openAdminDashboardLink() {
-      const url = document.getElementById('room-url').value || location.href.split('?')[0];
+      const url = location.origin + location.pathname;
       window.open(url, '_blank', 'noopener');
     }
     function openMobileCameraScanner() {
