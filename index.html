@@ -300,7 +300,7 @@
     <section id="view-customers" class="view hidden space-y-2.5">
       <div class="card-3d p-3 space-y-2">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-[#b47812]">सहभागिता</h2>
+          <h2 class="text-sm font-black text-[#b47812]">Participation</h2>
           <button onclick="openCustModal()" class="btn-gold px-3 py-1.5 text-xs">+ Add Customer</button>
         </div>
         <div id="customers-list" class="space-y-1.5"></div>
@@ -362,11 +362,11 @@
     <!-- CHAT -->
     <section id="view-share-dividend" class="view hidden space-y-2.5">
       <div class="card-3d p-3.5 space-y-3">
-        <div class="flex items-center justify-between gap-2"><div><h2 class="text-sm font-black text-[#b47812]">शेयर लाभांश</h2><p class="text-[10px] text-[#4b6e5c]">HAMISABAIKO DUKAN · सदस्यअनुसार नाफा–नोक्सान हिस्सा</p></div><button onclick="renderShareDividend()" class="btn-dark px-3 py-1.5 text-[11px]">↻ Refresh</button></div>
-        <div class="rounded-xl border border-[#c5dfce] bg-white/75 p-2.5 text-[10px] text-[#4b6e5c]">यो हालको स्वीकृत नाफा–नोक्सान र सदस्यको शेयर अनुपातमा आधारित हिसाब हो। लाभांश वितरण भएको मानिँदैन; वितरणको निर्णय र भुक्तानी छुट्टै अभिलेख गर्नुपर्छ।</div>
+        <div class="flex items-center justify-between gap-2"><div><h2 class="text-sm font-black text-[#b47812]">Share Dividend</h2><p class="text-[10px] text-[#4b6e5c]">HAMISABAIKO DUKAN · Member-wise profit/loss share</p></div><button onclick="renderShareDividend()" class="btn-dark px-3 py-1.5 text-[11px]">↻ Refresh</button></div>
+        <div class="rounded-xl border border-[#c5dfce] bg-white/75 p-2.5 text-[10px] text-[#4b6e5c]">This is an estimate based on approved business profit/loss and each member’s share ratio. It does not mean a dividend has been declared or paid; approval and payment must be recorded separately.</div>
         <div class="grid grid-cols-2 gap-2">
-          <div class="bg-white/75 rounded-xl p-2.5"><span class="block text-[10px] text-[#4b6e5c]">कुल नाफा–नोक्सान</span><b id="dividend-net" class="text-lg text-[#245a40]">—</b></div>
-          <div class="bg-white/75 rounded-xl p-2.5"><span class="block text-[10px] text-[#4b6e5c]">कुल शेयर</span><b id="dividend-units" class="text-lg text-[#245a40]">—</b></div>
+          <div class="bg-white/75 rounded-xl p-2.5"><span class="block text-[10px] text-[#4b6e5c]">Total Profit–Loss</span><b id="dividend-net" class="text-lg text-[#245a40]">—</b></div>
+          <div class="bg-white/75 rounded-xl p-2.5"><span class="block text-[10px] text-[#4b6e5c]">Total Shares</span><b id="dividend-units" class="text-lg text-[#245a40]">—</b></div>
         </div>
         <div id="share-dividend-list" class="space-y-2"><p class="text-xs text-[#587464]">हिसाब लोड हुँदैछ…</p></div>
       </div>
@@ -403,7 +403,7 @@
         <button onclick="switchMore('qrmaker')" data-m="qrmaker" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">QR Maker</button>
         <button onclick="switchMore('members')" data-m="members" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">Customer</button>
         <button onclick="switchMore('reviews')" data-m="reviews" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">⭐ Reviews</button>
-        <button onclick="switchMore('hissedari')" data-m="hissedari" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">🤝 शेयर सदस्य तथा पूँजी व्यवस्थापन</button>
+        <button onclick="switchMore('hissedari')" data-m="hissedari" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">🤝 Share Member &amp; Capital Management</button>
         <button onclick="switchMore('porters')" data-m="porters" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">Porters</button>
         <button onclick="switchMore('reports')" data-m="reports" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">Profit/Loss</button>
         <button onclick="switchMore('esewa')" data-m="esewa" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">eSewa QR</button>
@@ -469,14 +469,14 @@
       </div>
 
       <div id="m-hissedari" class="m-panel hidden card-3d p-3.5 space-y-3">
-        <div class="flex items-center justify-between gap-2"><div><h3 class="text-sm font-black text-[#b47812]">🤝 शेयर सदस्य तथा पूँजी व्यवस्थापन</h3><p class="text-[10px] text-[#4b6e5c]">HAMISABAIKO DUKAN · शेयर सदस्य अभिलेख</p></div><button onclick="renderHissedari()" class="btn-dark px-3 py-1.5 text-[11px]">↻ Refresh</button></div>
+        <div class="flex items-center justify-between gap-2"><div><h3 class="text-sm font-black text-[#b47812]">🤝 Share Member &amp; Capital Management</h3><p class="text-[10px] text-[#4b6e5c]">HAMISABAIKO DUKAN · Share member register</p></div><button onclick="renderHissedari()" class="btn-dark px-3 py-1.5 text-[11px]">↻ Refresh</button></div>
         <div id="hissedari-notice" class="rounded-xl border border-[#d7c18a] bg-[#fff7df] p-2.5 text-[11px] text-[#6b4b12]">Share units and profit/loss are tracked separately from shop billing. Investor rights are limited to the agreed financial share; no daily shop-management access.</div>
         <div class="grid grid-cols-2 gap-2">
-          <div class="bg-white/75 rounded-xl p-2.5"><span class="block text-[10px] text-[#4b6e5c]">कुल शेयर पूँजी</span><b id="hissedari-capital" class="text-lg text-[#245a40]">—</b></div>
-          <div class="bg-white/75 rounded-xl p-2.5"><span class="block text-[10px] text-[#4b6e5c]">कुल शेयर सदस्य</span><b id="hissedari-investors" class="text-lg text-[#245a40]">—</b></div>
-          <div class="bg-white/75 rounded-xl p-2.5"><span class="block text-[10px] text-[#4b6e5c]">प्रति शेयर मूल्य</span><b id="hissedari-share-price" class="text-lg text-[#245a40]">—</b></div>
-          <div class="bg-white/75 rounded-xl p-2.5"><span class="block text-[10px] text-[#4b6e5c]">कुल जारी शेयर संख्या</span><b id="hissedari-units" class="text-lg text-[#245a40]">—</b></div>
-          <div class="bg-white/75 rounded-xl p-2.5 col-span-2"><span class="block text-[10px] text-[#4b6e5c]">नाफा–नोक्सान विवरण</span><b id="hissedari-profit" class="text-lg text-[#245a40]">—</b></div>
+          <div class="bg-white/75 rounded-xl p-2.5"><span class="block text-[10px] text-[#4b6e5c]">Total Share Capital</span><b id="hissedari-capital" class="text-lg text-[#245a40]">—</b></div>
+          <div class="bg-white/75 rounded-xl p-2.5"><span class="block text-[10px] text-[#4b6e5c]">Total Share Members</span><b id="hissedari-investors" class="text-lg text-[#245a40]">—</b></div>
+          <div class="bg-white/75 rounded-xl p-2.5"><span class="block text-[10px] text-[#4b6e5c]">Price per Share</span><b id="hissedari-share-price" class="text-lg text-[#245a40]">—</b></div>
+          <div class="bg-white/75 rounded-xl p-2.5"><span class="block text-[10px] text-[#4b6e5c]">Total Shares Issued</span><b id="hissedari-units" class="text-lg text-[#245a40]">—</b></div>
+          <div class="bg-white/75 rounded-xl p-2.5 col-span-2"><span class="block text-[10px] text-[#4b6e5c]">Profit–Loss Details</span><b id="hissedari-profit" class="text-lg text-[#245a40]">—</b></div>
         </div>
         <div class="rounded-xl border border-[#c5dfce] bg-white/70 p-3 space-y-2">
           <h4 class="text-xs font-black text-[#245a40]">Add Hissedaar</h4>
@@ -488,7 +488,7 @@
           <button id="hiss-save-btn" onclick="saveHissedariInvestor()" class="btn-gold w-full py-2 text-xs">Save Hissedaar &amp; Allot Shares</button>
           <p class="text-[10px] text-[#587464]">Share units are allotted from the latest approved unit price. Payment is recorded only after the confirmation above.</p>
         </div>
-        <div><h4 class="text-xs font-black text-[#b47812] mb-2">शेयर सदस्य दर्ता</h4><div id="hissedari-list" class="space-y-2"><p class="text-xs text-[#587464]">Loading…</p></div></div>
+        <div><h4 class="text-xs font-black text-[#b47812] mb-2">Share Member Register</h4><div id="hissedari-list" class="space-y-2"><p class="text-xs text-[#587464]">Loading…</p></div></div>
         <p class="text-[10px] text-[#587464]">Founder’s existing ₹10 lakh capital has not been entered as a financial record yet. It will be recorded only after the owner confirms the amount and founder details.</p>
       </div>
 
@@ -610,7 +610,7 @@
         <button type="button" class="more-nav-card" onclick="openMoreMenuItem('stock')"><span class="more-nav-icon">📦</span><span>Stock</span></button>
         <button type="button" class="more-nav-card" onclick="openMoreMenuItem('wireless')"><span class="more-nav-icon">📱</span><span>Mobile Scan</span></button>
         <button type="button" class="more-nav-card" onclick="openMoreMenuItem('qrmaker')"><span class="more-nav-icon">🔳</span><span>QR Maker</span></button>
-        <button type="button" class="more-nav-card" onclick="openMoreMenuItem('members')"><span class="more-nav-icon">👥</span><span>सहभागिता</span></button>
+        <button type="button" class="more-nav-card" onclick="openMoreMenuItem('members')"><span class="more-nav-icon">👥</span><span>Participation</span></button>
         <button type="button" class="more-nav-card" onclick="openMoreMenuItem('porters')"><span class="more-nav-icon">🚚</span><span>Delivery</span></button>
         <button type="button" class="more-nav-card" onclick="openMoreMenuItem('reports')"><span class="more-nav-icon">📊</span><span>Reports</span></button>
         <button type="button" class="more-nav-card" onclick="openMoreMenuItem('esewa')"><span class="more-nav-icon">💳</span><span>eSewa QR</span></button>
@@ -620,14 +620,14 @@
   </div>
 
   <nav class="bottom-nav">
-    <div class="max-w-4xl mx-auto grid grid-cols-7 gap-0.5 px-1.5 py-1.5 text-[9px] font-extrabold">
+    <div class="max-w-4xl mx-auto grid grid-cols-8 gap-0.5 px-1 py-1.5 text-[8px] font-extrabold">
       <button onclick="switchTab('home')" data-t="home" class="nav-item active rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">⌂</span><span>Home</span></button>
       <button onclick="switchTab('billing')" data-t="billing" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">▦</span><span>Billing</span></button>
       <button onclick="switchTab('cart')" data-t="cart" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">🛒</span><span>Cart <span id="nav-cart-cnt">0</span></span></button>
       <button onclick="switchTab('customers')" data-t="customers" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">👥</span><span>Customer</span></button>
       <button onclick="switchTab('orders')" data-t="orders" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">🧾</span><span>Orders</span></button>
       <button onclick="switchTab('chat')" data-t="chat" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">✉</span><span>Chat</span></button>
-      <button onclick="switchTab('share-dividend')" data-t="share-dividend" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">💹</span><span>शेयर लाभांश</span></button>
+      <button onclick="switchTab('share-dividend')" data-t="share-dividend" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">💹</span><span>Share Dividend</span></button>
       <button onclick="toggleMoreMenu()" data-t="more" id="nav-more-btn" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">☰</span><span>More</span></button>
     </div>
   </nav>
@@ -890,7 +890,7 @@
         'Open Customer':'ग्राहक खोलें','Customer Reviews':'ग्राहक समीक्षाएं','Ratings received by this shop':'इस दुकान को मिली रेटिंग',
         'Refresh':'रीफ्रेश','Total':'कुल','Average':'औसत','5-star':'5 स्टार','Loading reviews…':'समीक्षाएं लोड हो रही हैं…',
         'Hissedari · Share Capital':'हिस्सेदारी · शेयर पूंजी','Approved capital':'स्वीकृत पूंजी','Share units':'शेयर यूनिट','Investors':'निवेशक',
-      'शेयर सदस्य तथा पूँजी व्यवस्थापन':'शेयर सदस्य तथा पूँजी व्यवस्थापन','शेयर लाभांश':'शेयर लाभांश','सहभागिता':'सहभागिता',
+      'Share Member & Capital Management':'शेयर सदस्य तथा पूँजी प्रबंधन','Share Dividend':'शेयर लाभांश','Participation':'सहभागिता','Total Share Capital':'कुल शेयर पूंजी','Total Share Members':'कुल शेयर सदस्य','Price per Share':'प्रति शेयर मूल्य','Total Shares Issued':'कुल जारी शेयर संख्या','Profit–Loss Details':'लाभ-हानि विवरण','Share Member Register':'शेयर सदस्य रजिस्टर','Member-wise profit/loss share':'सदस्य के अनुसार लाभ-हानि हिस्सा','Total Profit–Loss':'कुल लाभ-हानि','Total Shares':'कुल शेयर','This is an estimate based on approved business profit/loss and each member’s share ratio. It does not mean a dividend has been declared or paid; approval and payment must be recorded separately.':'यह स्वीकृत व्यावसायिक लाभ-हानि और सदस्य के शेयर अनुपात पर आधारित अनुमान है। इसका अर्थ लाभांश घोषित या भुगतान होना नहीं है; मंजूरी और भुगतान अलग दर्ज करना होगा।',
         'Business net P/L':'व्यवसाय का शुद्ध लाभ/हानि','Add Hissedaar':'निवेशक जोड़ें','Hissedaar Register':'निवेशक रजिस्टर',
         'Save Hissedaar & Allot Shares':'निवेशक सेव करें और शेयर आवंटित करें','Delivery Porters':'डिलीवरी कर्मचारी','Add':'जोड़ें',
         'Profit & Loss Report':'लाभ और हानि रिपोर्ट','Nepali eSewa QR Settings':'नेपाली eSewa QR सेटिंग','Save eSewa Config':'eSewa सेटिंग सेव करें',
@@ -935,7 +935,7 @@
         'Open Customer':'ग्राहक खोल्नुहोस्','Customer Reviews':'ग्राहक समीक्षा','Ratings received by this shop':'यो पसलले पाएका रेटिङ',
         'Refresh':'रिफ्रेस','Total':'जम्मा','Average':'औसत','5-star':'५ स्टार','Loading reviews…':'समीक्षा लोड हुँदैछ…',
         'Hissedari · Share Capital':'हिस्सेदारी · शेयर पूँजी','Approved capital':'स्वीकृत पूँजी','Share units':'शेयर कित्ता','Investors':'लगानीकर्ता',
-      'शेयर सदस्य तथा पूँजी व्यवस्थापन':'शेयर सदस्य तथा पूँजी व्यवस्थापन','शेयर लाभांश':'शेयर लाभांश','सहभागिता':'सहभागिता',
+      'Share Member & Capital Management':'शेयर सदस्य तथा पूँजी व्यवस्थापन','Share Dividend':'शेयर लाभांश','Participation':'सहभागिता','Total Share Capital':'कुल शेयर पूँजी','Total Share Members':'कुल शेयर सदस्य','Price per Share':'प्रति शेयर मूल्य','Total Shares Issued':'कुल जारी शेयर संख्या','Profit–Loss Details':'नाफा–नोक्सान विवरण','Share Member Register':'शेयर सदस्य दर्ता','Member-wise profit/loss share':'सदस्यअनुसार नाफा–नोक्सान हिस्सा','Total Profit–Loss':'कुल नाफा–नोक्सान','Total Shares':'कुल शेयर','This is an estimate based on approved business profit/loss and each member’s share ratio. It does not mean a dividend has been declared or paid; approval and payment must be recorded separately.':'यो स्वीकृत व्यवसायको नाफा–नोक्सान र सदस्यको शेयर अनुपातमा आधारित अनुमान हो। लाभांश घोषणा वा भुक्तानी भएको मानिँदैन; स्वीकृति र भुक्तानी छुट्टै अभिलेख गर्नुपर्छ.',
         'Add Hissedaar':'लगानीकर्ता थप्नुहोस्','Hissedaar Register':'लगानीकर्ता दर्ता',
         'Save Hissedaar & Allot Shares':'लगानीकर्ता सेभ गरी शेयर बाँड्नुहोस्','Delivery Porters':'डेलिभरी कर्मचारी','Add':'थप्नुहोस्',
         'Profit & Loss Report':'नाफा तथा नोक्सान प्रतिवेदन','Nepali eSewa QR Settings':'नेपाली eSewa QR सेटिङ','Save eSewa Config':'eSewa सेटिङ सेभ गर्नुहोस्',
