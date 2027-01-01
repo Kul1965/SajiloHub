@@ -1,0 +1,34 @@
+name: Scan Add camera checks
+on:
+  push:
+    branches:
+      - fix/scan-add-camera-2027-01-01
+jobs:
+  camera-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check inline JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m => !/src\\s*=/.test(m[1]));
+          if (!scripts.length) throw new Error('No inline scripts found');
+          scripts.forEach((m, i) => new vm.Script(m[2], { filename: 'index-inline-' + i + '.js' }));
+          console.log('Inline JavaScript syntax OK:', scripts.length, 'script(s)');
+          NODE
+      - name: Verify camera wiring contract
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const s = fs.readFileSync('index.html', 'utf8');
+          for (const token of ['onclick="openProdModal(null, true)"','function startProductCamera()','navigator.mediaDevices.getUserMedia','function stopProductCamera()','id="prod-camera-video"']) {
+            if (!s.includes(token)) throw new Error('Missing camera contract: ' + token);
+          }
+          console.log('Scan + Add camera wiring OK');
+          NODE
