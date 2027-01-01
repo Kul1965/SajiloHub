@@ -1137,8 +1137,18 @@
             const scannedSku = String(event.sku||'').trim().toLowerCase().replace(/[\\s-]/g,'');
             const matches = state.products.filter(p => String(p.sku||'').trim().toLowerCase().replace(/[\\s-]/g,'') === scannedSku);
             if (!matches.length) {
-              status.textContent = 'SKU not found in saved products: '+event.sku+' · Check product barcode/SKU.';
-              toast('SKU not found: '+event.sku);
+              status.textContent = 'Item not found: '+event.sku;
+              if (confirm('Yo saman chhaina. Add garnu hunchha?')) {
+                pendingBillScanAdd = true;
+                goMore('stock');
+                openProdModal(null, false);
+                document.getElementById('p-sku').value = String(event.sku||'').trim();
+                document.getElementById('p-name').focus();
+                status.textContent = 'New item: details bhariyein. Save karte hi Billing Cart mein add hoga.';
+                toast('Barcode filled. Product details add karein.');
+              } else {
+                status.textContent = 'Item not added: '+event.sku;
+              }
               return;
             }
             if (matches.length > 1) {
