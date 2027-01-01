@@ -988,7 +988,7 @@
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader(); r.onload = () => { state = { ...defaultState(), ...JSON.parse(r.result) }; saveState(); renderAll(); toast('Imported'); }; r.readAsText(f);
     }
-    let camStream = null, billScanFrame = 0, billBarcodeDetector = null, billScanBusy = false, lastBillScanValue = '', lastBillScanAt = 0;
+    let billScanFrame = 0, billBarcodeDetector = null, billScanBusy = false, lastBillScanValue = '', lastBillScanAt = 0;
     function scanBeep() {
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
