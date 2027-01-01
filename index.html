@@ -1268,6 +1268,7 @@
       zxingControls = null; zxingReader = null;
       if (camStream) camStream.getTracks().forEach(t => t.stop());
       camStream = null; billBarcodeDetector = null; billScanBusy = false;
+      scanItemLatched = false; scanLastDetectionAt = 0;
       const remote = activeCameraMode === 'remote';
       const vid = document.getElementById(remote ? 'remote-cam-video' : 'cam-video-bill');
       if (vid) vid.srcObject = null;
@@ -1276,11 +1277,15 @@
       const btn = document.getElementById(remote ? 'remote-cam-btn' : 'btn-cam-bill');
       if (btn) btn.textContent = remote ? 'Start Camera' : 'Camera Scan';
     }
+    let scanItemLatched = false, scanLastDetectionAt = 0;
     function processBillBarcode(rawValue) {
       const code = String(rawValue || '').trim();
       if (!code) return;
       const now = Date.now();
-      if (code === lastBillScanValue && now - lastBillScanAt < 2000) return;
+      // One add per presentation: keep the barcode latched until it leaves the camera view.
+      if (scanItemLatched) return;
+      scanItemLatched = true;
+      scanLastDetectionAt = now;
       lastBillScanValue = code; lastBillScanAt = now;
       if (activeCameraMode === 'remote') {
         scanBeep();
@@ -1313,6 +1318,7 @@
     async function startCam(mode) {
       if (mode !== 'bill' && mode !== 'remote') return;
       activeCameraMode = mode;
+      scanItemLatched = false; scanLastDetectionAt = 0;
       unlockScanAudio();
       const remote = mode === 'remote';
       const wrap = document.getElementById(remote ? 'remote-cam-wrap' : 'cam-wrap-bill');
@@ -1341,7 +1347,13 @@
               billScanBusy = true;
               try {
                 const found = await billBarcodeDetector.detect(vid);
-                if (found?.length) processBillBarcode(found[0].rawValue);
+                if (found?.length) {
+                  scanLastDetectionAt = Date.now();
+                  processBillBarcode(found[0].rawValue);
+                } else if (scanItemLatched && Date.now() - scanLastDetectionAt > 850) {
+                  scanItemLatched = false;
+                  status.textContent = 'Ready for next item — barcode hata kar agla dikhayein.';
+                }
               } catch { status.textContent = 'Scanning… barcode ko saaf aur roshni mein rakhein.'; }
               finally { billScanBusy = false; }
             }
