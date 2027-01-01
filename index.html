@@ -468,10 +468,16 @@
   </div>
 
   <div id="modal-cust" class="modal-backdrop">
-    <div class="card-3d w-full max-w-sm p-4 space-y-2.5">
-      <div class="flex justify-between items-center"><h3 class="text-sm font-black text-[#b47812]">Add Customer</h3><button onclick="closeModal('modal-cust')" class="text-xs font-bold">✕</button></div>
+    <div class="card-3d w-full max-w-sm max-h-[88vh] overflow-y-auto p-4 space-y-2.5">
+      <div class="flex justify-between items-center"><h3 class="text-sm font-black text-[#b47812]">Customer Profile</h3><button onclick="closeModal('modal-cust')" class="text-xs font-bold">✕</button></div>
       <input id="c-name" placeholder="Customer Name" class="inp">
       <input id="c-phone" placeholder="Phone" class="inp">
+      <textarea id="c-address" placeholder="Full Address" class="inp" rows="2"></textarea>
+      <div class="grid grid-cols-2 gap-2"><button type="button" onclick="document.getElementById('c-photo-camera').click()" class="btn-dark py-2 text-xs">📷 Camera</button><button type="button" onclick="document.getElementById('c-photo-gallery').click()" class="btn-dark py-2 text-xs">🖼 Gallery</button></div>
+      <input id="c-photo-camera" type="file" accept="image/*" capture="user" class="hidden" onchange="handleCustomerPhoto(this)">
+      <input id="c-photo-gallery" type="file" accept="image/*" class="hidden" onchange="handleCustomerPhoto(this)">
+      <div id="c-photo-preview-wrap" class="hidden text-center"><img id="c-photo-preview" alt="Customer photo" class="w-20 h-20 rounded-full object-cover mx-auto border-2 border-[#569e79]"><button type="button" onclick="clearCustomerPhoto()" class="text-[10px] text-[#8f3b2b] underline mt-1">Remove photo</button></div>
+      <p id="c-photo-status" class="text-[10px] text-[#4b6e5c]">Photo stays on this device; not uploaded to Supabase.</p>
       <input id="c-udhar" type="number" placeholder="Opening Udhar" class="inp">
       <button onclick="saveCust()" class="btn-gold w-full py-2 text-xs">Save Customer</button>
     </div>
@@ -893,6 +899,7 @@
               ${state.statuses.map(s => `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
             </select>
             <button onclick="printOrder('${o.id}')" class="btn-dark px-2.5 py-1 text-xs">Print</button>
+            <button onclick="deleteOrder('${o.id}')" class="btn-danger px-2.5 py-1 text-xs">Delete</button>
           </div>
         </div>`;
       }).join('') || '<div class="card-3d p-3 text-xs text-[#4b6e5c]">No orders yet.</div>';
@@ -903,6 +910,13 @@
       const val = document.getElementById('new-status-inp').value.trim();
       if (!val || state.statuses.includes(val)) return;
       state.statuses.push(val); document.getElementById('new-status-inp').value = ''; saveState(); renderOrders();
+    }
+    function deleteOrder(id) {
+      const o=state.orders.find(x=>String(x.id)===String(id));if(!o)return;
+      if(!confirm('Delete bill '+o.id+'? Stock quantities will be restored.'))return;
+      for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id));if(p)p.stock=Number(p.stock||0)+Number(item.qty||0);}
+      state.orders=state.orders.filter(x=>String(x.id)!==String(id));saveState();
+      (async()=>{let ok=true;if(activeAuthSession?.user?.id){for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id));if(p&&!(await saveProductCloud(p)))ok=false;}}renderOrders();renderStock();renderHome();toast('Bill deleted · Stock restored'+(ok?'':' · Cloud sync failed'));})();
     }
     function printOrder(id) {
       const o = state.orders.find(x => x.id===id); if (!o) return;
@@ -922,9 +936,11 @@
           <div style="display:flex;justify-content:space-between;margin:12px 0 8px;font-size:12px">
             <span>Bill: <b>${safe(o.id)}</b></span><span>Date: <b>${safe(o.date)}</b></span>
           </div>
-          <div style="background:#eef8f3;border-radius:7px;padding:9px;margin:8px 0 12px">
-            <div style="font-weight:700;font-size:13px">Customer: ${safe(customer?.name||o.customer||'Walk-in')}</div>
-            ${customer?.phone ? `<div style="margin-top:3px">Phone: ${safe(customer.phone)}</div>` : ''}
+          <div style="display:flex;align-items:center;gap:12px;background:#eef8f3;border-radius:9px;padding:10px;margin:10px 0 14px;min-height:88px">
+            ${customer?.photoData ? `<img src="${customer.photoData}" style="width:82px;height:82px;object-fit:cover;border-radius:50%;border:3px solid #147b69;flex-shrink:0">` : ''}
+            <div style="min-width:0;flex:1"><div style="font-weight:700;font-size:15px">Customer: ${safe(customer?.name||o.customer||'Walk-in')}</div>
+            ${customer?.phone ? `<div style="margin-top:4px">Phone: ${safe(customer.phone)}</div>` : ''}
+            ${customer?.address ? `<div style="margin-top:4px">Address: ${safe(customer.address)}</div>` : ''}</div>
           </div>
           <table style="width:100%;border-collapse:collapse;font-size:11px">
             <thead><tr style="background:#eaf7f1;border-bottom:1px solid #cbded5">
@@ -1131,18 +1147,33 @@
       if (pendingBillScanAdd) { pendingBillScanAdd = false; addToCart(savedProductId); toast('New product saved and added to cart.'+(activeAuthSession && !cloudSaved ? ' (cloud pending)' : '')); }
     }
 
-    function openCustModal() { openModal('modal-cust'); }
+    let customerPhotoData = '';
+    function openCustModal() { customerPhotoData=''; ['c-name','c-phone','c-address','c-udhar','c-photo-camera','c-photo-gallery'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';}); document.getElementById('c-photo-preview-wrap').classList.add('hidden'); document.getElementById('c-photo-status').textContent='Photo stays on this device; not uploaded to Supabase.'; openModal('modal-cust'); }
+    async function handleCustomerPhoto(input) {
+      const file=input.files?.[0]; if(!file)return;
+      try {
+        const data=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(file);});
+        const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=data;});
+        const canvas=document.createElement('canvas'),scale=Math.min(1,640/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        let quality=.72,out=canvas.toDataURL('image/jpeg',quality);while(out.length*.75>48000&&quality>.25){quality-=.1;out=canvas.toDataURL('image/jpeg',quality);}
+        customerPhotoData=out;document.getElementById('c-photo-preview').src=out;document.getElementById('c-photo-preview-wrap').classList.remove('hidden');document.getElementById('c-photo-status').textContent='Photo saved on this device only.';
+      } catch {toast('Customer photo could not be read.');} input.value='';
+    }
+    function clearCustomerPhoto(){customerPhotoData='';document.getElementById('c-photo-preview-wrap').classList.add('hidden');document.getElementById('c-photo-status').textContent='Photo removed.';}
     function saveCust() {
-      const name = document.getElementById('c-name').value.trim(); if (!name) return;
-      state.customers.push({ id: 'c'+Date.now(), name, phone: document.getElementById('c-phone').value.trim(), udhar: Number(document.getElementById('c-udhar').value||0) });
-      saveState(); closeModal('modal-cust'); renderMembers();
+      const name=document.getElementById('c-name').value.trim();if(!name)return toast('Customer name required');
+      state.customers.push({id:'c'+Date.now(),name,phone:document.getElementById('c-phone').value.trim(),address:document.getElementById('c-address').value.trim(),photoData:customerPhotoData,udhar:Number(document.getElementById('c-udhar').value||0)});
+      saveState();closeModal('modal-cust');renderMembers();customerPhotoData='';
+    }
+    function deleteCustomer(id) {
+      const c=state.customers.find(x=>String(x.id)===String(id));if(!c)return;
+      if(state.orders.some(o=>String(o.custId)===String(id)))return toast('Customer has bills. Keep profile for bill history.');
+      if(!confirm('Delete customer '+c.name+'? This cannot be undone.'))return;
+      state.customers=state.customers.filter(x=>String(x.id)!==String(id));delete state.chats[id];saveState();renderMembers();renderChat();
     }
     function renderMembers() {
-      document.getElementById('members-list').innerHTML = state.customers.map(c => `
-        <div class="card-3d p-3 flex justify-between items-center text-xs">
-          <div><b>${c.name}</b><div class="text-[10px] text-[#4b6e5c]">${c.phone||'-'}</div></div>
-          <span class="font-black text-[#8f3b2b]">Udhar: Rs ${c.udhar}</span>
-        </div>`).join('');
+      document.getElementById('members-list').innerHTML=state.customers.map(c=>`
+        <div class="card-3d p-3 flex justify-between items-center gap-2 text-xs"><div class="flex items-center gap-2 min-w-0">${c.photoData?`<img src="${c.photoData}" class="w-10 h-10 rounded-full object-cover shrink-0" alt="">`:''}<div class="min-w-0"><b>${c.name}</b><div class="text-[10px] text-[#4b6e5c]">${c.phone||'-'}</div><div class="text-[10px] text-[#4b6e5c] truncate">${c.address||''}</div></div></div><div class="text-right shrink-0"><div class="font-black text-[#8f3b2b]">Udhar: Rs ${c.udhar}</div><button onclick="deleteCustomer('${c.id}')" class="text-[10px] text-[#8f3b2b] underline mt-1">Delete</button></div></div>`).join('');
     }
     function addPorter() {
       const v = document.getElementById('porter-inp').value.trim(); if (!v) return;
