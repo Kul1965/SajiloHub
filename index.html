@@ -772,7 +772,7 @@
       } else box.classList.add('hidden');
       return { sub, disc, gst, total: Math.round(total) };
     }
-    function checkoutOrder() {
+    async function checkoutOrder() {
       if (!state.cart.length) return toast('Cart empty');
       const { total } = calcCart();
       const custId = document.getElementById('cart-cust').value;
@@ -796,7 +796,9 @@
       };
       state.orders.unshift(order);
       state.cart = [];
-      saveState(); updateCartBadge(); renderHome(); switchTab('orders'); toast('Bill saved: ' + order.id);
+      saveState();
+      if (activeAuthSession?.user?.id) { for (const item of order.items) { const changed = state.products.find(p => String(p.id)===String(item.id)); if (changed) await saveProductCloud(changed); } }
+      updateCartBadge(); renderHome(); switchTab('orders'); toast('Bill saved: ' + order.id);
     }
 
     function renderOrders() {
