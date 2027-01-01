@@ -943,7 +943,8 @@
     };
     const originalTextNodes = new WeakMap();
     const originalAttributes = new WeakMap();
-    function translateTextValue(value, lang) {
+    function translateTextValue(value, lang, element = null) {
+      if (element?.dataset?.i && I18N[lang]?.[element.dataset.i]) return I18N[lang][element.dataset.i];
       if (!value || lang === 'en') return value;
       const words = UI_WORDS[lang] || {};
       let out = value;
@@ -957,7 +958,7 @@
       while ((node = walker.nextNode())) {
         if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
         const original = originalTextNodes.get(node);
-        const translated = translateTextValue(original, state.lang);
+        const translated = translateTextValue(original, state.lang, node.parentElement);
         if (node.nodeValue !== translated) node.nodeValue = translated;
       }
       const elements = root.nodeType === 1 ? [root, ...root.querySelectorAll('*')] : [...root.querySelectorAll('*')];
@@ -979,14 +980,14 @@
             if (node.nodeType === 1) translateElementText(node);
             else if (node.nodeType === 3 && !originalTextNodes.has(node)) {
               originalTextNodes.set(node, node.nodeValue);
-              const translated = translateTextValue(node.nodeValue, state.lang);
+              const translated = translateTextValue(node.nodeValue, state.lang, node.parentElement);
               if (node.nodeValue !== translated) node.nodeValue = translated;
             }
           });
         } else if (record.type === 'characterData') {
           const node = record.target;
           if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
-          const translated = translateTextValue(originalTextNodes.get(node), state.lang);
+          const translated = translateTextValue(originalTextNodes.get(node), state.lang, node.parentElement);
           if (node.nodeValue !== translated) node.nodeValue = translated;
         } else if (record.type === 'attributes') {
           translateElementText(record.target);
