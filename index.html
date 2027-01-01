@@ -1010,11 +1010,10 @@
     }
     function renderWireless() {
       const url = `${location.origin}${location.pathname}`;
-      document.getElementById('room-id-txt').textContent = state.room;
       document.getElementById('room-url').value = url;
       const qr = document.getElementById('room-qr'); qr.innerHTML = '';
       new QRCode(qr, { text: url, width: 120, height: 120 });
-      document.getElementById('test-sku').innerHTML = state.products.map(p => `<option value="${p.sku}">${p.sku} - ${p.name}</option>`).join('');
+      document.getElementById('test-sku').innerHTML = state.products.filter(p => p.bizId === curBiz().id).map(p => `<option value="${p.sku}">${p.sku} - ${p.name}</option>`).join('');
     }
     function openAdminDashboardLink() {
       const url = document.getElementById('room-url').value || location.href.split('?')[0];
