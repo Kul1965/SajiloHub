@@ -89,6 +89,9 @@
     .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(20, 42, 31, 0.55); display: none; align-items: center; justify-content: center; padding: 12px; }
     .modal-backdrop.open { display: flex; }
     body.auth-locked { overflow: hidden; }
+    body.remote-scanner-mode { padding-bottom: 0; }
+    body.remote-scanner-mode > #auth-gate, body.remote-scanner-mode > header, body.remote-scanner-mode > main, body.remote-scanner-mode > nav, body.remote-scanner-mode > #toast { display: none !important; }
+    body.remote-scanner-mode #remote-scanner-view { display: block !important; }
     #auth-gate { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(180deg, #c8e3d2 0%, #9bc4ad 100%); }
     #auth-gate.hidden { display: none; }
     .auth-panel { width: 100%; max-width: 390px; background: linear-gradient(180deg,#edf7f0 0%,#dff0e5 100%); border: 1.5px solid #b8d8c3; border-radius: 22px; padding: 22px; box-shadow: 0 12px 30px rgba(31,58,45,.18); }
@@ -1168,12 +1171,13 @@
       zxingControls = null; zxingReader = null;
       if (camStream) camStream.getTracks().forEach(t => t.stop());
       camStream = null; billBarcodeDetector = null; billScanBusy = false;
-      const vid = document.getElementById('cam-video-bill');
+      const remote = activeCameraMode === 'remote';
+      const vid = document.getElementById(remote ? 'remote-cam-video' : 'cam-video-bill');
       if (vid) vid.srcObject = null;
-      const wrap = document.getElementById('cam-wrap-bill');
+      const wrap = document.getElementById(remote ? 'remote-cam-wrap' : 'cam-wrap-bill');
       if (wrap) wrap.classList.add('hidden');
-      const btn = document.getElementById('btn-cam-bill');
-      if (btn) btn.textContent = 'Camera Scan';
+      const btn = document.getElementById(remote ? 'remote-cam-btn' : 'btn-cam-bill');
+      if (btn) btn.textContent = remote ? 'Start Camera' : 'Camera Scan';
     }
     function processBillBarcode(rawValue) {
       const code = String(rawValue || '').trim();
@@ -1181,6 +1185,11 @@
       const now = Date.now();
       if (code === lastBillScanValue && now - lastBillScanAt < 2000) return;
       lastBillScanValue = code; lastBillScanAt = now;
+      if (activeCameraMode === 'remote') {
+        scanBeep();
+        sendRemoteScan(code);
+        return;
+      }
       const product = state.products.find(p => p.bizId === curBiz().id && String(p.sku).trim().toLowerCase() === code.toLowerCase());
       if (!product) {
         scanBeep();
@@ -1205,28 +1214,30 @@
       if (status) status.textContent = '✓ Scanned: ' + product.name + ' · Added to cart';
     }
     async function startCam(mode) {
-      if (mode !== 'bill') return;
+      if (mode !== 'bill' && mode !== 'remote') return;
+      activeCameraMode = mode;
       unlockScanAudio();
-      const wrap = document.getElementById('cam-wrap-bill');
-      const vid = document.getElementById('cam-video-bill');
-      const status = document.getElementById('cam-status-bill');
-      const btn = document.getElementById('btn-cam-bill');
+      const remote = mode === 'remote';
+      const wrap = document.getElementById(remote ? 'remote-cam-wrap' : 'cam-wrap-bill');
+      const vid = document.getElementById(remote ? 'remote-cam-video' : 'cam-video-bill');
+      const status = document.getElementById(remote ? 'remote-cam-status' : 'cam-status-bill');
+      const btn = document.getElementById(remote ? 'remote-cam-btn' : 'btn-cam-bill');
       if (camStream) { stopBillCamera(); return; }
       if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-        toast('Camera needs secure HTTPS and browser camera permission.');
+        status.textContent = 'Camera needs secure HTTPS and browser camera permission.';
         return;
       }
       try {
-        camStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+        camStream = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720} } });
         vid.srcObject = camStream; await vid.play(); wrap.classList.remove('hidden');
         btn.textContent = 'Stop Camera';
         if ('BarcodeDetector' in window) {
           const supported = typeof BarcodeDetector.getSupportedFormats === 'function' ? await BarcodeDetector.getSupportedFormats() : ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code','itf'];
           const formats = ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code','itf'].filter(x => supported.includes(x));
-          if (formats.length) billBarcodeDetector = new BarcodeDetector({ formats });
+          if (formats.length) billBarcodeDetector = new BarcodeDetector({formats});
         }
         if (billBarcodeDetector) {
-          status.textContent = 'Scanning… barcode ko camera ke saamne seedha rakhein.';
+          status.textContent = 'Scanning… barcode ko camera ke saamne rakhein.';
           const scan = async () => {
             if (!camStream) return;
             if (!billScanBusy && vid.readyState >= 2) {
@@ -1234,7 +1245,7 @@
               try {
                 const found = await billBarcodeDetector.detect(vid);
                 if (found?.length) processBillBarcode(found[0].rawValue);
-              } catch (error) { status.textContent = 'Scanning… barcode ko frame mein saaf aur roshni mein rakhein.'; }
+              } catch { status.textContent = 'Scanning… barcode ko saaf aur roshni mein rakhein.'; }
               finally { billScanBusy = false; }
             }
             if (camStream) billScanFrame = requestAnimationFrame(scan);
@@ -1252,7 +1263,7 @@
         }
       } catch (error) {
         stopBillCamera();
-        toast(error?.name === 'NotAllowedError' ? 'Camera permission denied. Allow camera access.' : 'Camera could not start.');
+        status.textContent = error?.name === 'NotAllowedError' ? 'Camera permission denied. Allow camera access.' : 'Camera could not start. Check camera permission.';
       }
     }
 
