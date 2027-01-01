@@ -587,6 +587,9 @@
     const authClient = window.supabase.createClient(AUTH_SUPABASE_URL, AUTH_SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     let activeAuthSession = null;
     let retailCloudSyncBusy = false;
+    let workspaceCloudSyncBusy = false;
+    let cloudApplyingSnapshot = false;
+    let cloudSyncTimer = null;
     function productCloudRow(p) {
       return { id:String(p.id), owner_id:activeAuthSession?.user?.id, business_id:String(p.bizId), sku:String(p.sku||''), name:String(p.name||''), category:String(p.cat||'General'), cost:Number(p.cost||0), price:Number(p.price||0), stock:Number(p.stock||0), image_data:p.imageData||null, updated_at:new Date().toISOString() };
     }
@@ -594,36 +597,101 @@
       if (!activeAuthSession?.user?.id) return false;
       const row = productCloudRow(p);
       const {error} = await authClient.from('sajilohub_retail_products').upsert(row,{onConflict:'owner_id,id'});
-      if (error) { toast('Cloud save failed: '+error.message); return false; }
+      if (error) throw error;
       return true;
     }
-    async function syncRetailProductsCloud() {
-      if (!activeAuthSession?.user?.id || retailCloudSyncBusy) return;
-      retailCloudSyncBusy = true;
+    function businessCloudConfig(biz) {
+      return {
+        version:1, tagline:biz.tagline||'', business_type:biz.type||'Business',
+        customers:state.customers||[], orders:(state.orders||[]).filter(o=>String(o.bizId)===String(biz.id)),
+        porters:state.porters||[], statuses:state.statuses||[], chats:state.chats||{},
+        saved_at:new Date().toISOString()
+      };
+    }
+    async function syncWorkspaceCloud() {
+      if (!activeAuthSession?.user?.id || workspaceCloudSyncBusy || !Array.isArray(state.businesses)) return;
+      workspaceCloudSyncBusy = true;
       try {
-        const ownerId = activeAuthSession.user.id;
-        const {data:cloudRows,error} = await authClient.from('sajilohub_retail_products').select('*').eq('owner_id',ownerId);
-        if (error) throw error;
-        if (!cloudRows?.length) {
-          for (const p of state.products) await saveProductCloud(p);
+        const ownerId=activeAuthSession.user.id;
+        const {data:cloudBusinesses,error}=await authClient.from('sajilohub_organizations').select('id,owner_id,name,business_type,logo,dashboard_config,updated_at').eq('owner_id',ownerId);
+        if(error)throw error;
+        if(!cloudBusinesses?.length) {
+          const rows=state.businesses.map(b=>({id:String(b.id),owner_id:ownerId,name:String(b.name||'My Business'),business_type:String(b.type||'Business'),dashboard_config:businessCloudConfig(b)}));
+          const {error:saveError}=await authClient.from('sajilohub_organizations').upsert(rows,{onConflict:'id'});
+          if(saveError)throw saveError;
         } else {
-          const cloudById = new Map(cloudRows.map(row => [String(row.id),row]));
-          const localById = new Map(state.products.map(p => [String(p.id),p]));
-          const merged = cloudRows.map(row => ({ id:String(row.id),bizId:String(row.business_id),sku:row.sku,name:row.name,cat:row.category,cost:Number(row.cost),price:Number(row.price),stock:Number(row.stock),imageData:row.image_data||'' }));
-          for (const p of state.products) {
-            if (!cloudById.has(String(p.id))) { merged.push(p); await saveProductCloud(p); }
+          const remoteIds=new Set(cloudBusinesses.map(b=>String(b.id)));
+          const localIds=new Set(state.businesses.map(b=>String(b.id)));
+          const newLocal=state.businesses.filter(b=>!remoteIds.has(String(b.id)));
+          if(newLocal.length){
+            const rows=newLocal.map(b=>({id:String(b.id),owner_id:ownerId,name:String(b.name||'My Business'),business_type:String(b.type||'Business'),dashboard_config:businessCloudConfig(b)}));
+            const {error:saveError}=await authClient.from('sajilohub_organizations').upsert(rows,{onConflict:'id'});
+            if(saveError)throw saveError;
           }
-          state.products = merged;
-          saveState(); renderStock(); renderBilling(); renderHome();
+          const activeRemote=cloudBusinesses.find(b=>String(b.id)===String(state.activeBiz))||cloudBusinesses[0];
+          const cfg=activeRemote?.dashboard_config;
+          if(cfg&&Number(cfg.version)===1){
+            cloudApplyingSnapshot=true;
+            const remoteBiz=cloudBusinesses.map(b=>({id:String(b.id),name:b.name,tagline:b.dashboard_config?.tagline||'',type:b.business_type||'Business'}));
+            state.businesses=[...remoteBiz,...state.businesses.filter(b=>!remoteIds.has(String(b.id)))];
+            state.activeBiz=String(activeRemote.id);
+            state.customers=Array.isArray(cfg.customers)?cfg.customers:state.customers;
+            state.orders=[...(state.orders||[]).filter(o=>String(o.bizId)!==String(activeRemote.id)),...(Array.isArray(cfg.orders)?cfg.orders:[])];
+            state.porters=Array.isArray(cfg.porters)?cfg.porters:state.porters;
+            state.statuses=Array.isArray(cfg.statuses)?cfg.statuses:state.statuses;
+            state.chats=cfg.chats&&typeof cfg.chats==='object'?cfg.chats:state.chats;
+            localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+            cloudApplyingSnapshot=false;
+          } else {
+            const b=state.businesses.find(x=>String(x.id)===String(activeRemote.id));
+            if(b){
+              const {error:saveError}=await authClient.from('sajilohub_organizations').update({name:String(b.name||activeRemote.name),business_type:String(b.type||'Business'),dashboard_config:businessCloudConfig(b),updated_at:new Date().toISOString()}).eq('id',String(b.id)).eq('owner_id',ownerId);
+              if(saveError)throw saveError;
+            }
+          }
         }
-        const pill = document.getElementById('cloud-pill');
-        if (pill) pill.textContent = '☁ Cloud online';
-      } catch (error) {
-        const pill = document.getElementById('cloud-pill');
-        if (pill) pill.textContent = '☁ Cloud sync issue';
-        console.error('Retail product cloud sync failed',error);
+        const {data:cloudProducts,error:productError}=await authClient.from('sajilohub_retail_products').select('*').eq('owner_id',ownerId);
+        if(productError)throw productError;
+        if(!cloudProducts?.length){
+          for(const p of state.products)await saveProductCloud(p);
+        }else{
+          const cloudById=new Map(cloudProducts.map(row=>[String(row.id),row]));
+          const merged=cloudProducts.map(row=>({id:String(row.id),bizId:String(row.business_id),sku:row.sku,name:row.name,cat:row.category,cost:Number(row.cost),price:Number(row.price),stock:Number(row.stock),imageData:row.image_data||''}));
+          for(const p of state.products)if(!cloudById.has(String(p.id))){merged.push(p);await saveProductCloud(p);}
+          state.products=merged;
+          localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+        }
+        const pill=document.getElementById('cloud-pill');
+        if(pill)pill.textContent='☁ Cloud online';
+        renderAll();
+      }catch(error){
+        cloudApplyingSnapshot=false;
+        const pill=document.getElementById('cloud-pill');
+        if(pill)pill.textContent='☁ Cloud sync issue';
+        console.error('SajiloHub cloud sync failed',error);
         toast('Cloud sync issue: '+(error.message||'Please retry'));
-      } finally { retailCloudSyncBusy = false; }
+      }finally{workspaceCloudSyncBusy=false;}
+    }
+    function queueWorkspaceCloudSync(){
+      if(!activeAuthSession?.user?.id||cloudApplyingSnapshot)return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer=setTimeout(async()=>{
+        if(workspaceCloudSyncBusy)return;
+        try{
+          const ownerId=activeAuthSession.user.id;
+          const rows=state.businesses.map(b=>({id:String(b.id),owner_id:ownerId,name:String(b.name||'My Business'),business_type:String(b.type||'Business'),dashboard_config:businessCloudConfig(b),updated_at:new Date().toISOString()}));
+          const {error}=await authClient.from('sajilohub_organizations').upsert(rows,{onConflict:'id'});
+          if(error)throw error;
+          for(const p of state.products)await saveProductCloud(p);
+          const pill=document.getElementById('cloud-pill');
+          if(pill)pill.textContent='☁ Cloud online';
+        }catch(error){
+          const pill=document.getElementById('cloud-pill');
+          if(pill)pill.textContent='☁ Cloud sync issue';
+          console.error('SajiloHub cloud save failed',error);
+          toast('Cloud save failed: '+(error.message||'Please retry'));
+        }
+      },700);
     }
     function showAuthPanel(panel) {
       document.getElementById('auth-login-panel').classList.toggle('hidden', panel !== 'login');
@@ -646,6 +714,7 @@
         const displayName = 'KUL PRASAD ACHARYA';
         const adminName = document.getElementById('admin-display-name');
         if (adminName) adminName.textContent = displayName;
+        setTimeout(()=>syncWorkspaceCloud(),0);
       } else {
         document.body.classList.add('auth-locked');
         gate.classList.remove('hidden');
@@ -748,7 +817,7 @@
       try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') }; }
       catch { return defaultState(); }
     }
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); queueWorkspaceCloudSync(); }
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg; el.classList.remove('hidden');
