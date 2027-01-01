@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - fix/scan-add-camera-2027-01-01
+  pull_request:
+    branches:
+      - main
 jobs:
   camera-check:
     runs-on: ubuntu-latest
