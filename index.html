@@ -358,26 +358,17 @@
         <div id="stock-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
 
-      <div id="m-wireless" class="m-panel hidden card-3d p-4 text-center space-y-2.5">
-        <h3 class="text-sm font-black text-[#b47812]">Remote Camera Scanner</h3>
-        <p class="text-[11px] text-[#4b6e5c]">Dusre phone se ye QR scan karein. Wahan camera khulega aur SKU yahan admin billing cart mein aayega.</p>
-        <div id="room-qr" class="bg-white p-2.5 rounded-2xl inline-block mx-auto border border-[#b8d8c3]"></div>
-        <div class="flex gap-1.5"><input id="room-url" readonly class="inp text-xs font-mono"><button onclick="copyVal('room-url')" class="btn-gold px-3 text-xs">Copy</button></div>
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="openAdminDashboardLink()" class="btn-dark py-2.5 text-xs text-[#8c5a08]">Open Admin Dashboard</button>
-          <button onclick="openMobileCameraScanner()" class="btn-mint py-2.5 text-xs">Scan on this phone</button>
-        </div>
-        <p id="remote-scan-status" class="text-xs font-bold text-[#246b48]">Waiting for remote scanner…</p>
+      <div id="m-wireless" class="m-panel hidden card-3d p-4 text-center space-y-3">
+        <h3 class="text-base font-black text-[#b47812]">Wireless Mobile Scanner Connect</h3>
+        <p class="text-xs text-[#4b6e5c]">Dusre mobile ke camera ko wireless barcode scanner banayein.</p>
+        <div id="room-qr" class="bg-white p-2.5 rounded-2xl inline-block mx-auto border border-[#b8d8c3] min-w-[150px] min-h-[150px]"></div>
         <div class="flex gap-1.5">
-          <select id="test-sku" class="inp text-xs flex-1"></select>
-          <button onclick="sendTestScan()" class="btn-mint px-3 text-xs whitespace-nowrap">Test Scan</button>
+          <input id="room-url" readonly class="inp text-xs font-mono min-w-0 flex-1">
+          <button onclick="copyVal('room-url')" class="btn-gold px-3 text-xs whitespace-nowrap">Copy Link</button>
         </div>
-        <div class="flex gap-1.5">
-          <select id="test-sku" class="inp text-xs flex-1"></select>
-          <button onclick="sendTestScan()" class="btn-mint px-3 text-xs whitespace-nowrap">Test Scan</button>
-        </div>
+        <button onclick="openMobileCameraScanner()" class="btn-mint w-full py-3 text-sm">📱 Isi Phone par Scanner Mode Test Karein</button>
+        <p id="remote-scan-status" class="text-xs font-bold text-[#246b48]">Admin scanner link ready hone ka intezar…</p>
       </div>
-
       <div id="m-qrmaker" class="m-panel hidden card-3d p-3.5 space-y-2.5">
         <h3 class="text-sm font-black text-[#b47812]">QR &amp; Barcode Sticker Maker</h3>
         <select id="stk-select" onchange="renderSticker()" class="inp"></select>
@@ -1053,7 +1044,6 @@
         document.getElementById('room-url').value = url;
         const qr = document.getElementById('room-qr'); qr.innerHTML = '';
         new QRCode(qr, { text:url, width:150, height:150 });
-        document.getElementById('test-sku').innerHTML = state.products.filter(p => p.bizId === curBiz().id).map(p => `<option value="${p.sku}">${p.sku} - ${p.name}</option>`).join('');
         status.textContent = 'Remote scanner ready · link valid 12 hours.';
         if (remoteScanChannel) authClient.removeChannel(remoteScanChannel);
         remoteScanChannel = authClient.channel('retail-scan-'+activeAuthSession.user.id)
