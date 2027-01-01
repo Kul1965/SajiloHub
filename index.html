@@ -899,6 +899,7 @@
               ${state.statuses.map(s => `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
             </select>
             <button onclick="printOrder('${o.id}')" class="btn-dark px-2.5 py-1 text-xs">Print</button>
+            ${!['Delivered','Cancelled'].includes(o.status) ? `<button onclick="cancelOrder('${o.id}')" class="btn-gold px-2.5 py-1 text-xs">Cancel</button>` : ''}
             <button onclick="deleteOrder('${o.id}')" class="btn-danger px-2.5 py-1 text-xs">Delete</button>
           </div>
         </div>`;
@@ -911,12 +912,20 @@
       if (!val || state.statuses.includes(val)) return;
       state.statuses.push(val); document.getElementById('new-status-inp').value = ''; saveState(); renderOrders();
     }
+    async function cancelOrder(id) {
+      const o=state.orders.find(x=>String(x.id)===String(id));if(!o||o.status==='Cancelled'||o.status==='Delivered')return;
+      if(!confirm('Cancel order '+o.id+'? Sold quantity will be returned to stock.'))return;
+      for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id));if(p)p.stock=Number(p.stock||0)+Number(item.qty||0);}
+      if(o.pay==='Udhar'&&o.custId){const c=state.customers.find(x=>String(x.id)===String(o.custId));if(c)c.udhar=Math.max(0,Number(c.udhar||0)-Number(o.total||0));}
+      o.status='Cancelled';o.cancelledAt=new Date().toISOString();saveState();
+      let ok=true;if(activeAuthSession?.user?.id){for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id));if(p&&!(await saveProductCloud(p)))ok=false;}}
+      renderOrders();renderStock();renderHome();toast('Order cancelled · Stock returned'+(ok?'':' · Cloud stock sync failed'));
+    }
     function deleteOrder(id) {
       const o=state.orders.find(x=>String(x.id)===String(id));if(!o)return;
-      if(!confirm('Delete bill '+o.id+'? Stock quantities will be restored.'))return;
-      for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id));if(p)p.stock=Number(p.stock||0)+Number(item.qty||0);}
-      state.orders=state.orders.filter(x=>String(x.id)!==String(id));saveState();
-      (async()=>{let ok=true;if(activeAuthSession?.user?.id){for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id));if(p&&!(await saveProductCloud(p)))ok=false;}}renderOrders();renderStock();renderHome();toast('Bill deleted · Stock restored'+(ok?'':' · Cloud sync failed'));})();
+      if(!confirm('Permanently delete bill '+o.id+' from history? Stock will NOT change.'))return;
+      state.orders=state.orders.filter(x=>String(x.id)!==String(id));saveState();renderOrders();renderHome();
+      toast('Bill removed from history · Stock unchanged');
     }
     function printOrder(id) {
       const o = state.orders.find(x => x.id===id); if (!o) return;
