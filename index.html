@@ -812,7 +812,7 @@
         </div>`).join('') || '<div class="card-3d p-3 text-xs text-[#4b6e5c]">No products found.</div>';
     }
 
-    function addToCart(pid) {
+    function addToCart(pid, fromScan = false) {
       const p = state.products.find(x => String(x.id) === String(pid));
       if (!p) return toast('Product not found');
       const item = state.cart.find(c => String(c.id) === String(pid));
@@ -821,6 +821,7 @@
       if (available < 1) return toast(p.name + ': Stock khatam · Available ' + available);
       if (item) item.qty += 1;
       else state.cart.push({ id:p.id, name:p.name, price:Number(p.price||0), cost:Number(p.cost||0), qty:1 });
+      if (!fromScan) scanBeep();
       saveState(); updateCartBadge();
       toast(p.name + ' added · Cart ' + (inCart+1) + ' · Stock ' + Number(p.stock||0));
       if (document.getElementById('view-cart') && !document.getElementById('view-cart').classList.contains('hidden')) renderCart();
@@ -1478,7 +1479,7 @@
         return;
       }
       scanBeep();
-      addToCart(product.id);
+      addToCart(product.id, true);
       const status = document.getElementById('cam-status-bill');
       if (status) status.textContent = '✓ Scanned: ' + product.name + ' · Added to cart';
     }
