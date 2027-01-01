@@ -1133,12 +1133,24 @@
         remoteScanChannel = authClient.channel('retail-scan-'+activeAuthSession.user.id)
           .on('postgres_changes',{event:'INSERT',schema:'public',table:'sajilohub_scan_events',filter:'owner_id=eq.'+activeAuthSession.user.id},payload => {
             const event = payload.new;
-            if (event.room_token !== token || event.business_id !== curBiz().id) return;
-            const product = state.products.find(p => p.bizId===event.business_id && String(p.sku).trim().toLowerCase()===String(event.sku).trim().toLowerCase());
-            if (!product) { status.textContent = 'Unknown SKU from remote scanner: '+event.sku; toast('Remote SKU not found: '+event.sku); return; }
+            if (event.room_token !== token) return;
+            const scannedSku = String(event.sku||'').trim().toLowerCase().replace(/[\\s-]/g,'');
+            const matches = state.products.filter(p => String(p.sku||'').trim().toLowerCase().replace(/[\\s-]/g,'') === scannedSku);
+            if (!matches.length) {
+              status.textContent = 'SKU not found in saved products: '+event.sku+' · Check product barcode/SKU.';
+              toast('SKU not found: '+event.sku);
+              return;
+            }
+            if (matches.length > 1) {
+              status.textContent = 'Duplicate SKU found in multiple businesses: '+event.sku+' · Select business first.';
+              toast('Duplicate SKU: select business first');
+              return;
+            }
+            const product = matches[0];
+            if (product.bizId !== curBiz().id) selectBiz(product.bizId);
             if (product.stock <= 0) { status.textContent = product.name+': Out of stock'; toast(product.name+': Out of stock'); return; }
             addToCart(product.id);
-            status.textContent = '✓ Remote scan received: '+product.name;
+            status.textContent = '✓ Remote scan received: '+product.name+' · '+product.sku;
             scanBeep();
           }).subscribe();
       } catch (error) {
