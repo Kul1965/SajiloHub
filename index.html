@@ -152,7 +152,7 @@
             <p id="hdr-biz-tagline" class="text-[10.5px] text-[#224333] truncate font-medium">Har Saman Mein Bharosa, Har Bill Mein Bachat</p>
             <div class="flex items-center gap-1.5 text-[9.5px] font-extrabold text-[#244435] truncate">
               <span class="px-1.5 py-0.2 rounded bg-[#4b7c63] text-white">ADMIN</span>
-              <span id="admin-display-name">KUL PRASAD ACHARYA</span>
+              <span id="admin-display-name" class="text-red-600 font-black">KUL PRASAD ACHARYA</span>
             </div>
           </div>
         </div>
@@ -518,8 +518,7 @@
         document.body.classList.remove('auth-locked');
         gate.classList.add('hidden');
         headerButton.classList.remove('hidden');
-        const meta = activeAuthSession.user?.user_metadata || {};
-        const displayName = meta.full_name || meta.display_name || 'KUL PRASAD ACHARYA';
+        const displayName = 'KUL PRASAD ACHARYA';
         const adminName = document.getElementById('admin-display-name');
         if (adminName) adminName.textContent = displayName;
       } else {
