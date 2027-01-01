@@ -96,7 +96,7 @@
     #auth-gate.hidden { display: none; }
     .auth-panel { width: 100%; max-width: 390px; background: linear-gradient(180deg,#edf7f0 0%,#dff0e5 100%); border: 1.5px solid #b8d8c3; border-radius: 22px; padding: 22px; box-shadow: 0 12px 30px rgba(31,58,45,.18); }
 
-    @page { margin: 10mm; }
+    @page { size: 80mm 297mm; margin: 4mm; }
     @media print {
       html, body { width: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
       body * { display: none !important; }
@@ -953,10 +953,22 @@
             <div style="font-size:21px;font-weight:900;color:#086b56;margin:5px 0">GRAND TOTAL: Rs ${Number(o.total||0).toFixed(2)}</div>
             <div style="text-align:left;margin-top:8px">Payment: <b>${safe(o.pay||'Cash')}</b></div>
           </div>
-          <div style="border-top:1px dashed #9aa9a1;margin-top:22px;padding-top:12px;text-align:center;color:#52665e;font-size:11px">
+          ${customer ? `<div style="border:2px dashed #2d806c;border-radius:12px;margin:22px auto 14px;padding:12px;text-align:center;max-width:310px">
+            <div style="font-size:15px;font-weight:800;color:#146b57">Customer Details QR</div>
+            <div id="invoice-customer-qr" style="display:flex;justify-content:center;margin:10px auto"></div>
+            <div style="font-size:10px;color:#52665e">Scan to read customer contact details</div>
+          </div>` : ''}
+          <div style="border-top:1px dashed #9aa9a1;margin-top:18px;padding-top:12px;text-align:center;color:#52665e;font-size:11px">
             Thank you! Please visit again.
           </div>
         </div>`;
+      if (customer) {
+        const qrBox=area.querySelector('#invoice-customer-qr');
+        if (qrBox && window.QRCode) {
+          const vcard='BEGIN:VCARD\\nVERSION:3.0\\nFN:'+String(customer.name||'').replace(/[\\n;]/g,' ')+'\\nTEL:'+String(customer.phone||'')+'\\nADR:;;'+String(customer.address||'').replace(/[\\n;]/g,' ')+'\\nEND:VCARD';
+          new QRCode(qrBox,{text:vcard,width:150,height:150,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+        }
+      }
       area.classList.remove('hidden');
       const restorePrintArea = () => {
         area.classList.add('hidden');
