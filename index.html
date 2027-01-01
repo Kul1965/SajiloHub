@@ -938,7 +938,14 @@
             Thank you! Please visit again.
           </div>
         </div>`;
-      window.print();
+      area.classList.remove('hidden');
+      const restorePrintArea = () => {
+        area.classList.add('hidden');
+        window.removeEventListener('afterprint', restorePrintArea);
+      };
+      window.addEventListener('afterprint', restorePrintArea);
+      // Allow the invoice to render before opening the device print dialog.
+      requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
     }
 
     function renderChat() {
