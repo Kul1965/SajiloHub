@@ -75,7 +75,7 @@
     }
     .inp:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(216,155,40,0.22); }
     /* Keep the Android customer picker compact and each customer on one line. */
-    #cart-cust, #cart-cust option { font-size: 12px !important; line-height: 1.2 !important; white-space: nowrap !important; }
+    #cart-cust-trigger { display:block; width:100%; font-size:12px !important; line-height:1.2 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .pill-scroll::-webkit-scrollbar { display: none; }
     .order-new { background: linear-gradient(150deg, #fdf5dc 0%, #f1e2b6 100%); border: 2px solid #d89b28; border-radius: 14px; }
     .order-assigned { background: linear-gradient(150deg, #e2f5f1 0%, #c8e7e0 100%); border: 2px solid #59a99b; border-radius: 14px; }
@@ -276,7 +276,11 @@
         </div>
         <div id="cart-list" class="space-y-1.5"></div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <select id="cart-cust" class="inp"></select>
+          <div class="relative">
+            <input id="cart-cust" type="hidden" value="">
+            <button type="button" id="cart-cust-trigger" onclick="toggleCartCustomerPicker()" class="inp text-left text-[12px] whitespace-nowrap overflow-hidden text-ellipsis">👤 Walk-in Customer</button>
+            <div id="cart-cust-picker" class="hidden absolute left-0 right-0 top-full mt-1 z-30 max-h-48 overflow-y-auto rounded-xl border border-[#a7c8b3] bg-[#f8fcf9] shadow-xl"></div>
+          </div>
           <input id="cart-disc" type="number" value="0" min="0" oninput="calcCart()" placeholder="Discount" class="inp">
           <input id="cart-gst" type="number" value="0" min="0" max="100" oninput="calcCart()" placeholder="GST %" class="inp">
         </div>
@@ -811,12 +815,19 @@
     }
     function openCustomerCheckout() {
       switchTab('cart');
-      const customerSelect=document.getElementById('cart-cust');
-      if(customerSelect) {
-        customerSelect.value='';
-        customerSelect.focus();
-      }
-      toast('Customer select karein · Walk-in Customer bhi isi list mein hai');
+      selectCartCustomer('');
+      document.getElementById('cart-cust-picker')?.classList.remove('hidden');
+    }
+    function toggleCartCustomerPicker() {
+      document.getElementById('cart-cust-picker')?.classList.toggle('hidden');
+    }
+    function selectCartCustomer(id) {
+      const customer = state.customers.find(c => String(c.id) === String(id));
+      document.getElementById('cart-cust').value = customer ? customer.id : '';
+      document.getElementById('cart-cust-trigger').textContent = customer
+        ? (customer.name + ' · Udhar Rs ' + Number(customer.udhar || 0))
+        : '👤 Walk-in Customer';
+      document.getElementById('cart-cust-picker')?.classList.add('hidden');
     }
     function updateCartBadge() { document.getElementById('nav-cart-cnt').textContent = state.cart.reduce((s,c) => s + c.qty, 0); }
     function clearCart() { state.cart = []; saveState(); updateCartBadge(); renderCart(); }
@@ -826,7 +837,18 @@
       calcCart();
     }
     function renderCart() {
-      document.getElementById('cart-cust').innerHTML = '<option value="">👤 Walk-in Customer</option>' + state.customers.map(c => `<option value="${c.id}">${c.name} (Udhar: Rs ${c.udhar})</option>`).join('');
+      const selectedCustomer = state.customers.find(c => String(c.id) === String(document.getElementById('cart-cust').value));
+      document.getElementById('cart-cust-trigger').textContent = selectedCustomer
+        ? (selectedCustomer.name + ' · Udhar Rs ' + Number(selectedCustomer.udhar || 0))
+        : '👤 Walk-in Customer';
+      document.getElementById('cart-cust-picker').innerHTML = [
+        { id:'', label:'👤 Walk-in Customer', udhar:null },
+        ...state.customers.map(c => ({ id:String(c.id), label:String(c.name || 'Customer'), udhar:Number(c.udhar || 0) }))
+      ].map(c => `<button type="button" onclick="selectCartCustomer('${encodeURIComponent(c.id)}'.replaceAll('%27','%2527'))" class="block w-full px-3 py-2 text-left text-[12px] leading-tight whitespace-nowrap overflow-hidden text-ellipsis border-b border-[#d7e8dc] last:border-b-0">${c.label}${c.udhar === null ? '' : ' · Udhar Rs ' + c.udhar}</button>`).join('');
+      document.getElementById('cart-cust-picker').querySelectorAll('button').forEach((b,i) => {
+        const id = i === 0 ? '' : String(state.customers[i-1].id);
+        b.onclick = () => selectCartCustomer(id);
+      });
       document.getElementById('cart-list').innerHTML = state.cart.map((c,i) => `
         <div class="flex items-center justify-between bg-[#f7fcf9] border border-[#b8d8c3] rounded-xl px-3 py-2 text-xs">
           <div><b>${c.name}</b> <span class="text-[#4b6e5c]">x${c.qty}</span></div>
