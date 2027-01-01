@@ -1370,20 +1370,23 @@
       const wrap=document.getElementById('cust-qr-code');wrap.innerHTML='<div class="text-xs py-5 text-slate-500">Preparing customer login QR…</div>';
       openModal('modal-cust-qr');
       try {
-        const {data,error}=await authClient.rpc('customer_portal_business_directory');
+        const biz=curBiz();
+        const explicitSlug=String(biz?.business_slug||biz?.slug||'').trim();
+        const generatedSlug=String(biz?.name||'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+        const slug=explicitSlug||generatedSlug;
+        if(!slug)throw new Error('Shop URL slug nahi mila. Shop ka naam check karein.');
+        // Verify against the same public shop lookup used by customer.html.
+        const {data,error}=await authClient.rpc('customer_portal_business',{p_slug:slug});
         if(error)throw error;
-        const enabled=(data||[]).filter(x=>x.store_enabled && x.business_slug);
-        const current=String(curBiz()?.name||'').trim().toLowerCase();
-        let store=enabled.find(x=>String(x.business_name||'').trim().toLowerCase()===current);
-        if(!store && enabled.length===1)store=enabled[0];
-        if(!store)throw new Error('Is shop ka online customer store abhi enabled nahi hai.');
-        const url=new URL('customer.html',location.href);url.searchParams.set('store',store.business_slug);
+        const store=Array.isArray(data)?data[0]:data;
+        if(!store?.business_id)throw new Error('Is shop ka online customer store nahi mila. Shop name aur online store setup check karein.');
+        const url=new URL('customer.html',location.href);url.searchParams.set('store',slug);
         wrap.innerHTML='';
         new QRCode(wrap,{text:url.toString(),width:200,height:200,correctLevel:QRCode.CorrectLevel.M});
-        document.getElementById('cust-qr-id').textContent='Scan to create username & password or login · '+store.business_name;
+        document.getElementById('cust-qr-id').textContent='Scan to create username & password or login · '+(store.business_name||biz.name);
       } catch(e) {
         wrap.innerHTML='<div class="text-xs text-red-600 py-4">'+String(e.message||'Customer QR could not be created.')+'</div>';
-        document.getElementById('cust-qr-id').textContent='Enable Online Store to create a customer login QR.';
+        document.getElementById('cust-qr-id').textContent='Check the shop slug and online store setup.';
       }
     }
     function renderMembers() {
