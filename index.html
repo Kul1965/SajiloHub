@@ -383,6 +383,7 @@
     <div class="card-3d w-full max-w-sm p-4 space-y-2.5">
       <div class="flex justify-between items-center"><h3 id="prod-modal-title" class="text-sm font-black text-[#b47812]">Product</h3><button onclick="closeModal('modal-prod')" class="text-xs font-bold">✕</button></div>
       <input id="p-sku" placeholder="SKU / Barcode" class="inp">
+      <div class="space-y-1.5"><button id="prod-camera-btn" type="button" onclick="toggleProductCamera()" class="btn-mint w-full py-2 text-xs">📷 Start Camera</button><div id="prod-camera-wrap" class="hidden rounded-xl overflow-hidden border-2 border-[#569e79] bg-black"><video id="prod-camera-video" autoplay playsinline muted class="w-full max-h-52 object-cover"></video><p id="prod-camera-status" class="bg-[#effaf2] px-2 py-1.5 text-[11px] font-bold text-[#245b3d]">Camera starting…</p></div></div>
       <input id="p-name" placeholder="Product Name" class="inp">
       <input id="p-cat" placeholder="Category" class="inp">
       <div class="grid grid-cols-2 gap-2">
@@ -507,7 +508,7 @@
     }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeModal(id) { if (id === 'modal-prod') stopProductCamera(); document.getElementById(id).classList.remove('open'); }
 
     function renderHeader() {
       const biz = curBiz();
@@ -725,14 +726,60 @@
     function openProdModal(id, autoSku) {
       editingProdId = id;
       const p = state.products.find(x => x.id === id);
-      document.getElementById('p-sku').value = p?.sku || (autoSku ? 'SKU-' + Math.floor(100+Math.random()*900) : '');
+      document.getElementById('p-sku').value = p?.sku || '';
       document.getElementById('p-name').value = p?.name || '';
       document.getElementById('p-cat').value = p?.cat || 'Grocery';
       document.getElementById('p-cost').value = p?.cost || '';
       document.getElementById('p-price').value = p?.price || '';
       document.getElementById('p-stock').value = p?.stock || 10;
       openModal('modal-prod');
+      if (autoSku) startProductCamera(); else stopProductCamera();
     }
+    let productCamStream = null, productScanFrame = 0, productBarcodeDetector = null, productScanBusy = false;
+    async function startProductCamera() {
+      const wrap = document.getElementById('prod-camera-wrap'), video = document.getElementById('prod-camera-video'), status = document.getElementById('prod-camera-status'), button = document.getElementById('prod-camera-btn');
+      if (!wrap || !video || !status) return;
+      if (!window.isSecureContext) { status.textContent = 'Camera needs a secure HTTPS connection. Open the installed app or website securely.'; wrap.classList.remove('hidden'); return; }
+      if (!navigator.mediaDevices?.getUserMedia) { status.textContent = 'This browser does not provide camera access. Open this app in Chrome and allow Camera permission.'; wrap.classList.remove('hidden'); return; }
+      stopProductCamera();
+      status.textContent = 'Requesting camera permission…'; wrap.classList.remove('hidden'); button.textContent = '⏹ Stop Camera';
+      try {
+        productCamStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+        video.srcObject = productCamStream; await video.play();
+        if ('BarcodeDetector' in window) {
+          const supported = typeof BarcodeDetector.getSupportedFormats === 'function' ? await BarcodeDetector.getSupportedFormats() : ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code','itf'];
+          const formats = ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code','itf'].filter(x => supported.includes(x));
+          productBarcodeDetector = formats.length ? new BarcodeDetector({ formats }) : null;
+        }
+        status.textContent = productBarcodeDetector ? 'Camera on — barcode ko frame ke andar rakhein.' : 'Camera on. Is browser mein auto barcode reading supported nahi hai; SKU manually type kar sakte hain.';
+        if (productBarcodeDetector) {
+          const scan = async () => {
+            if (!productCamStream) return;
+            if (!productScanBusy && video.readyState >= 2) {
+              productScanBusy = true;
+              try { const found = await productBarcodeDetector.detect(video); if (found?.[0]?.rawValue) { document.getElementById('p-sku').value = found[0].rawValue.trim(); status.textContent = 'Barcode read: ' + found[0].rawValue; stopProductCamera(); return; } }
+              catch (error) { status.textContent = 'Scanning… barcode ko camera ke saamne rakhein.'; }
+              finally { productScanBusy = false; }
+            }
+            if (productCamStream) productScanFrame = requestAnimationFrame(scan);
+          };
+          productScanFrame = requestAnimationFrame(scan);
+        }
+      } catch (error) {
+        stopProductCamera(); wrap.classList.remove('hidden');
+        const reason = error?.name === 'NotAllowedError' || error?.name === 'PermissionDeniedError' ? 'Camera permission blocked. Phone Settings → Apps → Chrome → Permissions → Camera → Allow karein.' : error?.name === 'NotFoundError' ? 'Camera device nahi mila.' : error?.name === 'NotReadableError' ? 'Camera kisi doosri app mein busy hai. Doosri camera app band karke retry karein.' : (error?.message || 'Camera start nahi hua.');
+        status.textContent = reason; button.textContent = '📷 Retry Camera';
+      }
+    }
+    function stopProductCamera() {
+      if (productScanFrame) cancelAnimationFrame(productScanFrame); productScanFrame = 0;
+      if (productCamStream) productCamStream.getTracks().forEach(track => track.stop());
+      productCamStream = null; productBarcodeDetector = null; productScanBusy = false;
+      const video = document.getElementById('prod-camera-video'); if (video) video.srcObject = null;
+      const wrap = document.getElementById('prod-camera-wrap'); if (wrap) wrap.classList.add('hidden');
+      const button = document.getElementById('prod-camera-btn'); if (button) button.textContent = '📷 Start Camera';
+    }
+    function toggleProductCamera() { if (productCamStream) stopProductCamera(); else startProductCamera(); }
     function saveProd() {
       const data = {
         bizId: curBiz().id,
