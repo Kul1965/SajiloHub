@@ -510,6 +510,11 @@
       <input id="c-name" placeholder="Customer Name" class="inp">
       <input id="c-phone" placeholder="Phone" class="inp">
       <textarea id="c-address" placeholder="Full Address" class="inp" rows="2"></textarea>
+      <div class="grid grid-cols-2 gap-2"><button type="button" onclick="document.getElementById('c-photo-camera').click()" class="btn-dark py-2 text-xs">📷 Camera Photo</button><button type="button" onclick="document.getElementById('c-photo-gallery').click()" class="btn-dark py-2 text-xs">🖼 Gallery</button></div>
+      <input id="c-photo-camera" type="file" accept="image/*" capture="user" class="hidden" onchange="handleCustomerPhoto(this)">
+      <input id="c-photo-gallery" type="file" accept="image/*" class="hidden" onchange="handleCustomerPhoto(this)">
+      <div id="c-photo-preview-wrap" class="hidden text-center"><img id="c-photo-preview" alt="Customer photo preview" class="w-16 h-16 rounded-full object-cover mx-auto border-2 border-[#569e79]"><button type="button" onclick="clearCustomerPhoto()" class="text-[10px] text-[#963f2d] underline mt-1">Remove photo</button></div>
+      <p id="c-photo-status" class="text-[10px] text-[#4b6e5c]">Customer photo optional · compressed before saving.</p>
       <input id="c-udhar" type="number" placeholder="Opening Udhar" class="inp">
       <button onclick="saveCust()" class="btn-gold w-full py-2 text-xs">Save Customer</button>
     </div>
@@ -1262,14 +1267,40 @@
       document.getElementById('c-phone').value = c?.phone || '';
       document.getElementById('c-address').value = c?.address || '';
       document.getElementById('c-udhar').value = Number(c?.udhar || 0);
+      customerPhotoData = c?.photoData || '';
+      const preview = document.getElementById('c-photo-preview-wrap');
+      preview.classList.toggle('hidden', !customerPhotoData);
+      if (customerPhotoData) document.getElementById('c-photo-preview').src = customerPhotoData;
+      document.getElementById('c-photo-status').textContent = customerPhotoData ? 'Existing customer photo · choose another to replace.' : 'Customer photo optional · compressed before saving.';
       document.querySelector('#modal-cust h3').textContent = c ? 'Edit Customer' : 'Add Customer';
       document.querySelector('#modal-cust button[onclick="saveCust()"]').textContent = c ? 'Update Customer' : 'Save Customer';
       openModal('modal-cust');
     }
+    async function handleCustomerPhoto(input) {
+      const file=input.files?.[0]; if(!file)return;
+      try {
+        const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
+        const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=data;});
+        const canvas=document.createElement('canvas'),scale=Math.min(1,640/Math.max(img.width,img.height));
+        canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        let quality=.72,out=canvas.toDataURL('image/jpeg',quality);
+        while(out.length*.75>48000&&quality>.25){quality-=.1;out=canvas.toDataURL('image/jpeg',quality);}
+        customerPhotoData=out;document.getElementById('c-photo-preview').src=out;
+        document.getElementById('c-photo-preview-wrap').classList.remove('hidden');
+        document.getElementById('c-photo-status').textContent='Photo ready · compressed to small size.';
+      } catch {toast('Customer photo could not be read.');}
+      input.value='';
+    }
+    function clearCustomerPhoto() {
+      customerPhotoData='';
+      document.getElementById('c-photo-preview-wrap').classList.add('hidden');
+      document.getElementById('c-photo-status').textContent='Photo removed.';
+    }
     function saveCust() {
       const name=document.getElementById('c-name').value.trim();
       if(!name)return toast('Customer name required');
-      const data={name,phone:document.getElementById('c-phone').value.trim(),address:document.getElementById('c-address').value.trim(),udhar:Number(document.getElementById('c-udhar').value||0)};
+      const data={name,phone:document.getElementById('c-phone').value.trim(),address:document.getElementById('c-address').value.trim(),photoData:customerPhotoData,udhar:Number(document.getElementById('c-udhar').value||0)};
       if(editingCustomerId) {
         const c=state.customers.find(x=>String(x.id)===editingCustomerId);
         if(!c)return toast('Customer not found');
@@ -1277,7 +1308,7 @@
       } else {
         state.customers.push({id:'c'+Date.now(),...data});
       }
-      saveState();closeModal('modal-cust');renderMembers();renderCustomers();editingCustomerId=null;
+      saveState();closeModal('modal-cust');renderMembers();renderCustomers();customerPhotoData='';editingCustomerId=null;
       toast('Customer saved');
     }
     function deleteCustomer(id) {
@@ -1306,11 +1337,11 @@
     }
     function renderMembers() {
       const list=document.getElementById('members-list');if(!list)return;
-      list.innerHTML=state.customers.map(c=>'<div class="customer-card p-3 space-y-2"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><b class="block text-xs text-[#244435] truncate">'+c.name+'</b><span class="block text-[10px] text-[#4b6e5c]">'+(c.phone||'No phone')+'</span></div><b class="text-[11px] text-[#91412f] whitespace-nowrap">Udhar: Rs '+Number(c.udhar||0)+'</b></div><div class="flex gap-1.5"><button class="customer-action edit flex-1" onclick="openCustModal(\''+c.id+'\')">✎ Edit</button><button class="customer-action view flex-1" onclick="customerStatement(\''+c.id+'\')">▤ Statement</button><button class="customer-action qr flex-1" onclick="customerQr(\''+c.id+'\')">▦ QR</button><button class="customer-action delete flex-1" onclick="deleteCustomer(\''+c.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No customers yet. Tap + Add Customer.</div>';
+      list.innerHTML=state.customers.map(c=>'<div class="customer-card p-3 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">'+(c.photoData?'<img src="'+c.photoData+'" alt="" class="w-10 h-10 rounded-full object-cover shrink-0 border border-[#a8cdb5]">':'<span class="w-10 h-10 rounded-full bg-[#e5effa] flex items-center justify-center text-xl shrink-0">👤</span>')+'<div class="min-w-0"><b class="block text-xs text-[#244435] truncate">'+c.name+'</b><span class="block text-[10px] text-[#4b6e5c]">'+(c.phone||'No phone')+'</span></div></div><b class="text-[11px] text-[#91412f] whitespace-nowrap">Udhar: Rs '+Number(c.udhar||0)+'</b></div><div class="flex gap-1.5"><button class="customer-action edit flex-1" onclick="openCustModal(\''+c.id+'\')">✎ Edit</button><button class="customer-action view flex-1" onclick="customerStatement(\''+c.id+'\')">▤ Statement</button><button class="customer-action qr flex-1" onclick="customerQr(\''+c.id+'\')">▦ QR</button><button class="customer-action delete flex-1" onclick="deleteCustomer(\''+c.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No customers yet. Tap + Add Customer.</div>';
     }
     function renderCustomers() {
       const list=document.getElementById('customers-list');if(!list)return;
-      list.innerHTML=state.customers.map(c=>'<div class="customer-card px-3 py-2.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><b class="block text-[11px] text-[#244435] truncate">'+c.name+'</b><span class="block text-[10px] text-[#4b6e5c]">'+(c.phone||'No phone')+'</span></div><b class="text-[10px] text-[#91412f] whitespace-nowrap">Rs '+Number(c.udhar||0)+'</b></div><div class="grid grid-cols-4 gap-1"><button class="customer-action edit" onclick="openCustModal(\''+c.id+'\')">✎ Edit</button><button class="customer-action view" onclick="customerStatement(\''+c.id+'\')">▤ View</button><button class="customer-action qr" onclick="customerQr(\''+c.id+'\')">▦ QR</button><button class="customer-action delete" onclick="deleteCustomer(\''+c.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No customers yet. Tap + Add Customer.</div>';
+      list.innerHTML=state.customers.map(c=>'<div class="customer-card px-3 py-2.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">'+(c.photoData?'<img src="'+c.photoData+'" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 border border-[#a8cdb5]">':'<span class="w-9 h-9 rounded-full bg-[#e5effa] flex items-center justify-center text-lg shrink-0">👤</span>')+'<div class="min-w-0"><b class="block text-[11px] text-[#244435] truncate">'+c.name+'</b><span class="block text-[10px] text-[#4b6e5c]">'+(c.phone||'No phone')+'</span></div></div><b class="text-[10px] text-[#91412f] whitespace-nowrap">Rs '+Number(c.udhar||0)+'</b></div><div class="grid grid-cols-4 gap-1"><button class="customer-action edit" onclick="openCustModal(\''+c.id+'\')">✎ Edit</button><button class="customer-action view" onclick="customerStatement(\''+c.id+'\')">▤ View</button><button class="customer-action qr" onclick="customerQr(\''+c.id+'\')">▦ QR</button><button class="customer-action delete" onclick="deleteCustomer(\''+c.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No customers yet. Tap + Add Customer.</div>';
     }
     function addPorter() {
       const v = document.getElementById('porter-inp').value.trim(); if (!v) return;
