@@ -432,18 +432,25 @@
   </div>
 
   <div id="modal-prod" class="modal-backdrop">
-    <div class="card-3d w-full max-w-sm p-4 space-y-2.5">
-      <div class="flex justify-between items-center"><h3 id="prod-modal-title" class="text-sm font-black text-[#b47812]">Product</h3><button onclick="closeModal('modal-prod')" class="text-xs font-bold">✕</button></div>
-      <input id="p-sku" placeholder="SKU / Barcode" class="inp">
-      <div class="space-y-1.5"><button id="prod-camera-btn" type="button" onclick="toggleProductCamera()" class="btn-mint w-full py-2 text-xs">📷 Start Camera</button><div id="prod-camera-wrap" class="hidden rounded-xl overflow-hidden border-2 border-[#569e79] bg-black"><video id="prod-camera-video" autoplay playsinline muted class="w-full max-h-52 object-cover"></video><p id="prod-camera-status" class="bg-[#effaf2] px-2 py-1.5 text-[11px] font-bold text-[#245b3d]">Camera starting…</p></div></div>
-      <input id="p-name" placeholder="Product Name" class="inp">
-      <input id="p-cat" placeholder="Category" class="inp">
-      <div class="grid grid-cols-2 gap-2">
-        <input id="p-cost" type="number" placeholder="Cost Price" class="inp">
-        <input id="p-price" type="number" placeholder="Sell Price" class="inp">
+    <div class="card-3d w-full max-w-xs max-h-[82vh] overflow-y-auto p-3 space-y-2">
+      <div class="flex justify-between items-center"><h3 id="prod-modal-title" class="text-sm font-black text-[#b47812]">Scan Product</h3><button onclick="closeModal('modal-prod')" class="text-base font-bold">✕</button></div>
+      <div id="prod-camera-wrap" class="hidden rounded-xl overflow-hidden border-2 border-[#569e79] bg-black">
+        <video id="prod-camera-video" autoplay playsinline muted class="w-full h-36 object-cover"></video>
+        <p id="prod-camera-status" class="bg-[#effaf2] px-2 py-1.5 text-[11px] font-bold text-[#245b3d]">Camera starting…</p>
       </div>
-      <input id="p-stock" type="number" placeholder="Stock Qty" class="inp">
-      <button onclick="saveProd()" class="btn-mint w-full py-2 text-xs">Save Item</button>
+      <button id="prod-camera-btn" type="button" onclick="toggleProductCamera()" class="btn-mint w-full py-2 text-xs">📷 Start Camera</button>
+      <button id="prod-manual-btn" type="button" onclick="showProductFormAfterScan(true)" class="w-full text-[11px] font-bold text-[#35634b] underline">Enter SKU manually</button>
+      <div id="prod-form-fields" class="hidden space-y-2">
+        <input id="p-sku" placeholder="SKU / Barcode" class="inp">
+        <input id="p-name" placeholder="Product Name" class="inp">
+        <input id="p-cat" placeholder="Category" class="inp">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="p-cost" type="number" placeholder="Cost Price" class="inp">
+          <input id="p-price" type="number" placeholder="Sell Price" class="inp">
+        </div>
+        <input id="p-stock" type="number" placeholder="Stock Qty" class="inp">
+        <button onclick="saveProd()" class="btn-mint w-full py-2 text-xs">Save Item</button>
+      </div>
     </div>
   </div>
 
@@ -921,10 +928,21 @@
       document.getElementById('p-cost').value = p?.cost || '';
       document.getElementById('p-price').value = p?.price || '';
       document.getElementById('p-stock').value = p?.stock || 10;
+      document.getElementById('prod-form-fields').classList.toggle('hidden', !!autoSku && !p);
+      document.getElementById('prod-manual-btn').classList.toggle('hidden', !autoSku || !!p);
+      document.getElementById('prod-modal-title').textContent = autoSku && !p ? 'Scan Product Barcode' : (p ? 'Edit Product' : 'New Product');
       openModal('modal-prod');
-      if (autoSku) startProductCamera(); else stopProductCamera();
+      if (autoSku && !p) startProductCamera(); else stopProductCamera();
     }
     let productCamStream = null, productScanFrame = 0, productBarcodeDetector = null, productScanBusy = false;
+    function showProductFormAfterScan(manual = false) {
+      stopProductCamera();
+      document.getElementById('prod-form-fields').classList.remove('hidden');
+      document.getElementById('prod-manual-btn').classList.add('hidden');
+      document.getElementById('prod-modal-title').textContent = 'Product Details';
+      if (manual) document.getElementById('p-sku').focus();
+      else document.getElementById('p-name').focus();
+    }
     async function startProductCamera() {
       const wrap = document.getElementById('prod-camera-wrap'), video = document.getElementById('prod-camera-video'), status = document.getElementById('prod-camera-status'), button = document.getElementById('prod-camera-btn');
       if (!wrap || !video || !status) return;
@@ -946,7 +964,7 @@
             if (!productCamStream) return;
             if (!productScanBusy && video.readyState >= 2) {
               productScanBusy = true;
-              try { const found = await productBarcodeDetector.detect(video); if (found?.[0]?.rawValue) { document.getElementById('p-sku').value = found[0].rawValue.trim(); status.textContent = 'Barcode read: ' + found[0].rawValue; stopProductCamera(); return; } }
+              try { const found = await productBarcodeDetector.detect(video); if (found?.[0]?.rawValue) { document.getElementById('p-sku').value = found[0].rawValue.trim(); showProductFormAfterScan(false); toast('Barcode scanned. Product details bhariye.'); return; } }
               catch (error) { status.textContent = 'Scanning… barcode ko camera ke saamne rakhein.'; }
               finally { productScanBusy = false; }
             }
@@ -1190,7 +1208,7 @@
         stopBillCamera();
         openProdModal(null, false);
         document.getElementById('p-sku').value = code;
-        document.getElementById('p-name').focus();
+        showProductFormAfterScan(false);
         toast('New product: name, price aur stock bhariye.');
         return;
       }
