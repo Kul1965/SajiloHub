@@ -496,7 +496,7 @@
       <button onclick="switchTab('home')" data-t="home" class="nav-item active rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">⌂</span><span>Home</span></button>
       <button onclick="switchTab('billing')" data-t="billing" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">▦</span><span>Billing</span></button>
       <button onclick="switchTab('cart')" data-t="cart" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">🛒</span><span>Cart <span id="nav-cart-cnt">0</span></span></button>
-      <button onclick="startWalkInSale()" data-t="walkin" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">👥</span><span>Customer</span></button>
+      <button onclick="openCustomerCheckout()" data-t="customer" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">👥</span><span>Customer</span></button>
       <button onclick="switchTab('orders')" data-t="orders" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">🧾</span><span>Orders</span></button>
       <button onclick="switchTab('chat')" data-t="chat" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">✉</span><span>Chat</span></button>
       <button onclick="switchTab('more')" data-t="more" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">☰</span><span>More</span></button>
@@ -807,11 +807,14 @@
       toast(p.name + ' added · Cart ' + (inCart+1) + ' · Stock ' + Number(p.stock||0));
       if (document.getElementById('view-cart') && !document.getElementById('view-cart').classList.contains('hidden')) renderCart();
     }
-    function startWalkInSale() {
+    function openCustomerCheckout() {
       switchTab('cart');
       const customerSelect=document.getElementById('cart-cust');
-      if(customerSelect) customerSelect.value='';
-      toast('Walk-in customer selected · Add items and checkout');
+      if(customerSelect) {
+        customerSelect.value='';
+        customerSelect.focus();
+      }
+      toast('Customer select karein · Walk-in Customer bhi isi list mein hai');
     }
     function updateCartBadge() { document.getElementById('nav-cart-cnt').textContent = state.cart.reduce((s,c) => s + c.qty, 0); }
     function clearCart() { state.cart = []; saveState(); updateCartBadge(); renderCart(); }
