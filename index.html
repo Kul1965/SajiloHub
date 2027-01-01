@@ -965,7 +965,7 @@
       if (customer) {
         const qrBox=area.querySelector('#invoice-customer-qr');
         if (qrBox && window.QRCode) {
-          const vcard='BEGIN:VCARD\\nVERSION:3.0\\nFN:'+String(customer.name||'').replace(/[\\n;]/g,' ')+'\\nTEL:'+String(customer.phone||'')+'\\nADR:;;'+String(customer.address||'').replace(/[\\n;]/g,' ')+'\\nEND:VCARD';
+          const vcard='BEGIN:VCARD\nVERSION:3.0\nFN:'+String(customer.name||'').replace(/[\n;]/g,' ')+'\nTEL:'+String(customer.phone||'')+'\nADR:;;'+String(customer.address||'').replace(/[\n;]/g,' ')+'\nEND:VCARD';
           new QRCode(qrBox,{text:vcard,width:150,height:150,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
         }
       }
