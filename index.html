@@ -442,6 +442,16 @@
       <button id="prod-manual-btn" type="button" onclick="showProductFormAfterScan(true)" class="w-full text-[11px] font-bold text-[#35634b] underline">Enter SKU manually</button>
       <div id="prod-form-fields" class="hidden space-y-2">
         <input id="p-sku" placeholder="SKU / Barcode" class="inp">
+        <div class="space-y-1.5">
+          <div id="p-image-preview-wrap" class="hidden"><img id="p-image-preview" alt="Product photo preview" class="w-20 h-20 object-cover rounded-xl border border-[#9ac2aa] mx-auto"></div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="document.getElementById('p-image-camera').click()" class="btn-dark py-2 text-xs">📷 Camera Photo</button>
+            <button type="button" onclick="document.getElementById('p-image-gallery').click()" class="btn-dark py-2 text-xs">🖼 Gallery</button>
+          </div>
+          <input id="p-image-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleProductImage(this)">
+          <input id="p-image-gallery" type="file" accept="image/*" class="hidden" onchange="handleProductImage(this)">
+          <p id="p-image-status" class="text-[10px] text-[#4b6e5c] text-center">Product photo optional · auto compressed</p>
+        </div>
         <input id="p-name" placeholder="Product Name" class="inp">
         <input id="p-cat" placeholder="Category" class="inp">
         <div class="grid grid-cols-2 gap-2">
@@ -484,7 +494,7 @@
     let activeAuthSession = null;
     let retailCloudSyncBusy = false;
     function productCloudRow(p) {
-      return { id:String(p.id), owner_id:activeAuthSession?.user?.id, business_id:String(p.bizId), sku:String(p.sku||''), name:String(p.name||''), category:String(p.cat||'General'), cost:Number(p.cost||0), price:Number(p.price||0), stock:Number(p.stock||0), updated_at:new Date().toISOString() };
+      return { id:String(p.id), owner_id:activeAuthSession?.user?.id, business_id:String(p.bizId), sku:String(p.sku||''), name:String(p.name||''), category:String(p.cat||'General'), cost:Number(p.cost||0), price:Number(p.price||0), stock:Number(p.stock||0), image_data:p.imageData||null, updated_at:new Date().toISOString() };
     }
     async function saveProductCloud(p) {
       if (!activeAuthSession?.user?.id) return false;
@@ -505,7 +515,7 @@
         } else {
           const cloudById = new Map(cloudRows.map(row => [String(row.id),row]));
           const localById = new Map(state.products.map(p => [String(p.id),p]));
-          const merged = cloudRows.map(row => ({ id:String(row.id),bizId:String(row.business_id),sku:row.sku,name:row.name,cat:row.category,cost:Number(row.cost),price:Number(row.price),stock:Number(row.stock) }));
+          const merged = cloudRows.map(row => ({ id:String(row.id),bizId:String(row.business_id),sku:row.sku,name:row.name,cat:row.category,cost:Number(row.cost),price:Number(row.price),stock:Number(row.stock),imageData:row.image_data||'' }));
           for (const p of state.products) {
             if (!cloudById.has(String(p.id))) { merged.push(p); await saveProductCloud(p); }
           }
@@ -757,9 +767,12 @@
       const list = prods.filter(p => (state.cat==='All'||p.cat===state.cat) && (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)));
       document.getElementById('bill-grid').innerHTML = list.map(p => `
         <div class="card-3d p-3 flex items-center justify-between gap-2">
-          <div>
+          <div class="flex items-center gap-2 min-w-0">
+            ${p.imageData ? `<img src="${p.imageData}" alt="" class="w-11 h-11 rounded-lg object-cover shrink-0">` : ''}
+            <div class="min-w-0">
             <div class="text-xs font-black">${p.name}</div>
             <div class="text-[10px] text-[#4b6e5c]">${p.sku} · Stock: <b>${p.stock}</b></div>
+            </div>
           </div>
           <button onclick="addToCart('${p.id}')" class="btn-gold px-3 py-1.5 text-xs">Rs ${p.price} +</button>
         </div>`).join('') || '<div class="card-3d p-3 text-xs text-[#4b6e5c]">No products found.</div>';
@@ -928,6 +941,10 @@
       document.getElementById('p-cost').value = p?.cost || '';
       document.getElementById('p-price').value = p?.price || '';
       document.getElementById('p-stock').value = p?.stock || 10;
+      productImageData = p?.imageData || '';
+      updateProductImagePreview();
+      document.getElementById('p-image-camera').value = '';
+      document.getElementById('p-image-gallery').value = '';
       document.getElementById('prod-form-fields').classList.toggle('hidden', !!autoSku && !p);
       document.getElementById('prod-manual-btn').classList.toggle('hidden', !autoSku || !!p);
       document.getElementById('prod-modal-title').textContent = autoSku && !p ? 'Scan Product Barcode' : (p ? 'Edit Product' : 'New Product');
@@ -987,6 +1004,51 @@
       const button = document.getElementById('prod-camera-btn'); if (button) button.textContent = '📷 Start Camera';
     }
     function toggleProductCamera() { if (productCamStream) stopProductCamera(); else startProductCamera(); }
+    let productImageData = '';
+    function updateProductImagePreview() {
+      const wrap = document.getElementById('p-image-preview-wrap');
+      const img = document.getElementById('p-image-preview');
+      const status = document.getElementById('p-image-status');
+      if (productImageData) {
+        img.src = productImageData; wrap.classList.remove('hidden');
+        if (status) status.textContent = 'Product photo ready · compressed for sync';
+      } else {
+        img.removeAttribute('src'); wrap.classList.add('hidden');
+        if (status) status.textContent = 'Product photo optional · auto compressed';
+      }
+    }
+    async function handleProductImage(input) {
+      const file = input.files?.[0]; if (!file) return;
+      const status = document.getElementById('p-image-status');
+      status.textContent = 'Compressing photo…';
+      try {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        await new Promise((resolve,reject)=>{ img.onload=resolve; img.onerror=reject; img.src=url; });
+        let width=img.naturalWidth, height=img.naturalHeight;
+        const scale=Math.min(1,900/Math.max(width,height)); width=Math.max(1,Math.round(width*scale)); height=Math.max(1,Math.round(height*scale));
+        const canvas=document.createElement('canvas'); canvas.width=width; canvas.height=height;
+        const ctx=canvas.getContext('2d'); ctx.drawImage(img,0,0,width,height); URL.revokeObjectURL(url);
+        let blob=null;
+        for (let q=0.78;q>=0.25;q-=0.08) {
+          blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',q));
+          if (blob && blob.size<=48000) break;
+        }
+        while (blob && blob.size>48000 && canvas.width>240) {
+          const smaller=document.createElement('canvas'); smaller.width=Math.round(canvas.width*0.78); smaller.height=Math.round(canvas.height*0.78);
+          smaller.getContext('2d').drawImage(canvas,0,0,smaller.width,smaller.height);
+          canvas.width=smaller.width; canvas.height=smaller.height; canvas.getContext('2d').drawImage(smaller,0,0);
+          blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.3));
+        }
+        if (!blob || blob.size>50000) throw new Error('Photo could not be compressed below 50 KB. Choose a smaller photo.');
+        productImageData=await new Promise((resolve,reject)=>{ const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=reject; reader.readAsDataURL(blob); });
+        updateProductImagePreview();
+        status.textContent='Photo ready · '+Math.round(blob.size/1024)+' KB';
+      } catch(error) {
+        status.textContent=error.message||'Photo could not be processed.';
+        toast(status.textContent);
+      } finally { input.value=''; }
+    }
     let pendingBillScanAdd = false;
     async function saveProd() {
       const data = {
@@ -996,7 +1058,8 @@
         cat: document.getElementById('p-cat').value.trim() || 'General',
         cost: Number(document.getElementById('p-cost').value || 0),
         price: Number(document.getElementById('p-price').value || 0),
-        stock: Number(document.getElementById('p-stock').value || 0)
+        stock: Number(document.getElementById('p-stock').value || 0),
+        imageData: productImageData || state.products.find(x => x.id===editingProdId)?.imageData || ''
       };
       if (!data.name) return;
       let savedProductId = editingProdId;
