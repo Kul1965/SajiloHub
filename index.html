@@ -145,9 +145,8 @@
             <input id="admin-avatar-input" type="file" accept="image/*" class="hidden">
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <h1 id="hdr-biz-name" class="text-[15px] font-black text-[#d89b28] drop-shadow-[0_1px_0_rgba(31,58,45,0.35)] truncate leading-tight">SMART RETAIL MART</h1>
-              <span class="px-2 py-0.5 rounded-full bg-[#244435] text-[#e8f5ec] text-[9.5px] font-bold">● Internet online</span>
+            <div class="flex items-center gap-1.5">
+              <h1 id="hdr-biz-name" class="text-[15px] font-black text-[#d89b28] drop-shadow-[0_1px_0_rgba(31,58,45,0.35)] whitespace-normal break-words leading-tight">SMART RETAIL MART</h1>
             </div>
             <p id="hdr-biz-tagline" class="text-[10.5px] text-[#224333] truncate font-medium">Har Saman Mein Bharosa, Har Bill Mein Bachat</p>
             <div class="flex items-center gap-1.5 flex-wrap text-[9.5px] font-extrabold text-[#244435]">
@@ -162,14 +161,15 @@
             <button onclick="setLang('hi')" id="lang-hi" class="px-2 py-1 rounded-lg">HI</button>
             <button onclick="setLang('ne')" id="lang-ne" class="px-2 py-1 rounded-lg">NE</button>
           </div>
-          <button id="auth-header-btn" onclick="authSignOut()" class="hidden btn-dark px-2 py-1.5 text-[10px] whitespace-nowrap">Logout</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
-        <div class="bg-[#e8f4ec] border border-[#9ac2aa] rounded-full py-1 px-2 text-center truncate" id="live-clock">--:--:--</div>
-        <div class="bg-[#e8f4ec] border border-[#9ac2aa] rounded-full py-1 px-2 text-center truncate" id="live-date">--/--/----</div>
-        <button onclick="goMore('supabase')" class="bg-[#e8f4ec] border border-[#9ac2aa] rounded-full py-1 px-2 text-center text-[#236443] truncate" id="cloud-pill">Local Mode</button>
+      <div class="flex items-center gap-1.5 overflow-x-auto pill-scroll text-[10px] font-bold whitespace-nowrap">
+        <div class="shrink-0 bg-[#e8f4ec] border border-[#9ac2aa] rounded-full py-1 px-3 text-center" id="live-clock">--:--:--</div>
+        <div class="shrink-0 bg-[#e8f4ec] border border-[#9ac2aa] rounded-full py-1 px-3 text-center" id="live-date">--/--/----</div>
+        <button onclick="goMore('supabase')" class="shrink-0 bg-[#e8f4ec] border border-[#9ac2aa] rounded-full py-1 px-3 text-center text-[#236443]" id="cloud-pill">Local Mode</button>
+        <span class="shrink-0 px-2 py-1 rounded-full bg-[#244435] text-[#e8f5ec] text-[9.5px] font-bold">● Internet online</span>
+        <button id="auth-header-btn" onclick="authSignOut()" class="hidden shrink-0 btn-dark px-3 py-1.5 text-[10px] whitespace-nowrap">Logout</button>
       </div>
 
       <div class="flex items-center gap-1.5 overflow-x-auto pill-scroll">
