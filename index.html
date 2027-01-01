@@ -899,6 +899,7 @@
       const button = document.getElementById('prod-camera-btn'); if (button) button.textContent = '📷 Start Camera';
     }
     function toggleProductCamera() { if (productCamStream) stopProductCamera(); else startProductCamera(); }
+    let pendingBillScanAdd = false;
     function saveProd() {
       const data = {
         bizId: curBiz().id,
@@ -910,9 +911,11 @@
         stock: Number(document.getElementById('p-stock').value || 0)
       };
       if (!data.name) return;
+      let savedProductId = editingProdId;
       if (editingProdId) Object.assign(state.products.find(x => x.id===editingProdId), data);
-      else state.products.push({ id: 'p'+Date.now(), ...data });
+      else { savedProductId = 'p'+Date.now(); state.products.push({ id: savedProductId, ...data }); }
       saveState(); closeModal('modal-prod'); renderStock(); renderBilling(); renderHome();
+      if (pendingBillScanAdd) { pendingBillScanAdd = false; addToCart(savedProductId); toast('New product saved and added to cart.'); }
     }
 
     function openCustModal() { openModal('modal-cust'); }
@@ -1014,6 +1017,8 @@
     function stopBillCamera() {
       if (billScanFrame) cancelAnimationFrame(billScanFrame);
       billScanFrame = 0;
+      try { zxingControls?.stop(); } catch {}
+      zxingControls = null; zxingReader = null;
       if (camStream) camStream.getTracks().forEach(t => t.stop());
       camStream = null; billBarcodeDetector = null; billScanBusy = false;
       const vid = document.getElementById('cam-video-bill');
@@ -1034,6 +1039,7 @@
         scanBeep();
         const status = document.getElementById('cam-status-bill');
         if (status) status.textContent = 'New barcode ' + code + ' — product details khol rahe hain…';
+        pendingBillScanAdd = true;
         stopBillCamera();
         openProdModal(null, false);
         document.getElementById('p-sku').value = code;
@@ -1053,6 +1059,7 @@
     }
     async function startCam(mode) {
       if (mode !== 'bill') return;
+      unlockScanAudio();
       const wrap = document.getElementById('cam-wrap-bill');
       const vid = document.getElementById('cam-video-bill');
       const status = document.getElementById('cam-status-bill');
