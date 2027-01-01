@@ -895,7 +895,7 @@
               <option value="">Assign Porter</option>
               ${state.porters.map(p => `<option value="${p}" ${o.porter===p?'selected':''}>${p}</option>`).join('')}
             </select>
-            <select onchange="setOrderStatus('${o.id}', this.value)" class="inp py-1 text-xs w-32">
+            <select ${o.status==='Cancelled'?'disabled':''} onchange="setOrderStatus('${o.id}', this.value)" class="inp py-1 text-xs w-32">
               ${state.statuses.map(s => `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
             </select>
             <button onclick="printOrder('${o.id}')" class="btn-dark px-2.5 py-1 text-xs">Print</button>
