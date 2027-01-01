@@ -74,6 +74,8 @@
       border-radius: 11px; padding: 8px 11px; font-size: 12.5px; outline: none;
     }
     .inp:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(216,155,40,0.22); }
+    /* Keep the Android customer picker compact and each customer on one line. */
+    #cart-cust, #cart-cust option { font-size: 12px !important; line-height: 1.2 !important; white-space: nowrap !important; }
     .pill-scroll::-webkit-scrollbar { display: none; }
     .order-new { background: linear-gradient(150deg, #fdf5dc 0%, #f1e2b6 100%); border: 2px solid #d89b28; border-radius: 14px; }
     .order-assigned { background: linear-gradient(150deg, #e2f5f1 0%, #c8e7e0 100%); border: 2px solid #59a99b; border-radius: 14px; }
