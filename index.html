@@ -1476,14 +1476,15 @@
       list.innerHTML='<p class="text-xs text-[#587464]">Loading share register…</p>';
       try{
         const org=String(biz.id);
-        const [mr,lr,ur,sr]=await Promise.all([
+        const [mr,lr,ur,sr,vr]=await Promise.all([
           authClient.from('apna_share_members').select('id,member_code,full_name,mobile_number,joined_on,initial_investment').eq('organization_id',org).order('joined_on',{ascending:true}),
           authClient.from('apna_share_ledger').select('member_id,entry_type,amount,status').eq('organization_id',org).eq('status','approved'),
           authClient.from('apna_share_unit_allotments').select('member_id,units').eq('organization_id',org),
-          authClient.from('apna_share_business_settings').select('share_unit_face_value').eq('organization_id',org).maybeSingle()
+          authClient.from('apna_share_business_settings').select('share_unit_face_value').eq('organization_id',org).maybeSingle(),
+          authClient.from('apna_share_daily_valuations').select('unit_price').eq('organization_id',org).eq('valuation_status','approved').order('valuation_date',{ascending:false}).limit(1).maybeSingle()
         ]);
-        if(mr.error)throw mr.error;if(lr.error)throw lr.error;if(ur.error)throw ur.error;if(sr.error)throw sr.error;
-        const members=mr.data||[],ledger=lr.data||[],allotments=ur.data||[],sharePrice=Number(sr.data?.share_unit_face_value||100);
+        if(mr.error)throw mr.error;if(lr.error)throw lr.error;if(ur.error)throw ur.error;if(sr.error)throw sr.error;if(vr.error)throw vr.error;
+        const members=mr.data||[],ledger=lr.data||[],allotments=ur.data||[],sharePrice=Number(vr.data?.unit_price||sr.data?.share_unit_face_value||100);
         const capital=ledger.filter(x=>x.entry_type==='contribution').reduce((a,x)=>a+Number(x.amount||0),0);
         const profit=ledger.filter(x=>x.entry_type==='income').reduce((a,x)=>a+Number(x.amount||0),0)-ledger.filter(x=>x.entry_type==='expense').reduce((a,x)=>a+Number(x.amount||0),0);
         const units=allotments.reduce((a,x)=>a+Number(x.units||0),0);
