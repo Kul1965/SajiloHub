@@ -1951,7 +1951,7 @@
       if(!activeAuthSession?.user?.id)return toast('Admin login required.');
       if(!confirm('यो मालिकको लगानी रेकर्ड मेटाउने? कुल लगानीबाट पनि रकम घट्नेछ।'))return;
       try{
-        const {error}=await authClient.from('apna_share_founder_contributions').delete().eq('id',id).eq('organization_id','b2');
+        const {error}=await authClient.from('apna_share_founder_contributions').delete().eq('id',id).eq('organization_id',String(curBiz()?.id||''));
         if(error)throw error;
         await loadFounderCapital();toast('लगानी रेकर्ड मेटाइयो।');
       }catch(e){toast('रेकर्ड मेटाउन सकेन: '+(e.message||'Please retry'));}
