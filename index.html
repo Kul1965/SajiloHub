@@ -1040,7 +1040,7 @@
           let remoteItems=[];
           if(orderIds.length){
             const {data:itemRows,error:itemError}=await authClient.from('sajilohub_order_items')
-              .select('order_id,product_record_id,product_name,quantity,unit_price,line_total')
+              .select('order_id,product_record_id,product_name,quantity,unit_price,line_total,unit_cost')
               .in('order_id',orderIds);
             if(itemError)throw itemError;remoteItems=itemRows||[];
           }
@@ -1051,7 +1051,7 @@
             const customer=(state.customers||[]).find(c=>String(c.userId||'')===String(o.customer_user_id||''));
             return {id:String(o.id),invoiceNumber:o.order_number||'',bizId:String(o.organization_id),date:String(o.created_at||'').slice(0,10),
               customer:o.customer_name||customer?.name||'Customer',custId:customer?.id||String(o.customer_user_id||''),
-              items:remoteItems.filter(x=>String(x.order_id)===String(o.id)).map(x=>({id:String(x.product_record_id||''),name:x.product_name,price:Number(x.unit_price||0),cost:0,qty:Number(x.quantity||0)})),
+              items:remoteItems.filter(x=>String(x.order_id)===String(o.id)).map(x=>({id:String(x.product_record_id||''),name:x.product_name,price:Number(x.unit_price||0),cost:Number(x.unit_cost||0),qty:Number(x.quantity||0)})),
               total:Number(o.total||0),commissionPercent:Number(o.commission_percent||0),commissionAmount:Number(o.commission_amount||0),pay:o.payment_method||o.payment_status||'Cash',
               status:statusNames[o.status]||o.status||'New',porter:o.assigned_delivery_staff_id||'',cloudOrder:true,orderGroupId:o.order_group_id||null};
           });
@@ -1765,7 +1765,7 @@
       for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id)&&(!o.bizId||String(x.bizId)===String(o.bizId)));if(p)p.stock=Number(p.stock||0)+Number(item.qty||0);}
       if(o.pay==='Udhar'&&o.custId){const c=state.customers.find(x=>String(x.id)===String(o.custId));if(c)c.udhar=Math.max(0,Number(c.udhar||0)-Number(o.total||0));}
       o.status='Cancelled';o.cancelledAt=new Date().toISOString();saveState();
-      let ok=true;if(activeAuthSession?.user?.id){for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id)&&(!o.bizId||String(x.bizId)===String(o.bizId)));if(p&&!(await saveProductCloud(p)))ok=false;}if(o.cloudOrder){const {error}=await authClient.from('sajilohub_orders').update({status:'cancelled',updated_at:new Date().toISOString()}).eq('id',o.id).eq('organization_id',o.bizId);if(error)ok=false;}}
+      let ok=true;if(activeAuthSession?.user?.id){if(o.cloudOrder){const {error}=await authClient.from('sajilohub_orders').update({status:'cancelled',updated_at:new Date().toISOString()}).eq('id',o.id).eq('organization_id',o.bizId);if(error)ok=false;}else{for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id)&&(!o.bizId||String(x.bizId)===String(o.bizId)));if(p&&!(await saveProductCloud(p)))ok=false;}}}
       renderOrders();renderStock();renderHome();toast('Order cancelled · Stock returned'+(ok?'':' · Cloud stock sync failed'));
     }
     function deleteOrder(id) {
