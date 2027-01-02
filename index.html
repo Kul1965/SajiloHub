@@ -900,6 +900,30 @@
       if (error) throw error;
       return true;
     }
+    function normalizeCustomerMobile(value){
+      let digits=String(value||'').replace(/[^0-9]/g,'');
+      if(digits.startsWith('977')&&digits.length===12)digits=digits.slice(-9);
+      else if(digits.length===10&&(digits.startsWith('0')||digits.startsWith('9')))digits=digits.slice(-9);
+      return digits;
+    }
+    function dedupeCustomerRows(rows){
+      const grouped=new Map();
+      for(const customer of (rows||[])){
+        const mobile=normalizeCustomerMobile(customer.phone),key=mobile?'phone:'+mobile:'id:'+String(customer.id);
+        const prior=grouped.get(key);
+        if(!prior){grouped.set(key,{...customer});continue;}
+        const priorIsSynthetic=String(prior.id||'').startsWith('cu-'),nextIsSynthetic=String(customer.id||'').startsWith('cu-');
+        const keep=priorIsSynthetic&&!nextIsSynthetic?customer:prior;
+        const other=keep===prior?customer:prior;
+        grouped.set(key,{...other,...keep,
+          userId:keep.userId||other.userId||null,
+          photoData:keep.photoData||other.photoData||'',
+          address:keep.address||other.address||'',
+          name:keep.name||other.name||'Customer'
+        });
+      }
+      return Array.from(grouped.values());
+    }
     function businessCloudConfig(biz) {
       return {
         version:1, tagline:biz.tagline||'', business_type:biz.type||'Business',
@@ -953,7 +977,7 @@
         // Keep admin-created and self-registered customers in one cloud directory.
         const activeBusinessId=String(state.activeBiz||state.businesses[0]?.id||'');
         if(activeBusinessId){
-          const localCustomerRows=(state.customers||[]).map(c=>({
+          const localCustomerRows=dedupeCustomerRows(state.customers||[]).map(c=>({
             id:String(c.id),business_id:activeBusinessId,name:String(c.name||'Customer'),
             phone:String(c.phone||''),address:String(c.address||''),photo_data:c.photoData||null,
             source:'admin',updated_at:new Date().toISOString()
@@ -971,7 +995,7 @@
             if(byId>=0)mergedCustomers[byId]={...mergedCustomers[byId],...mapped};
             else mergedCustomers.push(mapped);
           }
-          state.customers=mergedCustomers;
+          state.customers=dedupeCustomerRows(mergedCustomers);
           localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
         }
         const {data:cloudProducts,error:productError}=await authClient.from('sajilohub_retail_products').select('*').eq('owner_id',ownerId);
@@ -1009,7 +1033,7 @@
           for(const p of state.products)await saveProductCloud(p);
           const activeBusinessId=String(state.activeBiz||state.businesses[0]?.id||'');
           if(activeBusinessId){
-            const customerRows=(state.customers||[]).map(c=>({
+            const customerRows=dedupeCustomerRows(state.customers||[]).map(c=>({
               id:String(c.id),business_id:activeBusinessId,name:String(c.name||'Customer'),
               phone:String(c.phone||''),address:String(c.address||''),photo_data:c.photoData||null,
               source:'admin',updated_at:new Date().toISOString()
