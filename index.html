@@ -247,10 +247,18 @@
     }
     /* Theme-independent business feedback: works in Mint and every other palette. */
     #biz-pills button.biz-selected{
+      background:linear-gradient(180deg,#ffe8ae,#d8aa55)!important;
+      color:#442e08!important;
+      border:2px solid #f1c979!important;
       outline:2px solid rgba(255,255,255,.72)!important;
-      outline-offset:2px!important;
-      box-shadow:0 0 0 4px rgba(202,158,65,.48),0 4px 10px rgba(0,0,0,.2)!important;
-      filter:brightness(1.08)!important;
+      outline-offset:1px!important;
+      box-shadow:0 0 0 3px rgba(202,158,65,.38),0 4px 10px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.55)!important;
+      filter:none!important;
+    }
+    #biz-pills button.biz-selected:hover,
+    #biz-pills button.biz-selected:focus-visible{
+      background:linear-gradient(180deg,#fff0c8,#e1b65e)!important;
+      color:#442e08!important;
     }
     #biz-pills button:hover,
     #biz-pills button:focus-visible{
