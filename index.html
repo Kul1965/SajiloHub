@@ -1053,10 +1053,10 @@
           const activeBusinessId=String(state.activeBiz||state.businesses[0]?.id||'');
           if(activeBusinessId){
             const customerRows=dedupeCustomerRows(state.customers||[]).map(c=>({
-              id:String(c.id),business_id:activeBusinessId,name:String(c.name||'Customer'),
+              id:String(c.id),business_id:String(c.bizId||activeBusinessId),name:String(c.name||'Customer'),
               phone:String(c.phone||''),address:String(c.address||''),photo_data:c.photoData||null,
               source:'admin',updated_at:new Date().toISOString()
-            }));
+            })).filter(c=>state.businesses.some(b=>String(b.id)===c.business_id));
             if(customerRows.length){
               const {error:customerError}=await authClient.from('sajilohub_customers').upsert(customerRows,{onConflict:'business_id,id'});
               if(customerError)throw customerError;
