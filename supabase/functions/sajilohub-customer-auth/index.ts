@@ -46,5 +46,5 @@ Deno.serve(async(req:Request)=>{
   if(error)throw new Error(action==="register"?"This username already exists. Enter your existing password to use the same customer account.":"Invalid username or password.");
   if(!data.session)throw new Error("Login session could not be created.");
   return reply({ok:true,session:{access_token:data.session.access_token,refresh_token:data.session.refresh_token}});
- }catch(e){return reply({error:e instanceof Error?e.message:"Customer login failed"},400)}
+ }catch(e){const x=e as any;const message=typeof x?.message==="string"?x.message:typeof x?.error_description==="string"?x.error_description:typeof x==="string"?x:"Customer login failed";console.error("sajilohub-customer-auth failure",{message,code:x?.code||null,details:x?.details||null,hint:x?.hint||null});return reply({error:message,code:x?.code||undefined},400)}
 });
