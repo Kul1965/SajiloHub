@@ -2375,32 +2375,21 @@
       workspaceCloudSyncBusy=true;
       const previousCustomers=state.customers.slice(),previousChats={...state.chats};
       try{
-        // Delete all duplicate rows for this customer in this shop and keep cloud tombstones to block stale-cache resurrection.
-        const customerPhone=normalizeCustomerMobile(c.phone);
-        const matchingCustomers=previousCustomers.filter(x=>String(x.bizId||'')===businessId&&(
-          String(x.id)===String(id)||(customerPhone&&normalizeCustomerMobile(x.phone)===customerPhone)
-        ));
-        const {data:cloudRowsForDelete,error:cloudRowsError}=await authClient.from('sajilohub_customers').select('id,name,phone,user_id').eq('business_id',businessId);
-        if(cloudRowsError)throw cloudRowsError;
-        const cloudMatches=(cloudRowsForDelete||[]).filter(row=>String(row.id)===String(id)||(customerPhone&&normalizeCustomerMobile(row.phone)===customerPhone));
-        const allIds=new Set([...matchingCustomers.map(x=>String(x.id)),...cloudMatches.map(x=>String(x.id)),String(id)]);
-        const deletedRows=[...allIds].map(rowId=>{
-          const local=matchingCustomers.find(x=>String(x.id)===rowId),remote=cloudMatches.find(x=>String(x.id)===rowId);
-          return {id:rowId,business_id:businessId,name:String(local?.name||remote?.name||c.name||'Deleted customer'),
-            phone:String(local?.phone||remote?.phone||c.phone||''),address:'',photo_data:null,source:'deleted',
-            user_id:local?.userId||remote?.user_id||null,updated_at:new Date().toISOString()};
-        });
-        if(!deletedRows.some(row=>row.id===String(id)))deletedRows.push({
-          id:String(id),business_id:businessId,name:String(c.name||'Deleted customer'),
-          phone:String(c.phone||''),address:'',photo_data:null,source:'deleted',
-          user_id:c.userId||null,updated_at:new Date().toISOString()
-        });
-        const {error:customerError}=await authClient.from('sajilohub_customers').upsert(deletedRows,{onConflict:'business_id,id'});
+        // Delete ONLY the exact customer card selected by its stable ID. Never cascade by phone/name.
+        const {data:cloudCustomer,error:cloudCustomerError}=await authClient.from('sajilohub_customers')
+          .select('id,name,phone,user_id').eq('business_id',businessId).eq('id',String(id)).maybeSingle();
+        if(cloudCustomerError)throw cloudCustomerError;
+        const deletedRow={
+          id:String(id),business_id:businessId,name:String(c.name||cloudCustomer?.name||'Deleted customer'),
+          phone:String(c.phone||cloudCustomer?.phone||''),address:'',photo_data:null,source:'deleted',
+          user_id:c.userId||cloudCustomer?.user_id||null,updated_at:new Date().toISOString()
+        };
+        const {error:customerError}=await authClient.from('sajilohub_customers').upsert([deletedRow],{onConflict:'business_id,id'});
         if(customerError)throw customerError;
-        state.customers=state.customers.filter(x=>!matchingCustomers.some(deleted=>String(deleted.id)===String(x.id)&&String(deleted.bizId||'')===businessId));
-        for(const deleted of matchingCustomers)delete state.chats[deleted.id];
-        const profileUserIds=[...new Set(matchingCustomers.map(x=>x.userId).filter(Boolean))];
-        for(const profileUserId of profileUserIds){
+        state.customers=state.customers.filter(x=>!(String(x.id)===String(id)&&String(x.bizId||'')===businessId));
+        delete state.chats[id];
+        const profileUserId=c.userId||cloudCustomer?.user_id||null;
+        if(profileUserId){
           const {error:profileError}=await authClient.from('sajilohub_customer_profiles').delete().eq('business_id',businessId).eq('user_id',profileUserId);
           if(profileError)throw profileError;
         }
