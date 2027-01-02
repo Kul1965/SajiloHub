@@ -927,21 +927,19 @@
       return digits;
     }
     function dedupeCustomerRows(rows){
+      // Customer identity is business + exact row ID only. Phone/name are not unique keys.
       const grouped=new Map();
       for(const customer of (rows||[])){
-        const mobile=normalizeCustomerMobile(customer.phone);
         const businessId=String(customer.bizId||customer.business_id||'');
-        const key=mobile?'business:'+businessId+':phone:'+mobile:'business:'+businessId+':id:'+String(customer.id);
+        const key='business:'+businessId+':id:'+String(customer.id);
         const prior=grouped.get(key);
         if(!prior){grouped.set(key,{...customer});continue;}
-        const priorIsSynthetic=String(prior.id||'').startsWith('cu-'),nextIsSynthetic=String(customer.id||'').startsWith('cu-');
-        const keep=priorIsSynthetic&&!nextIsSynthetic?customer:prior;
-        const other=keep===prior?customer:prior;
-        grouped.set(key,{...other,...keep,
-          userId:keep.userId||other.userId||null,
-          photoData:keep.photoData||other.photoData||'',
-          address:keep.address||other.address||'',
-          name:keep.name||other.name||'Customer'
+        grouped.set(key,{
+          ...prior,...customer,
+          userId:customer.userId||prior.userId||null,
+          photoData:customer.photoData||prior.photoData||'',
+          address:customer.address||prior.address||'',
+          name:customer.name||prior.name||'Customer'
         });
       }
       return Array.from(grouped.values());
