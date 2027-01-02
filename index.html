@@ -245,6 +245,24 @@
     @media (hover:none){
       #biz-pills button:active{filter:brightness(1.3)!important}
     }
+    /* Theme-independent business feedback: works in Mint and every other palette. */
+    #biz-pills button.biz-selected{
+      outline:2px solid rgba(255,255,255,.72)!important;
+      outline-offset:2px!important;
+      box-shadow:0 0 0 4px rgba(202,158,65,.48),0 4px 10px rgba(0,0,0,.2)!important;
+      filter:brightness(1.08)!important;
+    }
+    #biz-pills button:hover,
+    #biz-pills button:focus-visible{
+      transform:translateY(-2px)!important;
+      filter:brightness(1.18)!important;
+      box-shadow:0 0 0 2px rgba(202,158,65,.48),0 5px 12px rgba(0,0,0,.2)!important;
+    }
+    #biz-pills button:active{
+      transform:scale(.94) translateY(1px)!important;
+      filter:brightness(1.3)!important;
+      box-shadow:inset 0 3px 8px rgba(0,0,0,.25),0 0 0 3px rgba(202,158,65,.52)!important;
+    }
     body[data-admin-theme="customer"] .app-header button[onclick*="openModal('modal-biz')"]{
       background:linear-gradient(180deg,#ffe8ae,#d8aa55)!important;color:#442e08!important;
       border:1px dashed #d8aa55!important;
@@ -1579,7 +1597,7 @@
       document.getElementById('hdr-biz-name').textContent = biz.name;
       document.getElementById('hdr-biz-tagline').textContent = biz.tagline;
       document.getElementById('biz-pills').innerHTML = state.businesses.map(b =>
-        `<button onclick="selectBiz('${b.id}')" class="px-2.5 py-1 rounded-xl text-[10.5px] font-extrabold whitespace-nowrap ${b.id===biz.id?'bg-[#e5be6b] text-[#4f3506] border border-[#b88930]':'bg-[#f4fbf6] text-[#2d5240] border border-[#9ec2ab]'}">${b.name}</button>`
+        `<button type="button" aria-pressed="${b.id===biz.id?'true':'false'}" onclick="selectBiz('${b.id}')" class="px-2.5 py-1 rounded-xl text-[10.5px] font-extrabold whitespace-nowrap ${b.id===biz.id?'biz-selected bg-[#e5be6b] text-[#4f3506] border border-[#b88930]':'bg-[#f4fbf6] text-[#2d5240] border border-[#9ec2ab]'}">${b.name}</button>`
       ).join('');
       document.getElementById('cloud-pill').textContent = state.supabase?.url ? 'Cloud Sync' : 'Local Mode';
     }
