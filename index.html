@@ -140,6 +140,27 @@
     body[data-admin-theme="customer"] .modal-backdrop{background:rgba(0,10,20,.72)!important}
     body[data-admin-theme="customer"] main{color:#eff9ff}
     body[data-admin-theme="customer"] main .bg-white{background-color:#124665!important;color:#eff9ff!important}
+    body[data-admin-theme="customer"] main .card-3d,
+    body[data-admin-theme="customer"] main .customer-card,
+    body[data-admin-theme="customer"] main .bg-white,
+    body[data-admin-theme="customer"] main [class*="bg-[#"]{
+      background:linear-gradient(150deg,#124d70 0%,#0b3654 100%)!important;
+      border-color:#1685a8!important;color:#fff!important;
+      box-shadow:0 4px 14px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08)!important;
+    }
+    body[data-admin-theme="customer"] main .card-3d *,
+    body[data-admin-theme="customer"] main .customer-card *,
+    body[data-admin-theme="customer"] main .bg-white *,
+    body[data-admin-theme="customer"] main [class*="bg-[#"] *{
+      color:#fff!important;
+    }
+    body[data-admin-theme="customer"] main .btn-gold,
+    body[data-admin-theme="customer"] main .btn-gold *,
+    body[data-admin-theme="customer"] main button.btn-gold{color:#fff!important}
+    body[data-admin-theme="customer"] main .btn-mint,
+    body[data-admin-theme="customer"] main .btn-mint *,
+    body[data-admin-theme="customer"] main .btn-dark,
+    body[data-admin-theme="customer"] main .btn-dark *{color:#fff!important}
     #print-area:not(.hidden) { position:fixed; inset:0; z-index:1200; display:flex !important; flex-direction:column; align-items:center; overflow-y:auto; padding:8px; background:rgba(22,45,34,.72); }
     #print-area .invoice-paper { width:100%; max-width:440px; margin:0 auto 8px; padding:10px 12px; box-sizing:border-box; background:#fff; border-radius:14px; box-shadow:0 12px 36px rgba(0,0,0,.25); }
     #print-area .invoice-actions { width:100%; max-width:440px; margin:0 auto 6px; display:flex; justify-content:space-between; gap:10px; }
