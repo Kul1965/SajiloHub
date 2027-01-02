@@ -447,6 +447,7 @@
         <div class="card-3d p-3"><div class="text-[10.5px] text-[#4b6e5c] font-semibold" data-i="stockValue">Stock Value</div><div id="kpi-stockval" class="text-lg font-black text-[#246b48] mt-0.5">Rs 0</div></div>
       </div>
 
+      <div id="all-business-overview" class="card-3d p-3 space-y-2"></div>
       <div class="card-3d p-3 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-black text-[#b47812] uppercase" data-i="quickActions">Quick Actions</span>
@@ -1579,6 +1580,9 @@
       document.getElementById('kpi-pending').textContent = pending;
       document.getElementById('kpi-stockval').textContent = 'Rs ' + stockVal;
       document.getElementById('kpi-biz-meta').textContent = `${state.businesses.length} Businesses`;
+      const allOrders=state.orders||[],allSales=allOrders.reduce((sum,o)=>sum+Number(o.total||0),0),allCommission=allOrders.reduce((sum,o)=>sum+Number(o.commissionAmount||0),0);
+      const combined=document.getElementById('all-business-overview');
+      if(combined)combined.innerHTML='<div class="flex items-center justify-between gap-2"><b class="text-xs font-black text-[#b47812]">📊 All Businesses · Combined Overview</b><span class="text-[10px] text-[#587464]">'+state.businesses.length+' businesses</span></div><div class="grid grid-cols-2 gap-2"><div class="rounded-lg bg-white/70 border border-[#c5dfce] p-2"><small class="text-[10px] text-[#587464]">Combined Sales</small><b class="block text-sm text-[#244435]">Rs '+allSales.toLocaleString('en-IN')+'</b></div><div class="rounded-lg bg-white/70 border border-[#c5dfce] p-2"><small class="text-[10px] text-[#587464]">Super Admin Commission</small><b class="block text-sm text-[#244435]">Rs '+allCommission.toLocaleString('en-IN')+'</b></div></div>'+state.businesses.map(b=>{const rows=allOrders.filter(o=>String(o.bizId)===String(b.id));return '<div class="flex items-center justify-between gap-2 border-t border-[#dcebe1] pt-2 text-[10px]"><span class="font-bold text-[#365744]">'+reviewTextSafe(b.name)+'</span><span class="text-right text-[#587464]">Sales Rs '+rows.reduce((sum,o)=>sum+Number(o.total||0),0).toLocaleString('en-IN')+' · Commission Rs '+rows.reduce((sum,o)=>sum+Number(o.commissionAmount||0),0).toLocaleString('en-IN')+'</span></div>';}).join('');
       document.getElementById('home-biz-list').innerHTML = state.businesses.map(b => `
         <div class="p-3 rounded-xl bg-[#f7fcf9] border border-[#b8d8c3] flex items-center justify-between gap-2">
           <div class="min-w-0">
