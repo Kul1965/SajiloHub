@@ -1748,10 +1748,10 @@
     async function cancelOrder(id) {
       const o=state.orders.find(x=>String(x.id)===String(id));if(!o||o.status==='Cancelled'||o.status==='Delivered')return;
       if(!confirm('Cancel order '+o.id+'? Sold quantity will be returned to stock.'))return;
-      for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id));if(p)p.stock=Number(p.stock||0)+Number(item.qty||0);}
+      for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id)&&(!o.bizId||String(x.bizId)===String(o.bizId)));if(p)p.stock=Number(p.stock||0)+Number(item.qty||0);}
       if(o.pay==='Udhar'&&o.custId){const c=state.customers.find(x=>String(x.id)===String(o.custId));if(c)c.udhar=Math.max(0,Number(c.udhar||0)-Number(o.total||0));}
       o.status='Cancelled';o.cancelledAt=new Date().toISOString();saveState();
-      let ok=true;if(activeAuthSession?.user?.id){for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id));if(p&&!(await saveProductCloud(p)))ok=false;}if(o.cloudOrder){const {error}=await authClient.from('sajilohub_orders').update({status:'cancelled',updated_at:new Date().toISOString()}).eq('id',o.id).eq('organization_id',o.bizId);if(error)ok=false;}}
+      let ok=true;if(activeAuthSession?.user?.id){for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id)&&(!o.bizId||String(x.bizId)===String(o.bizId)));if(p&&!(await saveProductCloud(p)))ok=false;}if(o.cloudOrder){const {error}=await authClient.from('sajilohub_orders').update({status:'cancelled',updated_at:new Date().toISOString()}).eq('id',o.id).eq('organization_id',o.bizId);if(error)ok=false;}}
       renderOrders();renderStock();renderHome();toast('Order cancelled · Stock returned'+(ok?'':' · Cloud stock sync failed'));
     }
     function deleteOrder(id) {
