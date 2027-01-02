@@ -651,7 +651,6 @@
         <button onclick="switchMore('wireless')" data-m="wireless" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">Mobile Scan</button>
         <button onclick="switchMore('qrmaker')" data-m="qrmaker" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">QR Maker</button>
         <button onclick="switchMore('members')" data-m="members" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">शेयरधारक</button>
-        <button onclick="switchMore('reviews')" data-m="reviews" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">⭐ Rating</button>
         <button onclick="switchMore('hissedari')" data-m="hissedari" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">🤝 Share Capital</button>
         <button onclick="switchMore('porters')" data-m="porters" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">Porters</button>
         <button onclick="switchMore('reports')" data-m="reports" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">Profit/Loss</button>
@@ -900,11 +899,12 @@
   </div>
 
   <nav class="bottom-nav">
-    <div class="max-w-4xl mx-auto grid grid-cols-8 gap-0.5 px-1 py-1.5 text-[8px] font-extrabold">
+    <div class="max-w-4xl mx-auto grid grid-cols-9 gap-0.5 px-1 py-1.5 text-[8px] font-extrabold">
       <button onclick="switchTab('home')" data-t="home" class="nav-item active rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">⌂</span><span>Home</span></button>
       <button onclick="switchTab('billing')" data-t="billing" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">▦</span><span>Billing</span></button>
       <button onclick="switchTab('cart')" data-t="cart" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">🛒</span><span>Cart <span id="nav-cart-cnt">0</span></span></button>
       <button onclick="switchTab('customers')" data-t="customers" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">👥</span><span>Customer</span></button>
+      <button onclick="openCustomerRatingsFromNav()" data-t="rating" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none text-yellow-500">⭐</span><span>Rating</span></button>
       <button onclick="switchTab('orders')" data-t="orders" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">🧾</span><span>Orders</span></button>
       <button onclick="switchTab('chat')" data-t="chat" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">✉</span><span>Chat</span></button>
       <button onclick="switchTab('share-dividend')" data-t="share-dividend" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">💹</span><span>Share Dividend</span></button>
