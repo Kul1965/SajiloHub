@@ -9,8 +9,9 @@ Deno.serve(async(req:Request)=>{
  try{
   const {action,username,password,business_id}=await req.json();
   const u=String(username||"").trim().toLowerCase(),p=String(password||""),bid=String(business_id||"").trim();
-  if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(u)||p.length<8||!bid)throw new Error("Enter a valid username, password and shop.");
   if(action!=="login"&&action!=="register")throw new Error("Invalid account action.");
+  if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(u)||!p||!bid)throw new Error("Enter a valid username, password and shop.");
+  if(action==="register"&&p.length<8)throw new Error("New passwords must contain at least 8 characters.");
   const url=Deno.env.get("SUPABASE_URL")!,serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,anonKey=Deno.env.get("SUPABASE_ANON_KEY")!;
   const admin=createClient(url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
   const authEmail="u"+hex(u)+"."+bid.replace(/-/g,"")+"@customer-login.invalid";
