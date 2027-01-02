@@ -1094,6 +1094,25 @@
       try{localStorage.setItem('sajilohub_admin_theme',next);}catch(_){}
       const button=document.getElementById('admin-theme-toggle');
       if(button){button.textContent=next==='customer'?'🌿':'🎨';button.title=next==='customer'?'Switch to current Mint-white theme':'Switch to customer blue theme';}
+      styleAdminLanguageButtons();
+    }
+    function styleAdminLanguageButtons(){
+      const active=state?.lang||document.documentElement.lang||'ne';
+      const group=document.getElementById('lang-en')?.parentElement;
+      if(document.body.dataset.adminTheme==='customer'){
+        if(group){group.style.setProperty('background','#0a2636','important');group.style.setProperty('border-color','#28677a','important');}
+        ['en','hi','ne'].forEach(l=>{
+          const el=document.getElementById('lang-'+l);if(!el)return;
+          const chosen=l===active;
+          el.style.setProperty('background',chosen?'linear-gradient(180deg,#ffe8ae,#d8aa55)':'linear-gradient(145deg,#103648,#0a2636)','important');
+          el.style.setProperty('color',chosen?'#442e08':'#ffffff','important');
+          el.style.setProperty('border','1px solid #28677a','important');
+          el.style.setProperty('opacity','1','important');
+        });
+      }else{
+        ['en','hi','ne'].forEach(l=>{const el=document.getElementById('lang-'+l);if(el){el.style.removeProperty('background');el.style.removeProperty('color');el.style.removeProperty('border');el.style.removeProperty('opacity');}});
+        if(group){group.style.removeProperty('background');group.style.removeProperty('border-color');}
+      }
     }
     function toggleAdminTheme(){applyAdminTheme(document.body.dataset.adminTheme==='customer'?'mint':'customer');}
     function initAdminTheme(){let saved='customer';try{saved=localStorage.getItem('sajilohub_admin_theme')||'customer';}catch(_){}applyAdminTheme(saved);}
@@ -1313,6 +1332,7 @@
       document.documentElement.lang = lang;
       saveState();
       ['en','hi','ne'].forEach(l => document.getElementById('lang-'+l).className = 'px-2 py-1 rounded-lg ' + (l===lang ? 'bg-[#e5be6b] text-[#4f3506]' : 'text-[#2d5240]'));
+      styleAdminLanguageButtons();
       document.querySelectorAll('[data-i]').forEach(el => {
         const k = el.dataset.i;
         if (I18N[lang]?.[k]) el.textContent = I18N[lang][k];
