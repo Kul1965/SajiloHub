@@ -390,6 +390,7 @@
         <div class="rounded-xl border border-[#c5dfce] bg-white/75 p-3 space-y-2">
           <div class="flex items-center justify-between gap-2"><div><span class="block text-[10px] text-[#4b6e5c]">मालिकको जम्मा लगानी</span><b id="founder-capital-total" class="text-xl text-[#245a40]">Rs 0</b></div><button onclick="toggleFounderCapitalForm()" class="btn-gold px-3 py-2 text-[11px]">＋ लगानी थप्नुहोस्</button></div>
           <div id="founder-capital-form" class="hidden border-t border-[#c5dfce] pt-2 space-y-2">
+            <input id="founder-capital-edit-id" type="hidden">
             <label class="block text-[10px] font-bold text-[#4b6e5c]">आजको लगानी रकम (Rs)</label>
             <input id="founder-capital-amount" type="number" min="0.01" step="0.01" class="inp w-full" placeholder="रकम लेख्नुहोस्">
             <label class="block text-[10px] font-bold text-[#4b6e5c]">मिति</label>
@@ -1561,24 +1562,53 @@
       if(error)throw error;
       const rows=data||[],total=rows.reduce((sum,x)=>sum+Number(x.amount||0),0);
       totalEl.textContent=formatHissMoney(total);
-      historyEl.innerHTML=rows.length?rows.map(x=>'<div class="flex justify-between gap-2 border-t border-[#e1eee5] pt-1"><span>'+reviewTextSafe(x.contribution_date)+' · '+reviewTextSafe(x.note||'मालिकको लगानी')+'</span><b>'+formatHissMoney(x.amount)+'</b></div>').join(''):'अहिलेसम्म मालिकको लगानी थपिएको छैन।';
+      historyEl.innerHTML=rows.length?rows.map(x=>'<div class="border-t border-[#e1eee5] pt-2 space-y-1"><div class="flex justify-between gap-2"><span>'+reviewTextSafe(x.contribution_date)+' · '+reviewTextSafe(x.note||'मालिकको लगानी')+'</span><b>'+formatHissMoney(x.amount)+'</b></div><div class="flex justify-end gap-2"><button onclick="editFounderCapital(\\''+x.id+'\\')" class="rounded-lg border border-[#b8d8c3] px-2 py-1 text-[10px] font-bold text-[#245a40]">✎ Edit</button><button onclick="deleteFounderCapital(\\''+x.id+'\\')" class="rounded-lg border border-[#e6bdb4] px-2 py-1 text-[10px] font-bold text-[#91412f]">✕ Delete</button></div></div>').join(''):'अहिलेसम्म मालिकको लगानी थपिएको छैन।';
+    }
+    async function editFounderCapital(id){
+      if(!activeAuthSession?.user?.id)return toast('Admin login required.');
+      try{
+        const {data,error}=await authClient.from('apna_share_founder_contributions').select('id,amount,contribution_date,note').eq('id',id).eq('organization_id','b2').single();
+        if(error)throw error;
+        document.getElementById('founder-capital-edit-id').value=data.id;
+        document.getElementById('founder-capital-amount').value=data.amount;
+        document.getElementById('founder-capital-date').value=data.contribution_date;
+        document.getElementById('founder-capital-note').value=data.note||'';
+        document.getElementById('founder-capital-save').textContent='Update लगानी';
+        toggleFounderCapitalForm(true);
+      }catch(e){toast('लगानी विवरण खोल्न सकेन: '+(e.message||''));}
     }
     async function saveFounderCapital(){
-      const amount=Number(document.getElementById('founder-capital-amount').value),date=document.getElementById('founder-capital-date').value,note=document.getElementById('founder-capital-note').value.trim(),btn=document.getElementById('founder-capital-save');
+      const amount=Number(document.getElementById('founder-capital-amount').value),date=document.getElementById('founder-capital-date').value,note=document.getElementById('founder-capital-note').value.trim(),btn=document.getElementById('founder-capital-save'),editId=document.getElementById('founder-capital-edit-id').value;
       if(String(curBiz()?.id)!=='b2')return toast('पहिले HAMISABAIKO DUKAN छान्नुहोस्।');
       if(!activeAuthSession?.user?.id)return toast('Admin login required.');
       if(!Number.isFinite(amount)||amount<=0)return toast('सही लगानी रकम लेख्नुहोस्।');
       if(!date)return toast('लगानी मिति छान्नुहोस्।');
-      if(!confirm(formatHissMoney(amount)+' मालिकको लगानीको रूपमा थप्ने?'))return;
+      if(!confirm((editId?'यो मालिकको लगानी विवरण सच्याउने? ':'यो रकम मालिकको लगानीको रूपमा थप्ने? ')+formatHissMoney(amount)))return;
       btn.disabled=true;
       try{
-        const {error}=await authClient.from('apna_share_founder_contributions').insert({organization_id:'b2',amount,contribution_date:date,note,created_by:activeAuthSession.user.id});
-        if(error)throw error;
+        let result;
+        if(editId){
+          result=await authClient.from('apna_share_founder_contributions').update({amount,contribution_date:date,note}).eq('id',editId).eq('organization_id','b2');
+        }else{
+          result=await authClient.from('apna_share_founder_contributions').insert({organization_id:'b2',amount,contribution_date:date,note,created_by:activeAuthSession.user.id});
+        }
+        if(result.error)throw result.error;
         document.getElementById('founder-capital-amount').value='';
         document.getElementById('founder-capital-note').value='';
-        toggleFounderCapitalForm(false);await loadFounderCapital();toast('मालिकको लगानी सुरक्षित भयो।');
+        document.getElementById('founder-capital-edit-id').value='';
+        btn.textContent='Save लगानी';
+        toggleFounderCapitalForm(false);await loadFounderCapital();toast(editId?'लगानी विवरण अपडेट भयो।':'मालिकको लगानी सुरक्षित भयो।');
       }catch(e){toast('लगानी सुरक्षित भएन: '+(e.message||'Please retry'));}
       finally{btn.disabled=false;}
+    }
+    async function deleteFounderCapital(id){
+      if(!activeAuthSession?.user?.id)return toast('Admin login required.');
+      if(!confirm('यो मालिकको लगानी रेकर्ड मेटाउने? कुल लगानीबाट पनि रकम घट्नेछ।'))return;
+      try{
+        const {error}=await authClient.from('apna_share_founder_contributions').delete().eq('id',id).eq('organization_id','b2');
+        if(error)throw error;
+        await loadFounderCapital();toast('लगानी रेकर्ड मेटाइयो।');
+      }catch(e){toast('रेकर्ड मेटाउन सकेन: '+(e.message||'Please retry'));}
     }
     async function renderShareDividend(){
       const list=document.getElementById('share-dividend-list');if(!list)return;
