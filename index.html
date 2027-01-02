@@ -712,10 +712,14 @@
           <div class="bg-white/75 rounded-xl p-2.5 col-span-2"><span class="block text-[10px] text-[#4b6e5c]">Profit–Loss Details</span><b id="hissedari-profit" class="text-lg text-[#245a40]">—</b></div>
         </div>
         <div class="rounded-xl border border-[#c5dfce] bg-white/70 p-3 space-y-2">
-          <h4 class="text-xs font-black text-[#245a40]">Add Hissedaar</h4>
-          <input id="hiss-name" class="inp" placeholder="Full name">
-          <input id="hiss-phone" class="inp" inputmode="tel" placeholder="Mobile number">
-          <input id="hiss-address" class="inp" placeholder="Address">
+          <h4 class="text-xs font-black text-[#245a40]">मौजूदा ग्राहकबाट शेयर सदस्य छान्नुहोस्</h4>
+          <select id="hiss-customer-select" class="inp" onchange="selectShareCustomer(this.value)">
+            <option value="">पहिले ग्राहक छान्नुहोस्…</option>
+          </select>
+          <p class="text-[10px] text-[#587464]">Customer सूचीमा रहेको व्यक्तिलाई मात्र शेयर सदस्य बनाउन सकिन्छ।</p>
+          <input id="hiss-name" class="inp" placeholder="Full name" readonly>
+          <input id="hiss-phone" class="inp" inputmode="tel" placeholder="Mobile number" readonly>
+          <input id="hiss-address" class="inp" placeholder="Address" readonly>
           <input id="hiss-investment" class="inp" type="number" min="0" step="0.01" placeholder="Investment received (₹)">
           <label class="flex items-start gap-2 text-[10px] text-[#4b6e5c]"><input id="hiss-payment-confirm" type="checkbox" class="mt-0.5"> I confirm this investment amount has actually been received and verified.</label>
           <button id="hiss-save-btn" onclick="saveHissedariInvestor()" class="btn-gold w-full py-2 text-xs">Save Hissedaar &amp; Allot Shares</button>
@@ -1339,7 +1343,7 @@
       if (panel === 'qrmaker') renderStickerSelect();
       if (panel === 'members') renderShareParticipants();
       if (panel === 'reviews') renderAdminReviews();
-      if (panel === 'hissedari') renderHissedari();
+      if (panel === 'hissedari') { refreshShareCustomerOptions(); renderHissedari(); }
       if (panel === 'porters') renderPorters();
       if (panel === 'reports') renderReports();
     }
@@ -1863,10 +1867,27 @@
       }catch(e){list.innerHTML='<p class="text-xs text-[#91412f]">लाभांश विवरण लोड भएन: '+reviewTextSafe(e.message||'Please retry')+'</p>';}
     }
 
+    function refreshShareCustomerOptions(){
+      const sel=document.getElementById('hiss-customer-select');if(!sel)return;
+      const customers=Array.isArray(state.customers)?state.customers:[];
+      const existingPhones=new Set();
+      // Members already registered as shareholders are filtered using the member register loaded below.
+      const selected=sel.value;
+      sel.innerHTML='<option value="">पहिले ग्राहक छान्नुहोस्…</option>'+customers.map(c=>'<option value="'+String(c.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+reviewTextSafe(c.name||'Customer')+' · '+reviewTextSafe(c.phone||'No phone')+'</option>').join('');
+      if(customers.some(c=>String(c.id)===String(selected)))sel.value=selected;
+    }
+    function selectShareCustomer(customerId){
+      const customer=(state.customers||[]).find(c=>String(c.id)===String(customerId));
+      document.getElementById('hiss-name').value=customer?.name||'';
+      document.getElementById('hiss-phone').value=customer?.phone||'';
+      document.getElementById('hiss-address').value=customer?.address||'';
+    }
+
     async function saveHissedariInvestor(){
-      const btn=document.getElementById('hiss-save-btn'),name=document.getElementById('hiss-name').value.trim(),phone=document.getElementById('hiss-phone').value.trim(),address=document.getElementById('hiss-address').value.trim(),amount=Number(document.getElementById('hiss-investment').value||0),verified=document.getElementById('hiss-payment-confirm').checked;
+      const btn=document.getElementById('hiss-save-btn'),customerId=document.getElementById('hiss-customer-select')?.value||'',customer=(state.customers||[]).find(c=>String(c.id)===String(customerId)),name=customer?.name?.trim()||'',phone=customer?.phone?.trim()||'',address=customer?.address?.trim()||'',amount=Number(document.getElementById('hiss-investment').value||0),verified=document.getElementById('hiss-payment-confirm').checked;
       if(String(curBiz()?.id)!=='b2')return toast('Select HAMISABAIKO DUKAN first.');
-      if(!name||!phone)return toast('Name and mobile number are required.');
+      if(!customer)return toast('पहिले Customer सूचीबाट ग्राहक छान्नुहोस्।');
+      if(!name||!phone)return toast('Selected customer needs a name and mobile number.');
       if(!Number.isFinite(amount)||amount<0)return toast('Enter a valid investment amount.');
       if(amount>0&&!verified)return toast('Confirm that payment has actually been received.');
       if(!activeAuthSession?.user?.id)return toast('Admin login required.');
@@ -1874,6 +1895,9 @@
       btn.disabled=true;
       try{
         const org='b2',owner=activeAuthSession.user.id,code='HSD-'+Date.now().toString().slice(-8);
+        const {data:existing,error:existingError}=await authClient.from('apna_share_members').select('id,full_name').eq('organization_id',org).eq('mobile_number',phone).limit(1);
+        if(existingError)throw existingError;
+        if(existing?.length)throw new Error('यो ग्राहक पहिले नै शेयर सदस्य हुनुहुन्छ।');
         const {data:member,error:memberError}=await authClient.from('apna_share_members').insert({
           organization_id:org,owner_id:owner,member_code:code,full_name:name,mobile_number:phone,complete_address:address,joined_on:new Date().toISOString().slice(0,10),initial_investment:0
         }).select('id').single();
@@ -1884,6 +1908,7 @@
           });
           if(ledgerError)throw ledgerError;
         }
+        document.getElementById('hiss-customer-select').value='';
         ['hiss-name','hiss-phone','hiss-address','hiss-investment'].forEach(id=>document.getElementById(id).value='');
         document.getElementById('hiss-payment-confirm').checked=false;
         toast('Hissedaar saved. Share allotment recorded.');
