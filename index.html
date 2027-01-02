@@ -1050,7 +1050,7 @@
         const displayName = 'KUL PRASAD ACHARYA';
         const adminName = document.getElementById('admin-display-name');
         if (adminName) adminName.textContent = displayName;
-        setTimeout(()=>syncWorkspaceCloud(),0);
+        setTimeout(()=>{syncWorkspaceCloud();loadAdminSettings();},0);
       } else {
         document.body.classList.add('auth-locked');
         gate.classList.remove('hidden');
