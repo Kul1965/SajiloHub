@@ -999,7 +999,12 @@
         // Keep admin-created and self-registered customers in one cloud directory.
         const activeBusinessId=String(state.activeBiz||state.businesses[0]?.id||'');
         if(activeBusinessId){
-          const localCustomerRows=dedupeCustomerRows((state.customers||[]).filter(c=>String(c.bizId||'')===activeBusinessId)).map(c=>({
+          // Read cloud deletion tombstones BEFORE uploading local cache, so stale devices cannot resurrect deleted customers.
+          const {data:remoteCustomerRows,error:customerLoadError}=await authClient.from('sajilohub_customers').select('id,name,phone,address,photo_data,user_id,source').eq('business_id',activeBusinessId);
+          if(customerLoadError)throw customerLoadError;
+          const deletedCustomerIds=new Set((remoteCustomerRows||[]).filter(row=>row.source==='deleted').map(row=>String(row.id)));
+          const liveRemoteRows=(remoteCustomerRows||[]).filter(row=>row.source!=='deleted');
+          const localCustomerRows=dedupeCustomerRows((state.customers||[]).filter(c=>String(c.bizId||'')===activeBusinessId&&!deletedCustomerIds.has(String(c.id)))).map(c=>({
             id:String(c.id),business_id:activeBusinessId,name:String(c.name||'Customer'),
             phone:String(c.phone||''),address:String(c.address||''),photo_data:c.photoData||null,
             source:'admin',updated_at:new Date().toISOString()
@@ -1008,8 +1013,8 @@
             const {error:customerSaveError}=await authClient.from('sajilohub_customers').upsert(localCustomerRows,{onConflict:'business_id,id'});
             if(customerSaveError)throw customerSaveError;
           }
-          const {data:remoteCustomers,error:customerLoadError}=await authClient.from('sajilohub_customers').select('id,name,phone,address,photo_data,user_id,source').eq('business_id',activeBusinessId);
-          if(customerLoadError)throw customerLoadError;
+          const {data:remoteCustomers,error:customerRefreshError}=await authClient.from('sajilohub_customers').select('id,name,phone,address,photo_data,user_id,source').eq('business_id',activeBusinessId).neq('source','deleted');
+          if(customerRefreshError)throw customerRefreshError;
           const otherBusinessCustomers=(state.customers||[]).filter(c=>String(c.bizId||'')!==activeBusinessId);
           const activeBusinessCustomers=(remoteCustomers||[]).map(row=>({id:String(row.id),bizId:activeBusinessId,name:row.name||'Customer',phone:row.phone||'',address:row.address||'',photoData:row.photo_data||'',userId:row.user_id||null,source:row.source||'admin'}));
           state.customers=dedupeCustomerRows([...otherBusinessCustomers,...activeBusinessCustomers]);
@@ -2369,15 +2374,31 @@
       workspaceCloudSyncBusy=true;
       const previousCustomers=state.customers.slice(),previousChats={...state.chats};
       try{
-        state.customers=state.customers.filter(x=>String(x.id)!==String(id));
-        delete state.chats[id];
-        const updatedBiz=state.businesses.find(b=>String(b.id)===businessId);
-        const {error:customerError}=await authClient.from('sajilohub_customers').delete().eq('business_id',businessId).eq('id',String(id));
+        // Delete all duplicate rows for this customer in this shop and keep cloud tombstones to block stale-cache resurrection.
+        const customerPhone=normalizeCustomerMobile(c.phone);
+        const matchingCustomers=previousCustomers.filter(x=>String(x.bizId||'')===businessId&&(
+          String(x.id)===String(id)||(customerPhone&&normalizeCustomerMobile(x.phone)===customerPhone)
+        ));
+        const deletedRows=matchingCustomers.map(x=>({
+          id:String(x.id),business_id:businessId,name:String(x.name||c.name||'Deleted customer'),
+          phone:String(x.phone||c.phone||''),address:'',photo_data:null,source:'deleted',
+          user_id:x.userId||null,updated_at:new Date().toISOString()
+        }));
+        if(!deletedRows.some(row=>row.id===String(id)))deletedRows.push({
+          id:String(id),business_id:businessId,name:String(c.name||'Deleted customer'),
+          phone:String(c.phone||''),address:'',photo_data:null,source:'deleted',
+          user_id:c.userId||null,updated_at:new Date().toISOString()
+        });
+        const {error:customerError}=await authClient.from('sajilohub_customers').upsert(deletedRows,{onConflict:'business_id,id'});
         if(customerError)throw customerError;
-        if(c.userId){
-          const {error:profileError}=await authClient.from('sajilohub_customer_profiles').delete().eq('business_id',businessId).eq('user_id',c.userId);
+        state.customers=state.customers.filter(x=>!matchingCustomers.some(deleted=>String(deleted.id)===String(x.id)&&String(deleted.bizId||'')===businessId));
+        for(const deleted of matchingCustomers)delete state.chats[deleted.id];
+        const profileUserIds=[...new Set(matchingCustomers.map(x=>x.userId).filter(Boolean))];
+        for(const profileUserId of profileUserIds){
+          const {error:profileError}=await authClient.from('sajilohub_customer_profiles').delete().eq('business_id',businessId).eq('user_id',profileUserId);
           if(profileError)throw profileError;
         }
+        const updatedBiz=state.businesses.find(b=>String(b.id)===businessId);
         if(updatedBiz){
           const {error:orgError}=await authClient.from('sajilohub_organizations').update({dashboard_config:businessCloudConfig(updatedBiz),updated_at:new Date().toISOString()}).eq('id',businessId).eq('owner_id',ownerId);
           if(orgError)throw orgError;
