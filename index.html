@@ -2275,7 +2275,7 @@
     async function saveCustomerLogin(){
       const c=state.customers.find(x=>String(x.id)===String(customerLoginTargetId));if(!c)return;
       const username=document.getElementById('customer-login-username').value.trim().toLowerCase(),password=document.getElementById('customer-login-password').value;
-      if(!/^[a-z0-9][a-z0-9._-]{1,39}$/.test(username))return toast('Username 2–40 characters ka rakhein.');
+      if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username))return toast('Username 3–30 characters ka rakhein.');
       if(password&&password.length<6)return toast('Password minimum 6 characters rakhein.');
       if(!password&&!confirm('Sirf username update karein?'))return;
       const button=document.querySelector('#modal-customer-login button[onclick="saveCustomerLogin()"]');button.disabled=true;
