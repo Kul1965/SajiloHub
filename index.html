@@ -1028,6 +1028,35 @@
           state.products=merged;
           localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
         }
+        // Pull live customer storefront orders into each business dashboard.
+        const ownedBusinessIds=state.businesses.map(b=>String(b.id));
+        if(ownedBusinessIds.length){
+          const {data:remoteOrders,error:ordersError}=await authClient.from('sajilohub_orders')
+            .select('id,organization_id,order_number,customer_user_id,customer_name,customer_phone,status,payment_method,payment_status,total,assigned_delivery_staff_id,created_at,order_group_id')
+            .in('organization_id',ownedBusinessIds).order('created_at',{ascending:false});
+          if(ordersError)throw ordersError;
+          const orderIds=(remoteOrders||[]).map(o=>String(o.id));
+          let remoteItems=[];
+          if(orderIds.length){
+            const {data:itemRows,error:itemError}=await authClient.from('sajilohub_order_items')
+              .select('order_id,product_record_id,product_name,quantity,unit_price,line_total')
+              .in('order_id',orderIds);
+            if(itemError)throw itemError;remoteItems=itemRows||[];
+          }
+          const statusNames={new:'New',accepted:'Accepted',preparing:'Preparing',ready:'Ready',assigned:'Assigned',picked_up:'Picked Up',on_the_way:'Out for Delivery',delivered:'Delivered',cancelled:'Cancelled',returned:'Returned'};
+          const cloudOrderIds=new Set(orderIds);
+          const localOnly=(state.orders||[]).filter(o=>!cloudOrderIds.has(String(o.id)));
+          const cloudRows=(remoteOrders||[]).map(o=>{
+            const customer=(state.customers||[]).find(c=>String(c.userId||'')===String(o.customer_user_id||''));
+            return {id:String(o.id),bizId:String(o.organization_id),date:String(o.created_at||'').slice(0,10),
+              customer:o.customer_name||customer?.name||'Customer',custId:customer?.id||String(o.customer_user_id||''),
+              items:remoteItems.filter(x=>String(x.order_id)===String(o.id)).map(x=>({id:String(x.product_record_id||''),name:x.product_name,price:Number(x.unit_price||0),cost:0,qty:Number(x.quantity||0)})),
+              total:Number(o.total||0),pay:o.payment_method||o.payment_status||'Cash',
+              status:statusNames[o.status]||o.status||'New',porter:o.assigned_delivery_staff_id||'',cloudOrder:true,orderGroupId:o.order_group_id||null};
+          });
+          state.orders=[...cloudRows,...localOnly];
+          localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+        }
         const pill=document.getElementById('cloud-pill');
         if(pill)pill.textContent='☁ Cloud online';
         renderAll();
