@@ -2006,11 +2006,13 @@
 
     function refreshShareCustomerOptions(){
       const sel=document.getElementById('hiss-customer-select');if(!sel)return;
-      const activeBusinessId=String(curBiz()?.id||'');const customers=Array.isArray(state.customers)?state.customers.filter(c=>String(c.bizId||'')===activeBusinessId):[];
-      const existingPhones=new Set();
-      // Members already registered as shareholders are filtered using the member register loaded below.
+      const allCustomers=Array.isArray(state.customers)?state.customers:[];
+      const unique=new Map();
+      allCustomers.forEach(c=>{const digits=String(c.phone||'').replace(/\D/g,'');const key=digits?'phone:'+digits:'customer:'+String(c.bizId||'')+':'+String(c.id||'');if(!unique.has(key))unique.set(key,c);});
+      const customers=[...unique.values()];
+      // Customer identity is shared: choose the person once, then save the investment against the active business.
       const selected=sel.value;
-      sel.innerHTML='<option value="">पहिले ग्राहक छान्नुहोस्…</option>'+customers.map(c=>'<option value="'+String(c.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+reviewTextSafe(c.name||'Customer')+' · '+reviewTextSafe(c.phone||'No phone')+'</option>').join('');
+      sel.innerHTML='<option value="">पहिले साझा Customer छान्नुहोस्…</option>'+customers.map(c=>{const biz=state.businesses.find(b=>String(b.id)===String(c.bizId));return '<option value="'+String(c.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+reviewTextSafe(c.name||'Customer')+' · '+reviewTextSafe(c.phone||'No phone')+' · '+reviewTextSafe(biz?.name||'Customer list')+'</option>';}).join('');
       if(customers.some(c=>String(c.id)===String(selected)))sel.value=selected;
     }
     function selectShareCustomer(customerId){
