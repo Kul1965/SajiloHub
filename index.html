@@ -763,8 +763,13 @@
       </div>
 
       <div id="m-reports" class="m-panel hidden card-3d p-3.5 space-y-2.5">
-        <h3 class="text-sm font-black text-[#b47812]">Profit &amp; Loss Report</h3>
+        <h3 class="text-sm font-black text-[#b47812]">Profit &amp; Loss Report · Current Business</h3>
         <div id="report-box" class="grid grid-cols-2 gap-2 text-xs"></div>
+        <div class="border-t border-[#c5dfce] pt-3 space-y-2">
+          <h3 class="text-sm font-black text-[#b47812]">Super Admin · Consolidated Business Report</h3>
+          <p class="text-[10px] text-[#587464]">All businesses under this admin · live cloud totals</p>
+          <div id="consolidated-report-box" class="space-y-2 text-xs">Loading consolidated report…</div>
+        </div>
       </div>
 
       <div id="m-esewa" class="m-panel hidden card-3d p-3.5 space-y-2.5">
@@ -2497,6 +2502,31 @@
       document.getElementById('report-box').innerHTML = `
         <div class="p-3 rounded-xl bg-[#f7fcf9] border border-[#b8d8c3]">Revenue: <b>Rs ${rev}</b></div>
         <div class="p-3 rounded-xl bg-[#f7fcf9] border border-[#b8d8c3]">Profit: <b class="text-[#246b48]">Rs ${rev-cost}</b></div>`;
+      loadConsolidatedReports();
+    }
+    async function loadConsolidatedReports(){
+      const box=document.getElementById('consolidated-report-box');if(!box)return;
+      const ids=(state.businesses||[]).map(b=>String(b.id));if(!ids.length){box.textContent='No businesses found.';return;}
+      box.textContent='Loading cloud report…';
+      try{
+        const [orders,ledger,members]=await Promise.all([
+          authClient.from('sajilohub_orders').select('organization_id,total').in('organization_id',ids),
+          authClient.from('apna_share_ledger').select('organization_id,entry_type,amount').in('organization_id',ids).eq('status','approved'),
+          authClient.from('apna_share_members').select('organization_id,id').in('organization_id',ids)
+        ]);
+        if(orders.error)throw orders.error;if(ledger.error)throw ledger.error;if(members.error)throw members.error;
+        const fmt=n=>'Rs '+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+        const rows=(state.businesses||[]).map(b=>{
+          const bid=String(b.id),sales=(orders.data||[]).filter(x=>String(x.organization_id)===bid).reduce((n,x)=>n+Number(x.total||0),0);
+          const entries=(ledger.data||[]).filter(x=>String(x.organization_id)===bid);
+          const income=entries.filter(x=>x.entry_type==='income').reduce((n,x)=>n+Number(x.amount||0),0);
+          const expense=entries.filter(x=>x.entry_type==='expense').reduce((n,x)=>n+Number(x.amount||0),0);
+          const capital=entries.filter(x=>x.entry_type==='contribution').reduce((n,x)=>n+Number(x.amount||0),0);
+          const investorCount=(members.data||[]).filter(x=>String(x.organization_id)===bid).length;
+          return '<div class="rounded-xl border border-[#b8d8c3] bg-white/75 p-3"><b class="text-[#244435]">'+reviewTextSafe(b.name||'Business')+'</b><div class="grid grid-cols-2 gap-2 mt-2"><span>Sales: <b>'+fmt(sales)+'</b></span><span>Net P/L: <b>'+fmt(income-expense)+'</b></span><span>Share capital: <b>'+fmt(capital)+'</b></span><span>Shareholders: <b>'+investorCount+'</b></span></div></div>';
+        });
+        box.innerHTML=rows.join('')+'<div class="rounded-xl bg-[#eaf5ed] border border-[#b8d8c3] p-3"><b>All '+rows.length+' businesses · Consolidated</b><div class="text-[10px] text-[#587464] mt-1">Live totals are shown separately for each business above.</div></div>';
+      }catch(e){box.textContent='Consolidated report could not load: '+(e.message||'Please retry');}
     }
     async function renderWireless() {
       const status = document.getElementById('remote-scan-status');
