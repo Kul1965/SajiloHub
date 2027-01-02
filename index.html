@@ -139,6 +139,38 @@
       background:linear-gradient(135deg,#10394a,#0a2535)!important;
       border-color:#17647a!important;box-shadow:0 8px 24px #0004!important;
     }
+    /* All header controls follow the same dark customer-dashboard palette. */
+    body[data-admin-theme="customer"] .app-header button:not(#lang-en):not(#lang-hi):not(#lang-ne){
+      background:linear-gradient(145deg,#103648,#0a2636)!important;
+      color:#f6fbfc!important;border:1px solid #28677a!important;
+      box-shadow:0 2px 5px #0003!important;
+    }
+    body[data-admin-theme="customer"] .app-header #lang-en,
+    body[data-admin-theme="customer"] .app-header #lang-hi,
+    body[data-admin-theme="customer"] .app-header #lang-ne{
+      background:transparent!important;color:#f6fbfc!important;border:0!important;
+    }
+    body[data-admin-theme="customer"] .app-header #lang-en[class*="bg-[#e5be6b]"],
+    body[data-admin-theme="customer"] .app-header #lang-hi[class*="bg-[#e5be6b]"],
+    body[data-admin-theme="customer"] .app-header #lang-ne[class*="bg-[#e5be6b]"]{
+      background:linear-gradient(180deg,#ffe8ae,#d8aa55)!important;color:#442e08!important;
+    }
+    body[data-admin-theme="customer"] .app-header #biz-pills button[class*="bg-[#e5be6b]"]{
+      background:linear-gradient(180deg,#ffe8ae,#d8aa55)!important;color:#442e08!important;
+      border-color:#d8aa55!important;
+    }
+    body[data-admin-theme="customer"] .app-header #biz-pills button:not([class*="bg-[#e5be6b]"]){
+      background:linear-gradient(145deg,#103648,#0a2636)!important;color:#f6fbfc!important;
+      border-color:#28677a!important;
+    }
+    body[data-admin-theme="customer"] .app-header button[onclick*="openModal('modal-biz')"]{
+      background:linear-gradient(180deg,#ffe8ae,#d8aa55)!important;color:#442e08!important;
+      border:1px dashed #d8aa55!important;
+    }
+    body[data-admin-theme="customer"] .app-header #auth-header-btn{color:#fff!important}
+    body[data-admin-theme="customer"] .app-header span[class*="bg-[#244435]"]{
+      background:#17495a!important;color:#f6fbfc!important;border:1px solid #28677a!important;
+    }
     body[data-admin-theme="customer"] .app-header #hdr-biz-name{color:#f5e8c7!important;text-shadow:0 1px 2px #0008!important}
     body[data-admin-theme="customer"] .app-header #hdr-biz-tagline,
     body[data-admin-theme="customer"] .app-header #admin-display-name{color:#f6fbfc!important}
