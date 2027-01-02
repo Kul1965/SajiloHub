@@ -1013,8 +1013,9 @@
             const {error:customerSaveError}=await authClient.from('sajilohub_customers').upsert(localCustomerRows,{onConflict:'business_id,id'});
             if(customerSaveError)throw customerSaveError;
           }
-          const {data:remoteCustomers,error:customerRefreshError}=await authClient.from('sajilohub_customers').select('id,name,phone,address,photo_data,user_id,source').eq('business_id',activeBusinessId).neq('source','deleted');
+          const {data:refreshedCustomerRows,error:customerRefreshError}=await authClient.from('sajilohub_customers').select('id,name,phone,address,photo_data,user_id,source').eq('business_id',activeBusinessId);
           if(customerRefreshError)throw customerRefreshError;
+          const remoteCustomers=(refreshedCustomerRows||[]).filter(row=>row.source!=='deleted');
           const otherBusinessCustomers=(state.customers||[]).filter(c=>String(c.bizId||'')!==activeBusinessId);
           const activeBusinessCustomers=(remoteCustomers||[]).map(row=>({id:String(row.id),bizId:activeBusinessId,name:row.name||'Customer',phone:row.phone||'',address:row.address||'',photoData:row.photo_data||'',userId:row.user_id||null,source:row.source||'admin'}));
           state.customers=dedupeCustomerRows([...otherBusinessCustomers,...activeBusinessCustomers]);
@@ -2379,11 +2380,16 @@
         const matchingCustomers=previousCustomers.filter(x=>String(x.bizId||'')===businessId&&(
           String(x.id)===String(id)||(customerPhone&&normalizeCustomerMobile(x.phone)===customerPhone)
         ));
-        const deletedRows=matchingCustomers.map(x=>({
-          id:String(x.id),business_id:businessId,name:String(x.name||c.name||'Deleted customer'),
-          phone:String(x.phone||c.phone||''),address:'',photo_data:null,source:'deleted',
-          user_id:x.userId||null,updated_at:new Date().toISOString()
-        }));
+        const {data:cloudRowsForDelete,error:cloudRowsError}=await authClient.from('sajilohub_customers').select('id,name,phone,user_id').eq('business_id',businessId);
+        if(cloudRowsError)throw cloudRowsError;
+        const cloudMatches=(cloudRowsForDelete||[]).filter(row=>String(row.id)===String(id)||(customerPhone&&normalizeCustomerMobile(row.phone)===customerPhone));
+        const allIds=new Set([...matchingCustomers.map(x=>String(x.id)),...cloudMatches.map(x=>String(x.id)),String(id)]);
+        const deletedRows=[...allIds].map(rowId=>{
+          const local=matchingCustomers.find(x=>String(x.id)===rowId),remote=cloudMatches.find(x=>String(x.id)===rowId);
+          return {id:rowId,business_id:businessId,name:String(local?.name||remote?.name||c.name||'Deleted customer'),
+            phone:String(local?.phone||remote?.phone||c.phone||''),address:'',photo_data:null,source:'deleted',
+            user_id:local?.userId||remote?.user_id||null,updated_at:new Date().toISOString()};
+        });
         if(!deletedRows.some(row=>row.id===String(id)))deletedRows.push({
           id:String(id),business_id:businessId,name:String(c.name||'Deleted customer'),
           phone:String(c.phone||''),address:'',photo_data:null,source:'deleted',
