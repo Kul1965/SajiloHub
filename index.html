@@ -1562,7 +1562,7 @@
       if(error)throw error;
       const rows=data||[],total=rows.reduce((sum,x)=>sum+Number(x.amount||0),0);
       totalEl.textContent=formatHissMoney(total);
-      historyEl.innerHTML=rows.length?rows.map(x=>'<div class="border-t border-[#e1eee5] pt-2 space-y-1"><div class="flex justify-between gap-2"><span>'+reviewTextSafe(x.contribution_date)+' · '+reviewTextSafe(x.note||'मालिकको लगानी')+'</span><b>'+formatHissMoney(x.amount)+'</b></div><div class="flex justify-end gap-2"><button onclick="editFounderCapital(\\''+x.id+'\\')" class="rounded-lg border border-[#b8d8c3] px-2 py-1 text-[10px] font-bold text-[#245a40]">✎ Edit</button><button onclick="deleteFounderCapital(\\''+x.id+'\\')" class="rounded-lg border border-[#e6bdb4] px-2 py-1 text-[10px] font-bold text-[#91412f]">✕ Delete</button></div></div>').join(''):'अहिलेसम्म मालिकको लगानी थपिएको छैन।';
+      historyEl.innerHTML=rows.length?rows.map(x=>'<div class="border-t border-[#e1eee5] pt-2 space-y-1"><div class="flex justify-between gap-2"><span>'+reviewTextSafe(x.contribution_date)+' · '+reviewTextSafe(x.note||'मालिकको लगानी')+'</span><b>'+formatHissMoney(x.amount)+'</b></div><div class="flex justify-end gap-2"><button onclick="editFounderCapital(\''+x.id+'\')" class="rounded-lg border border-[#b8d8c3] px-2 py-1 text-[10px] font-bold text-[#245a40]">✎ Edit</button><button onclick="deleteFounderCapital(\''+x.id+'\')" class="rounded-lg border border-[#e6bdb4] px-2 py-1 text-[10px] font-bold text-[#91412f]">✕ Delete</button></div></div>').join(''):'अहिलेसम्म मालिकको लगानी थपिएको छैन।';
     }
     async function editFounderCapital(id){
       if(!activeAuthSession?.user?.id)return toast('Admin login required.');
