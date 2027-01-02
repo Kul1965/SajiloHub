@@ -662,6 +662,7 @@
           <div class="min-w-0 flex-1 space-y-1"><b class="block text-xs text-[#244435]">Admin Header Photo</b><label for="admin-avatar-input" class="btn-gold inline-block px-3 py-1.5 text-[11px] cursor-pointer">📷 Change Photo</label><p id="admin-avatar-status" class="text-[10px] text-[#587464]">Upload JPG, PNG or WebP (max 5 MB).</p></div>
         </div>
         <div class="space-y-1"><label class="text-[11px] font-bold text-[#365744]">Admin Display Name</label><input id="admin-settings-name" class="inp" maxlength="80" placeholder="Admin name"></div>
+        <div class="rounded-xl border border-[#b8d8c3] bg-white/70 p-3 space-y-2"><b class="block text-xs text-[#244435]">Super Admin Commission · Current Business</b><label class="text-[11px] font-bold text-[#365744]">Commission percentage (%)</label><input id="business-commission-percent" class="inp" type="number" min="0" max="100" step="0.01" placeholder="0"><p class="text-[10px] text-[#587464]">This percentage is saved separately for the selected business and applied to new online combined orders.</p><button onclick="saveBusinessCommission()" class="btn-gold w-full py-2 text-xs">Save Commission %</button></div>
         <button onclick="saveAdminSettings()" class="btn-gold w-full py-2 text-xs">Save Settings</button>
       </div>
 
@@ -1475,7 +1476,20 @@
       const input=document.getElementById('admin-settings-name');if(input)input.value=document.getElementById('admin-display-name')?.textContent?.trim()||'KUL PRASAD ACHARYA';
       if(!activeAuthSession?.user?.id)return;
       const status=document.getElementById('admin-avatar-status');if(status)status.textContent='Loading saved admin settings…';
-      await loadAdminSettings();if(status)status.textContent='Upload JPG, PNG or WebP (max 5 MB).';
+      await loadAdminSettings();await loadBusinessCommission();if(status)status.textContent='Upload JPG, PNG or WebP (max 5 MB).';
+    }
+    async function loadBusinessCommission(){
+      const input=document.getElementById('business-commission-percent'),biz=curBiz();if(!input||!biz?.id)return;
+      try{const {data,error}=await authClient.from('sajilohub_business_commission_settings').select('commission_percent').eq('organization_id',String(biz.id)).maybeSingle();if(error)throw error;input.value=Number(data?.commission_percent||0);}
+      catch(e){input.value='0';toast('Commission setting could not load: '+(e.message||''));}
+    }
+    async function saveBusinessCommission(){
+      const input=document.getElementById('business-commission-percent'),biz=curBiz(),owner=activeAuthSession?.user?.id,percent=Number(input?.value);
+      if(!owner)return toast('Admin login required.');
+      if(!biz?.id)return toast('Select a business first.');
+      if(!Number.isFinite(percent)||percent<0||percent>100)return toast('Commission must be between 0 and 100%.');
+      try{const {error}=await authClient.from('sajilohub_business_commission_settings').upsert({organization_id:String(biz.id),commission_percent:percent,updated_by:owner,updated_at:new Date().toISOString()},{onConflict:'organization_id'});if(error)throw error;toast('Commission percentage saved for '+biz.name+'.');}
+      catch(e){toast('Commission save failed: '+(e.message||''));}
     }
     async function loadAdminNotepad(){
       const area=document.getElementById('admin-notepad-text'),status=document.getElementById('admin-notepad-status');
