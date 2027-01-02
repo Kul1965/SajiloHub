@@ -641,6 +641,17 @@
         <button onclick="switchMore('reports')" data-m="reports" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">Profit/Loss</button>
         <button onclick="switchMore('esewa')" data-m="esewa" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">eSewa QR</button>
         <button onclick="switchMore('supabase')" data-m="supabase" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">Supabase</button>
+        <button onclick="switchMore('settings')" data-m="settings" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">⚙️ Settings</button>
+      </div>
+
+      <div id="m-settings" class="m-panel hidden card-3d p-3.5 space-y-3">
+        <div><h3 class="text-sm font-black text-[#b47812]">⚙️ Admin Settings</h3><p class="text-[11px] text-[#4b6e5c]">Admin profile and header photo are saved securely to SajiloHub Cloud.</p></div>
+        <div class="flex items-center gap-3 rounded-xl border border-[#b8d8c3] bg-white/70 p-3">
+          <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-[#d89b28] bg-[#e8f4ec] shrink-0 flex items-center justify-center"><span id="settings-avatar-fallback" class="font-black text-[#b47812]">KP</span><img id="settings-avatar-preview" src="" alt="Admin profile" class="hidden w-full h-full object-cover"></div>
+          <div class="min-w-0 flex-1 space-y-1"><b class="block text-xs text-[#244435]">Admin Header Photo</b><label for="admin-avatar-input" class="btn-gold inline-block px-3 py-1.5 text-[11px] cursor-pointer">📷 Change Photo</label><p id="admin-avatar-status" class="text-[10px] text-[#587464]">Upload JPG, PNG or WebP (max 5 MB).</p></div>
+        </div>
+        <div class="space-y-1"><label class="text-[11px] font-bold text-[#365744]">Admin Display Name</label><input id="admin-settings-name" class="inp" maxlength="80" placeholder="Admin name"></div>
+        <button onclick="saveAdminSettings()" class="btn-gold w-full py-2 text-xs">Save Settings</button>
       </div>
 
       <div id="m-stock" class="m-panel space-y-2.5">
@@ -852,6 +863,7 @@
         <button type="button" class="more-nav-card" onclick="openMoreMenuItem('reports')"><span class="more-nav-icon">📊</span><span>Reports</span></button>
         <button type="button" class="more-nav-card" onclick="openMoreMenuItem('esewa')"><span class="more-nav-icon">💳</span><span>eSewa QR</span></button>
         <button type="button" class="more-nav-card" onclick="openMoreMenuItem('supabase')"><span class="more-nav-icon">☁️</span><span>Cloud Sync</span></button>
+        <button type="button" class="more-nav-card" onclick="openMoreMenuItem('settings')"><span class="more-nav-icon">⚙️</span><span>Settings</span></button>
       </div>
     </div>
   </div>
@@ -1366,10 +1378,41 @@
       if (panel === 'hissedari') { refreshShareCustomerOptions(); renderHissedari(); }
       if (panel === 'porters') renderPorters();
       if (panel === 'reports') renderReports();
+      if (panel === 'settings') renderAdminSettings();
     }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { if (id === 'modal-prod') stopProductCamera(); document.getElementById(id).classList.remove('open'); }
+
+    function applyAdminAvatar(url){
+      const headerImg=document.getElementById('admin-avatar-img'),headerFallback=document.getElementById('admin-avatar-text'),preview=document.getElementById('settings-avatar-preview'),previewFallback=document.getElementById('settings-avatar-fallback');
+      [headerImg,preview].forEach(img=>{if(!img)return;if(url){img.src=url;img.classList.remove('hidden');}else{img.removeAttribute('src');img.classList.add('hidden');}});
+      if(headerFallback)headerFallback.classList.toggle('hidden',!!url);
+      if(previewFallback)previewFallback.classList.toggle('hidden',!!url);
+    }
+    async function loadAdminSettings(){
+      if(!activeAuthSession?.user?.id)return;
+      try{
+        const {data,error}=await authClient.from('sajilohub_admin_settings').select('avatar_url,display_name').eq('owner_id',activeAuthSession.user.id).maybeSingle();
+        if(error)throw error;
+        if(data){applyAdminAvatar(data.avatar_url||'');if(data.display_name){const label=document.getElementById('admin-display-name');if(label)label.textContent=data.display_name;const input=document.getElementById('admin-settings-name');if(input)input.value=data.display_name;}}
+      }catch(err){console.warn('Admin settings load failed:',err.message);}
+    }
+    async function renderAdminSettings(){
+      const input=document.getElementById('admin-settings-name');if(input)input.value=document.getElementById('admin-display-name')?.textContent?.trim()||'KUL PRASAD ACHARYA';
+      if(!activeAuthSession?.user?.id)return;
+      const status=document.getElementById('admin-avatar-status');if(status)status.textContent='Loading saved admin settings…';
+      await loadAdminSettings();if(status)status.textContent='Upload JPG, PNG or WebP (max 5 MB).';
+    }
+    async function saveAdminSettings(){
+      if(!activeAuthSession?.user?.id)return toast('Please login again.');
+      const input=document.getElementById('admin-settings-name'),name=input?.value?.trim();if(!name)return toast('Admin name is required.');
+      try{
+        const {data:current,error:readError}=await authClient.from('sajilohub_admin_settings').select('avatar_url').eq('owner_id',activeAuthSession.user.id).maybeSingle();if(readError)throw readError;
+        const {error}=await authClient.from('sajilohub_admin_settings').upsert({owner_id:activeAuthSession.user.id,avatar_url:current?.avatar_url||null,display_name:name,updated_at:new Date().toISOString()},{onConflict:'owner_id'});if(error)throw error;
+        document.getElementById('admin-display-name').textContent=name;toast('Admin settings saved to Cloud.');
+      }catch(err){toast('Settings save failed: '+(err.message||''));}
+    }
 
     function renderHeader() {
       const biz = curBiz();
@@ -2539,13 +2582,25 @@
       }
     }
 
-    document.getElementById('admin-avatar-input').addEventListener('change', e => {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => {
-        const img = document.getElementById('admin-avatar-img');
-        img.src = r.result; img.classList.remove('hidden');
-        document.getElementById('admin-avatar-text').classList.add('hidden');
-      }; r.readAsDataURL(f);
+    document.getElementById('admin-avatar-input').addEventListener('change', async e => {
+      const file=e.target.files?.[0];if(!file)return;
+      if(file.size>5*1024*1024){toast('Photo 5 MB से कम रखें।');e.target.value='';return;}
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('JPG, PNG या WebP फोटो चुनें।');e.target.value='';return;}
+      const status=document.getElementById('admin-avatar-status');if(status)status.textContent='Uploading photo to Supabase…';
+      try{
+        if(!activeAuthSession?.user?.id)throw new Error('Admin login session not found. Please login again.');
+        const uid=activeAuthSession.user.id,ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=uid+'/admin-avatar.'+ext;
+        const {error:uploadError}=await authClient.storage.from('admin-profile-images').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+        if(uploadError)throw uploadError;
+        const {data}=authClient.storage.from('admin-profile-images').getPublicUrl(path);
+        const avatarUrl=data.publicUrl+(data.publicUrl.includes('?')?'&':'?')+'v='+Date.now();
+        const name=document.getElementById('admin-settings-name')?.value?.trim()||document.getElementById('admin-display-name')?.textContent?.trim()||'KUL PRASAD ACHARYA';
+        const {error:saveError}=await authClient.from('sajilohub_admin_settings').upsert({owner_id:uid,avatar_url:avatarUrl,display_name:name,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
+        if(saveError)throw saveError;
+        applyAdminAvatar(avatarUrl);if(status)status.textContent='Photo saved to Supabase Cloud.';
+        toast('Admin photo cloud में save हो गई।');
+      }catch(err){if(status)status.textContent='Upload failed: '+(err.message||'Unknown error');toast('Admin photo upload failed.');}
+      finally{e.target.value='';}
     });
 
     setInterval(() => {
@@ -2567,7 +2622,7 @@
     }
 
     function renderAll() {
-      setLang(state.lang); renderHeader(); renderHome(); updateCartBadge();
+      setLang(state.lang); renderHeader(); renderHome(); updateCartBadge(); loadAdminSettings();
       document.getElementById('esewa-id').value = state.esewa.id || '';
       document.getElementById('esewa-name').value = state.esewa.name || '';
       document.getElementById('sb-url').value = state.supabase.url || '';
