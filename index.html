@@ -645,6 +645,13 @@
 
     <!-- MORE -->
     <section id="view-more" class="view hidden space-y-2.5">
+      <div class="card-3d p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-black text-[#b47812]">👥 Customers</h2>
+          <button onclick="openCustModal()" class="btn-gold px-3 py-1.5 text-xs">+ Add Customer</button>
+        </div>
+        <div id="customers-list-more" class="space-y-1.5"></div>
+      </div>
       <div class="grid grid-cols-3 gap-1.5 pb-0.5">
         <button onclick="switchMore('stock')" data-m="stock" class="m-tab btn-gold w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">Stock</button>
         <button onclick="switchTab('customers')" data-more-customer class="w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px] btn-dark">👥 Customer</button>
@@ -2133,7 +2140,7 @@
       finally{btn.disabled=false;}
     }
 
-    function renderMore() { switchMore('stock'); }
+    function renderMore() { renderCustomers(); switchMore('stock'); }
     function renderStock() {
       const q = (document.getElementById('stock-search').value || '').toLowerCase();
       const list = state.products.filter(p => p.bizId===curBiz().id && (!state.lowOnly||p.stock<=5) && (!q||p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q)));
@@ -2465,9 +2472,9 @@
       list.innerHTML=members.map(m=>'<div class="customer-card p-3 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">'+(m.photoData?'<img src="'+m.photoData+'" alt="" class="w-10 h-10 rounded-full object-cover shrink-0 border border-[#a8cdb5]">':'<span class="w-10 h-10 rounded-full bg-[#e5effa] flex items-center justify-center text-xl shrink-0">👤</span>')+'<div class="min-w-0"><b class="block text-xs text-[#244435] truncate">'+m.name+'</b><span class="block text-[10px] text-[#4b6e5c]">'+(m.phone||'No phone')+'</span></div></div><b class="text-[11px] text-[#91412f] whitespace-nowrap">Udhar: Rs '+Number(m.udhar||0)+'</b></div><div class="flex gap-1.5"><button class="customer-action edit flex-1" onclick="openMemberModal(\''+m.id+'\')">✎ Edit</button><button class="customer-action delete flex-1" onclick="deleteMember(\''+m.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No members yet. Add a member here; shop customers stay in the Customer tab.</div>';
     }
     function renderCustomers() {
-      const list=document.getElementById('customers-list');if(!list)return;
       const customers=Array.isArray(state.customers)?state.customers:[];
-      list.innerHTML=customers.map(c=>'<div class="customer-card px-3 py-2.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">'+(c.photoData?'<img src="'+c.photoData+'" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 border border-[#a8cdb5]">':'<span class="w-9 h-9 rounded-full bg-[#e5effa] flex items-center justify-center text-lg shrink-0">👤</span>')+'<div class="min-w-0"><b class="block text-[11px] text-[#244435] truncate">'+reviewTextSafe(c.name)+'</b><span class="block text-[10px] text-[#4b6e5c]">'+reviewTextSafe(c.phone||'No phone')+'</span></div></div><b class="text-[10px] text-[#91412f] whitespace-nowrap">Rs '+Number(c.udhar||0)+'</b></div><div class="grid grid-cols-5 gap-1"><button class="customer-action edit" onclick="openCustModal(\''+c.id+'\')">✎ Edit</button><button class="customer-action view" onclick="customerStatement(\''+c.id+'\')">▤ View</button><button class="customer-action qr" onclick="customerQr(\''+c.id+'\')">▦ QR</button><button class="customer-action" style="background:#e5f4ed;color:#245b43;border:1px solid #a8cdb5" onclick="resetCustomerLogin(\''+c.id+'\')">🔐 Login</button><button class="customer-action delete" onclick="deleteCustomer(\''+c.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No customers yet. Tap + Add Customer.</div>';
+      const html=customers.map(c=>'<div class="customer-card px-3 py-2.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">'+(c.photoData?'<img src="'+c.photoData+'" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 border border-[#a8cdb5]">':'<span class="w-9 h-9 rounded-full bg-[#e5effa] flex items-center justify-center text-lg shrink-0">👤</span>')+'<div class="min-w-0"><b class="block text-[11px] text-[#244435] truncate">'+reviewTextSafe(c.name)+'</b><span class="block text-[10px] text-[#4b6e5c]">'+reviewTextSafe(c.phone||'No phone')+'</span></div></div><b class="text-[10px] text-[#91412f] whitespace-nowrap">Rs '+Number(c.udhar||0)+'</b></div><div class="grid grid-cols-5 gap-1"><button class="customer-action edit" onclick="openCustModal(\''+c.id+'\')">✎ Edit</button><button class="customer-action view" onclick="customerStatement(\''+c.id+'\')">▤ View</button><button class="customer-action qr" onclick="customerQr(\''+c.id+'\')">▦ QR</button><button class="customer-action" style="background:#e5f4ed;color:#245b43;border:1px solid #a8cdb5" onclick="resetCustomerLogin(\''+c.id+'\')">🔐 Login</button><button class="customer-action delete" onclick="deleteCustomer(\''+c.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No customers yet. Tap + Add Customer.</div>';
+      ['customers-list','customers-list-more'].forEach(id=>{const list=document.getElementById(id);if(list)list.innerHTML=html;});
     }
     async function renderShareParticipants() {
       const list=document.getElementById('share-participants-list');if(!list)return;
