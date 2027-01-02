@@ -2382,16 +2382,25 @@
         const {data:cloudCustomer,error:cloudCustomerError}=await authClient.from('sajilohub_customers')
           .select('id,name,phone,user_id').eq('business_id',businessId).eq('id',String(id)).maybeSingle();
         if(cloudCustomerError)throw cloudCustomerError;
+        const profileUserId=c.userId||cloudCustomer?.user_id||null;
         const deletedRow={
           id:String(id),business_id:businessId,name:String(c.name||cloudCustomer?.name||'Deleted customer'),
           phone:String(c.phone||cloudCustomer?.phone||''),address:'',photo_data:null,source:'deleted',
-          user_id:c.userId||cloudCustomer?.user_id||null,updated_at:new Date().toISOString()
+          // A tombstone is not a live customer identity. Clear user_id so the partial
+          // (business_id,user_id) unique index cannot reject deletion when a linked
+          // account has another historical/admin customer row.
+          user_id:null,updated_at:new Date().toISOString()
         };
         const {error:customerError}=await authClient.from('sajilohub_customers').upsert([deletedRow],{onConflict:'business_id,id'});
         if(customerError)throw customerError;
+        // Supabase can accept a request without returning a row when RLS blocks it.
+        // Verify the tombstone before showing success or removing the local card.
+        const {data:verifiedTombstone,error:verifyError}=await authClient.from('sajilohub_customers')
+          .select('id,source').eq('business_id',businessId).eq('id',String(id)).maybeSingle();
+        if(verifyError)throw verifyError;
+        if(!verifiedTombstone||verifiedTombstone.source!=='deleted')throw new Error('Cloud delete could not be verified. Customer was kept.');
         state.customers=state.customers.filter(x=>!(String(x.id)===String(id)&&String(x.bizId||'')===businessId));
         delete state.chats[id];
-        const profileUserId=c.userId||cloudCustomer?.user_id||null;
         if(profileUserId){
           const {error:profileError}=await authClient.from('sajilohub_customer_profiles').delete().eq('business_id',businessId).eq('user_id',profileUserId);
           if(profileError)throw profileError;
