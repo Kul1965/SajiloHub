@@ -635,19 +635,19 @@
 
     <!-- MORE -->
     <section id="view-more" class="view hidden space-y-2.5">
-      <div class="flex gap-1.5 overflow-x-auto pill-scroll pb-0.5">
-        <button onclick="switchMore('stock')" data-m="stock" class="m-tab btn-gold px-3 py-1.5 text-[11px] whitespace-nowrap">Stock</button>
-        <button onclick="switchMore('wireless')" data-m="wireless" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">Mobile Scan</button>
-        <button onclick="switchMore('qrmaker')" data-m="qrmaker" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">QR Maker</button>
-        <button onclick="switchMore('members')" data-m="members" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">शेयरधारक</button>
-        <button onclick="switchMore('reviews')" data-m="reviews" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">⭐ Reviews</button>
-        <button onclick="switchMore('hissedari')" data-m="hissedari" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">🤝 Share Member &amp; Capital Management</button>
-        <button onclick="switchMore('porters')" data-m="porters" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">Porters</button>
-        <button onclick="switchMore('reports')" data-m="reports" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">Profit/Loss</button>
-        <button onclick="switchMore('esewa')" data-m="esewa" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">eSewa QR</button>
-        <button onclick="switchMore('supabase')" data-m="supabase" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">Supabase</button>
-        <button onclick="switchMore('settings')" data-m="settings" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">⚙️ Settings</button>
-        <button onclick="switchMore('notepad')" data-m="notepad" class="m-tab btn-dark px-3 py-1.5 text-[11px] whitespace-nowrap">📝 Notepad</button>
+      <div class="grid grid-cols-3 gap-1.5 pb-0.5">
+        <button onclick="switchMore('stock')" data-m="stock" class="m-tab btn-gold w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">Stock</button>
+        <button onclick="switchMore('wireless')" data-m="wireless" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">Mobile Scan</button>
+        <button onclick="switchMore('qrmaker')" data-m="qrmaker" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">QR Maker</button>
+        <button onclick="switchMore('members')" data-m="members" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">शेयरधारक</button>
+        <button onclick="switchMore('reviews')" data-m="reviews" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">⭐ Reviews</button>
+        <button onclick="switchMore('hissedari')" data-m="hissedari" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">🤝 Share Capital</button>
+        <button onclick="switchMore('porters')" data-m="porters" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">Porters</button>
+        <button onclick="switchMore('reports')" data-m="reports" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">Profit/Loss</button>
+        <button onclick="switchMore('esewa')" data-m="esewa" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">eSewa QR</button>
+        <button onclick="switchMore('supabase')" data-m="supabase" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">Supabase</button>
+        <button onclick="switchMore('settings')" data-m="settings" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">⚙️ Settings</button>
+        <button onclick="switchMore('notepad')" data-m="notepad" class="m-tab btn-dark w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px]">📝 Notepad</button>
       </div>
 
       <div id="m-notepad" class="m-panel hidden card-3d p-3.5 space-y-3">
@@ -1448,7 +1448,7 @@
     function switchMore(panel) {
       document.querySelectorAll('.m-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('m-' + panel).classList.remove('hidden');
-      document.querySelectorAll('.m-tab').forEach(b => b.className = 'm-tab px-3 py-1.5 text-[11px] whitespace-nowrap ' + (b.dataset.m === panel ? 'btn-gold' : 'btn-dark'));
+      document.querySelectorAll('.m-tab').forEach(b => b.className = 'm-tab w-full min-h-[44px] flex items-center justify-center text-center leading-tight rounded-xl px-2 py-2 text-[10px] ' + (b.dataset.m === panel ? 'btn-gold' : 'btn-dark'));
       if (panel === 'stock') renderStock();
       if (panel === 'wireless') renderWireless();
       if (panel === 'qrmaker') renderStickerSelect();
