@@ -300,8 +300,8 @@
     <section id="view-customers" class="view hidden space-y-2.5">
       <div class="card-3d p-3 space-y-2">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-[#b47812]">Participation</h2>
-          <button onclick="openCustModal()" class="btn-gold px-3 py-1.5 text-xs">+ Add Customer</button>
+          <h2 class="text-sm font-black text-[#b47812]">सहभागिता</h2>
+          <span class="text-[10px] font-bold text-[#4b6e5c]">शेयर सदस्य मात्र</span>
         </div>
         <div id="customers-list" class="space-y-1.5"></div>
       </div>
@@ -1963,9 +1963,24 @@
       const members=Array.isArray(state.members)?state.members:[];
       list.innerHTML=members.map(m=>'<div class="customer-card p-3 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">'+(m.photoData?'<img src="'+m.photoData+'" alt="" class="w-10 h-10 rounded-full object-cover shrink-0 border border-[#a8cdb5]">':'<span class="w-10 h-10 rounded-full bg-[#e5effa] flex items-center justify-center text-xl shrink-0">👤</span>')+'<div class="min-w-0"><b class="block text-xs text-[#244435] truncate">'+m.name+'</b><span class="block text-[10px] text-[#4b6e5c]">'+(m.phone||'No phone')+'</span></div></div><b class="text-[11px] text-[#91412f] whitespace-nowrap">Udhar: Rs '+Number(m.udhar||0)+'</b></div><div class="flex gap-1.5"><button class="customer-action edit flex-1" onclick="openMemberModal(\''+m.id+'\')">✎ Edit</button><button class="customer-action delete flex-1" onclick="deleteMember(\''+m.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No members yet. Add a member here; shop customers stay in the Customer tab.</div>';
     }
-    function renderCustomers() {
+    async function renderCustomers() {
       const list=document.getElementById('customers-list');if(!list)return;
-      list.innerHTML=state.customers.map(c=>'<div class="customer-card px-3 py-2.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">'+(c.photoData?'<img src="'+c.photoData+'" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 border border-[#a8cdb5]">':'<span class="w-9 h-9 rounded-full bg-[#e5effa] flex items-center justify-center text-lg shrink-0">👤</span>')+'<div class="min-w-0"><b class="block text-[11px] text-[#244435] truncate">'+c.name+'</b><span class="block text-[10px] text-[#4b6e5c]">'+(c.phone||'No phone')+'</span></div></div><b class="text-[10px] text-[#91412f] whitespace-nowrap">Rs '+Number(c.udhar||0)+'</b></div><div class="grid grid-cols-4 gap-1"><button class="customer-action edit" onclick="openCustModal(\''+c.id+'\')">✎ Edit</button><button class="customer-action view" onclick="customerStatement(\''+c.id+'\')">▤ View</button><button class="customer-action qr" onclick="customerQr(\''+c.id+'\')">▦ QR</button><button class="customer-action delete" onclick="deleteCustomer(\''+c.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No customers yet. Tap + Add Customer.</div>';
+      list.innerHTML='<p class="text-xs text-[#587464] py-3 text-center">शेयर सदस्य विवरण लोड हुँदैछ…</p>';
+      try{
+        const org=String(curBiz()?.id||'');
+        const [mr,lr,ur]=await Promise.all([
+          authClient.from('apna_share_members').select('id,member_code,full_name,mobile_number,joined_on').eq('organization_id',org).order('joined_on',{ascending:true}),
+          authClient.from('apna_share_ledger').select('member_id,entry_type,amount,status').eq('organization_id',org).eq('status','approved'),
+          authClient.from('apna_share_unit_allotments').select('member_id,units').eq('organization_id',org)
+        ]);
+        if(mr.error)throw mr.error;if(lr.error)throw lr.error;if(ur.error)throw ur.error;
+        const members=mr.data||[],ledger=lr.data||[],allotments=ur.data||[];
+        list.innerHTML=members.map(m=>{
+          const invested=ledger.filter(x=>x.member_id===m.id&&x.entry_type==='contribution').reduce((sum,x)=>sum+Number(x.amount||0),0);
+          const units=allotments.filter(x=>x.member_id===m.id).reduce((sum,x)=>sum+Number(x.units||0),0);
+          return '<article class="customer-card px-3 py-2.5 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><b class="block text-[11px] text-[#244435] truncate">'+reviewTextSafe(m.full_name)+'</b><span class="block text-[10px] text-[#4b6e5c]">'+reviewTextSafe(m.member_code||'')+' · '+reviewTextSafe(m.mobile_number||'')+'</span></div><span class="text-[10px] font-bold text-[#246b48]">शेयर सदस्य</span></div><div class="grid grid-cols-2 gap-2 text-[10px] text-[#4b6e5c]"><span>लगानी <b class="text-[#244435]">'+formatHissMoney(invested)+'</b></span><span>शेयर संख्या <b class="text-[#244435]">'+units.toLocaleString('en-IN',{maximumFractionDigits:4})+'</b></span></div></article>';
+        }).join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">अहिलेसम्म कुनै शेयर सदस्य छैन।</div>';
+      }catch(e){list.innerHTML='<p class="text-xs text-[#91412f] py-3 text-center">शेयर सदस्य विवरण लोड भएन: '+reviewTextSafe(e.message||'')+'</p>';}
     }
     function renderCustomerTodayDetails() {
       const box=document.getElementById('customer-today-details');
