@@ -1854,7 +1854,7 @@
     async function renderHissedari(){
       const list=document.getElementById('hissedari-list');if(!list)return;
       const biz=curBiz();
-      if(String(biz?.id)!=='b2'){list.innerHTML='<p class="text-xs text-[#91412f]">Hissedari is enabled only for HAMISABAIKO DUKAN.</p>';return;}
+      if(!biz?.id){list.innerHTML='<p class="text-xs text-[#91412f]">पहिले business छान्नुहोस्।</p>';return;}
       if(!activeAuthSession?.user?.id){list.innerHTML='<p class="text-xs text-[#91412f]">Admin login required.</p>';return;}
       list.innerHTML='<p class="text-xs text-[#587464]">Loading share register…</p>';
       try{
@@ -1904,7 +1904,7 @@
     async function loadFounderCapital(){
       const totalEl=document.getElementById('founder-capital-total'),historyEl=document.getElementById('founder-capital-history');
       if(!totalEl||!historyEl)return;
-      const {data,error}=await authClient.from('apna_share_founder_contributions').select('id,amount,contribution_date,note,created_at').eq('organization_id','b2').order('contribution_date',{ascending:false}).order('created_at',{ascending:false});
+      const {data,error}=await authClient.from('apna_share_founder_contributions').select('id,amount,contribution_date,note,created_at') .eq('organization_id',String(curBiz()?.id||'')).order('contribution_date',{ascending:false}).order('created_at',{ascending:false});
       if(error)throw error;
       const rows=data||[],total=rows.reduce((sum,x)=>sum+Number(x.amount||0),0);
       totalEl.textContent=formatHissMoney(total);
@@ -1913,7 +1913,7 @@
     async function editFounderCapital(id){
       if(!activeAuthSession?.user?.id)return toast('Admin login required.');
       try{
-        const {data,error}=await authClient.from('apna_share_founder_contributions').select('id,amount,contribution_date,note').eq('id',id).eq('organization_id','b2').single();
+        const {data,error}=await authClient.from('apna_share_founder_contributions').select('id,amount,contribution_date,note').eq('id',id).eq('organization_id',String(curBiz()?.id||'')).single();
         if(error)throw error;
         document.getElementById('founder-capital-edit-id').value=data.id;
         document.getElementById('founder-capital-amount').value=data.amount;
@@ -1925,7 +1925,7 @@
     }
     async function saveFounderCapital(){
       const amount=Number(document.getElementById('founder-capital-amount').value),date=document.getElementById('founder-capital-date').value,note=document.getElementById('founder-capital-note').value.trim(),btn=document.getElementById('founder-capital-save'),editId=document.getElementById('founder-capital-edit-id').value;
-      if(String(curBiz()?.id)!=='b2')return toast('पहिले HAMISABAIKO DUKAN छान्नुहोस्।');
+      if(!curBiz()?.id)return toast('पहिले business छान्नुहोस्।');
       if(!activeAuthSession?.user?.id)return toast('Admin login required.');
       if(!Number.isFinite(amount)||amount<=0)return toast('सही लगानी रकम लेख्नुहोस्।');
       if(!date)return toast('लगानी मिति छान्नुहोस्।');
@@ -1934,9 +1934,9 @@
       try{
         let result;
         if(editId){
-          result=await authClient.from('apna_share_founder_contributions').update({amount,contribution_date:date,note}).eq('id',editId).eq('organization_id','b2');
+          result=await authClient.from('apna_share_founder_contributions').update({amount,contribution_date:date,note}).eq('id',editId).eq('organization_id',String(curBiz()?.id||''));
         }else{
-          result=await authClient.from('apna_share_founder_contributions').insert({organization_id:'b2',amount,contribution_date:date,note,created_by:activeAuthSession.user.id});
+          result=await authClient.from('apna_share_founder_contributions').insert({organization_id:String(curBiz().id),amount,contribution_date:date,note,created_by:activeAuthSession.user.id});
         }
         if(result.error)throw result.error;
         document.getElementById('founder-capital-amount').value='';
@@ -1958,13 +1958,13 @@
     }
     async function renderShareDividend(){
       const list=document.getElementById('share-dividend-list');if(!list)return;
-      if(String(curBiz()?.id)!=='b2'){list.innerHTML='<p class="text-xs text-[#91412f]">यो पृष्ठ HAMISABAIKO DUKAN का लागि मात्र उपलब्ध छ।</p>';return;}
+      if(!curBiz()?.id){list.innerHTML='<p class="text-xs text-[#91412f]">पहिले business छान्नुहोस्।</p>';return;}
       if(!activeAuthSession?.user?.id){list.innerHTML='<p class="text-xs text-[#91412f]">Admin login required.</p>';return;}
       renderShareOverview();
       try{await loadFounderCapital();}catch(e){const h=document.getElementById('founder-capital-history');if(h)h.textContent='मालिकको लगानी विवरण लोड भएन: '+(e.message||'');}
       list.innerHTML='<p class="text-xs text-[#587464]">हिसाब लोड हुँदैछ…</p>';
       try{
-        const org='b2';
+        const org=String(curBiz().id);
         const [mr,lr,ur,tr]=await Promise.all([
           authClient.from('apna_share_members').select('id,member_code,full_name,mobile_number').eq('organization_id',org).order('joined_on',{ascending:true}),
           authClient.from('apna_share_ledger').select('id,member_id,entry_type,amount,status,entry_date,created_at').eq('organization_id',org).eq('status','approved'),
@@ -2022,7 +2022,7 @@
 
     async function saveHissedariInvestor(){
       const btn=document.getElementById('hiss-save-btn'),customerId=document.getElementById('hiss-customer-select')?.value||'',customer=(state.customers||[]).find(c=>String(c.id)===String(customerId)),name=customer?.name?.trim()||'',phone=customer?.phone?.trim()||'',address=customer?.address?.trim()||'',amount=Number(document.getElementById('hiss-investment').value||0),verified=document.getElementById('hiss-payment-confirm').checked;
-      if(String(curBiz()?.id)!=='b2')return toast('Select HAMISABAIKO DUKAN first.');
+      if(!curBiz()?.id)return toast('पहिले business छान्नुहोस्।');
       if(!customer)return toast('पहिले Customer सूचीबाट ग्राहक छान्नुहोस्।');
       if(!name||!phone)return toast('Selected customer needs a name and mobile number.');
       if(!Number.isFinite(amount)||amount<0)return toast('Enter a valid investment amount.');
@@ -2031,7 +2031,7 @@
       if(!confirm('Save '+name+' as a hissedaar'+(amount>0?' and record received capital of '+formatHissMoney(amount):'')+'?'))return;
       btn.disabled=true;
       try{
-        const org='b2',owner=activeAuthSession.user.id,code='HSD-'+Date.now().toString().slice(-8);
+        const org=String(curBiz().id),owner=activeAuthSession.user.id,code='HSD-'+Date.now().toString().slice(-8);
         const {data:existing,error:existingError}=await authClient.from('apna_share_members').select('id,full_name').eq('organization_id',org).eq('mobile_number',phone).limit(1);
         if(existingError)throw existingError;
         if(existing?.length)throw new Error('यो ग्राहक पहिले नै शेयर सदस्य हुनुहुन्छ।');
