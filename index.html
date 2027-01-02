@@ -1738,8 +1738,8 @@
         </div>`;
       }).join('') || '<div class="card-3d p-3 text-xs text-[#4b6e5c]">No orders yet.</div>';
     }
-    function assignPorter(id, porter) { const o = state.orders.find(x => x.id===id); if (o) { o.porter = porter; if (porter && o.status==='New') o.status='Assigned'; saveState(); renderOrders(); } }
-    function setOrderStatus(id, status) { const o = state.orders.find(x => x.id===id); if (o) { o.status = status; saveState(); renderOrders(); renderHome(); } }
+    async function assignPorter(id, porter) { const o=state.orders.find(x=>String(x.id)===String(id));if(!o)return;o.porter=porter;if(porter&&o.status==='New')o.status='Assigned';saveState();renderOrders();if(o.cloudOrder&&activeAuthSession?.user?.id){const {error}=await authClient.from('sajilohub_orders').update({assigned_delivery_staff_id:porter||null,status:porter?'assigned':String(o.status).toLowerCase(),updated_at:new Date().toISOString()}).eq('id',o.id).eq('organization_id',o.bizId);if(error)toast('Delivery assignment cloud save failed: '+error.message);}}
+    async function setOrderStatus(id,status){const o=state.orders.find(x=>String(x.id)===String(id));if(!o)return;o.status=status;saveState();renderOrders();renderHome();if(o.cloudOrder&&activeAuthSession?.user?.id){const map={'New':'new','Accepted':'accepted','Preparing':'preparing','Ready':'ready','Assigned':'assigned','Picked Up':'picked_up','Out for Delivery':'on_the_way','Delivered':'delivered','Cancelled':'cancelled','Returned':'returned'};const dbStatus=map[status];if(!dbStatus)return toast('This custom status is shown locally only.');const {error}=await authClient.from('sajilohub_orders').update({status:dbStatus,updated_at:new Date().toISOString()}).eq('id',o.id).eq('organization_id',o.bizId);if(error)toast('Order status cloud save failed: '+error.message);}}
     function addStatus() {
       const val = document.getElementById('new-status-inp').value.trim();
       if (!val || state.statuses.includes(val)) return;
@@ -1751,11 +1751,12 @@
       for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id));if(p)p.stock=Number(p.stock||0)+Number(item.qty||0);}
       if(o.pay==='Udhar'&&o.custId){const c=state.customers.find(x=>String(x.id)===String(o.custId));if(c)c.udhar=Math.max(0,Number(c.udhar||0)-Number(o.total||0));}
       o.status='Cancelled';o.cancelledAt=new Date().toISOString();saveState();
-      let ok=true;if(activeAuthSession?.user?.id){for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id));if(p&&!(await saveProductCloud(p)))ok=false;}}
+      let ok=true;if(activeAuthSession?.user?.id){for(const item of o.items||[]){const p=state.products.find(x=>String(x.id)===String(item.id));if(p&&!(await saveProductCloud(p)))ok=false;}if(o.cloudOrder){const {error}=await authClient.from('sajilohub_orders').update({status:'cancelled',updated_at:new Date().toISOString()}).eq('id',o.id).eq('organization_id',o.bizId);if(error)ok=false;}}
       renderOrders();renderStock();renderHome();toast('Order cancelled · Stock returned'+(ok?'':' · Cloud stock sync failed'));
     }
     function deleteOrder(id) {
       const o=state.orders.find(x=>String(x.id)===String(id));if(!o)return;
+      if(o.cloudOrder)return toast('Online cloud bills are retained for audit. Cancel the order instead.');
       if(!confirm('Permanently delete bill '+o.id+' from history? Stock will NOT change.'))return;
       state.orders=state.orders.filter(x=>String(x.id)!==String(id));saveState();renderOrders();renderHome();
       toast('Bill removed from history · Stock unchanged');
