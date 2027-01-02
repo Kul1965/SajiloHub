@@ -2256,8 +2256,6 @@
       if(state.orders.some(o=>String(o.custId)===String(id)))return toast('Customer has bills. Keep profile for bill history.');
       if(!confirm('Delete customer '+c.name+' from this shop? The cloud record will also be deleted. This cannot be undone.'))return;
       if(!ownerId||!businessId)return toast('Admin login required to delete cloud customer.');
-      const deleteBtn=document.querySelectorAll('[onclick*="deleteCustomer(\\''+String(id)+'\\')"]');
-      deleteBtn.forEach(b=>{b.disabled=true;b.textContent='Deleting…';});
       while(workspaceCloudSyncBusy)await new Promise(resolve=>setTimeout(resolve,120));
       workspaceCloudSyncBusy=true;
       const previousCustomers=state.customers.slice(),previousChats={...state.chats};
@@ -2285,7 +2283,6 @@
         toast('Delete failed: '+(error.message||'Cloud error'));
       }finally{
         workspaceCloudSyncBusy=false;
-        deleteBtn.forEach(b=>{b.disabled=false;b.textContent='✕ Delete';});
       }
     }
     let activeCustomerStatementId = null;
