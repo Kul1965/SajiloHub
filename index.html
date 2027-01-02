@@ -502,7 +502,7 @@
       <div class="card-3d p-3 space-y-2">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-black text-[#b47812]">Customers</h2>
-          <div class="flex items-center gap-1.5"><button onclick="toggleCustomerReviews()" class="btn-dark px-2.5 py-1.5 text-[10px]">⭐ Rating</button><button onclick="openCustModal()" class="btn-gold px-3 py-1.5 text-xs">+ Add Customer</button></div>
+          <button onclick="openCustModal()" class="btn-gold px-3 py-1.5 text-xs">+ Add Customer</button>
         </div>
         <div id="customers-list" class="space-y-1.5"></div>
       </div>
@@ -898,11 +898,12 @@
   </div>
 
   <nav class="bottom-nav">
-    <div class="max-w-4xl mx-auto grid grid-cols-8 gap-0.5 px-1 py-1.5 text-[8px] font-extrabold">
+    <div class="max-w-4xl mx-auto grid grid-cols-9 gap-0 px-0.5 py-1.5 text-[7px] font-extrabold">
       <button onclick="switchTab('home')" data-t="home" class="nav-item active rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">⌂</span><span>Home</span></button>
       <button onclick="switchTab('billing')" data-t="billing" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">▦</span><span>Billing</span></button>
       <button onclick="switchTab('cart')" data-t="cart" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">🛒</span><span>Cart <span id="nav-cart-cnt">0</span></span></button>
       <button onclick="switchTab('customers')" data-t="customers" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">👥</span><span>Customer</span></button>
+      <button onclick="openCustomerRatingsFromNav()" data-t="customers" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">⭐</span><span>Rating</span></button>
       <button onclick="switchTab('orders')" data-t="orders" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">🧾</span><span>Orders</span></button>
       <button onclick="switchTab('chat')" data-t="chat" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">✉</span><span>Chat</span></button>
       <button onclick="switchTab('share-dividend')" data-t="share-dividend" class="nav-item rounded-xl py-1.5 flex flex-col items-center gap-0.5"><span class="text-sm leading-none">💹</span><span>Share Dividend</span></button>
@@ -1443,6 +1444,13 @@
     }
 
     function goMore(panel) { switchTab('more'); switchMore(panel); }
+
+    function openCustomerRatingsFromNav() {
+      switchTab('customers');
+      const panel = document.getElementById('customer-reviews-panel');
+      if (panel) panel.classList.remove('hidden');
+      renderAdminReviews();
+    }
 
     function toggleCustomerReviews() {
       const panel = document.getElementById('customer-reviews-panel');
