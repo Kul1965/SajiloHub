@@ -2250,12 +2250,43 @@
       saveState();closeModal('modal-cust');renderMembers();renderCustomers();customerPhotoData='';editingCustomerId=null;
       toast('Customer saved');
     }
-    function deleteCustomer(id) {
+    async function deleteCustomer(id) {
       const c=state.customers.find(x=>String(x.id)===String(id));if(!c)return;
+      const biz=curBiz(),businessId=String(biz?.id||''),ownerId=activeAuthSession?.user?.id;
       if(state.orders.some(o=>String(o.custId)===String(id)))return toast('Customer has bills. Keep profile for bill history.');
-      if(!confirm('Delete customer '+c.name+'? This cannot be undone.'))return;
-      state.customers=state.customers.filter(x=>String(x.id)!==String(id));delete state.chats[id];saveState();renderMembers();renderCustomers();renderChat();
-      toast('Customer deleted');
+      if(!confirm('Delete customer '+c.name+' from this shop? The cloud record will also be deleted. This cannot be undone.'))return;
+      if(!ownerId||!businessId)return toast('Admin login required to delete cloud customer.');
+      const deleteBtn=document.querySelectorAll('[onclick*="deleteCustomer(\\''+String(id)+'\\')"]');
+      deleteBtn.forEach(b=>{b.disabled=true;b.textContent='Deleting…';});
+      while(workspaceCloudSyncBusy)await new Promise(resolve=>setTimeout(resolve,120));
+      workspaceCloudSyncBusy=true;
+      const previousCustomers=state.customers.slice(),previousChats={...state.chats};
+      try{
+        state.customers=state.customers.filter(x=>String(x.id)!==String(id));
+        delete state.chats[id];
+        const updatedBiz=state.businesses.find(b=>String(b.id)===businessId);
+        const {error:customerError}=await authClient.from('sajilohub_customers').delete().eq('business_id',businessId).eq('id',String(id));
+        if(customerError)throw customerError;
+        if(c.userId){
+          const {error:profileError}=await authClient.from('sajilohub_customer_profiles').delete().eq('business_id',businessId).eq('user_id',c.userId);
+          if(profileError)throw profileError;
+        }
+        if(updatedBiz){
+          const {error:orgError}=await authClient.from('sajilohub_organizations').update({dashboard_config:businessCloudConfig(updatedBiz),updated_at:new Date().toISOString()}).eq('id',businessId).eq('owner_id',ownerId);
+          if(orgError)throw orgError;
+        }
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+        renderMembers();renderCustomers();renderChat();
+        toast('Customer permanently deleted from Supabase Cloud.');
+      }catch(error){
+        state.customers=previousCustomers;state.chats=previousChats;
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+        renderMembers();renderCustomers();renderChat();
+        toast('Delete failed: '+(error.message||'Cloud error'));
+      }finally{
+        workspaceCloudSyncBusy=false;
+        deleteBtn.forEach(b=>{b.disabled=false;b.textContent='✕ Delete';});
+      }
     }
     let activeCustomerStatementId = null;
     function printCustomerStatement(id) {
