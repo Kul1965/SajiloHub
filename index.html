@@ -1081,13 +1081,18 @@
           const {error}=await authClient.from('sajilohub_organizations').upsert(rows,{onConflict:'id'});
           if(error)throw error;
           for(const p of state.products)await saveProductCloud(p);
-          const activeBusinessId=String(state.activeBiz||state.businesses[0]?.id||'');
-          if(activeBusinessId){
+          const businessIds=state.businesses.map(b=>String(b.id));
+          if(businessIds.length){
+            // Never let stale local cache overwrite a cloud deletion tombstone.
+            const {data:deletedRows,error:deletedRowsError}=await authClient.from('sajilohub_customers')
+              .select('id,business_id').in('business_id',businessIds).eq('source','deleted');
+            if(deletedRowsError)throw deletedRowsError;
+            const deletedKeys=new Set((deletedRows||[]).map(row=>String(row.business_id)+'::'+String(row.id)));
             const customerRows=dedupeCustomerRows(state.customers||[]).map(c=>({
               id:String(c.id),business_id:String(c.bizId||activeBusinessId),name:String(c.name||'Customer'),
               phone:String(c.phone||''),address:String(c.address||''),photo_data:c.photoData||null,
               source:'admin',updated_at:new Date().toISOString()
-            })).filter(c=>state.businesses.some(b=>String(b.id)===c.business_id));
+            })).filter(c=>businessIds.includes(c.business_id)&&!deletedKeys.has(c.business_id+'::'+c.id));
             if(customerRows.length){
               const {error:customerError}=await authClient.from('sajilohub_customers').upsert(customerRows,{onConflict:'business_id,id'});
               if(customerError)throw customerError;
