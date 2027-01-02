@@ -23,6 +23,7 @@ Deno.serve(async(req:Request)=>{
    if(profileError)throw profileError;
    ids=[...new Set((profiles||[]).map((x:any)=>String(x.user_id)).filter(Boolean))];
   }
+  if(ids.length>1)throw new Error("This username is linked to multiple customer accounts. Please contact the shop admin.");
   if(ids.length===1){
    const {data,error}=await admin.auth.admin.getUserById(ids[0]);
    if(error)throw error;
