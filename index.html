@@ -1033,7 +1033,7 @@
         const ownedBusinessIds=state.businesses.map(b=>String(b.id));
         if(ownedBusinessIds.length){
           const {data:remoteOrders,error:ordersError}=await authClient.from('sajilohub_orders')
-            .select('id,organization_id,order_number,customer_user_id,customer_name,customer_phone,status,payment_method,payment_status,total,assigned_delivery_staff_id,created_at,order_group_id')
+            .select('id,organization_id,order_number,customer_user_id,customer_name,customer_phone,status,payment_method,payment_status,total,commission_percent,commission_amount,assigned_delivery_staff_id,created_at,order_group_id')
             .in('organization_id',ownedBusinessIds).order('created_at',{ascending:false});
           if(ordersError)throw ordersError;
           const orderIds=(remoteOrders||[]).map(o=>String(o.id));
@@ -1052,7 +1052,7 @@
             return {id:String(o.id),bizId:String(o.organization_id),date:String(o.created_at||'').slice(0,10),
               customer:o.customer_name||customer?.name||'Customer',custId:customer?.id||String(o.customer_user_id||''),
               items:remoteItems.filter(x=>String(x.order_id)===String(o.id)).map(x=>({id:String(x.product_record_id||''),name:x.product_name,price:Number(x.unit_price||0),cost:0,qty:Number(x.quantity||0)})),
-              total:Number(o.total||0),pay:o.payment_method||o.payment_status||'Cash',
+              total:Number(o.total||0),commissionPercent:Number(o.commission_percent||0),commissionAmount:Number(o.commission_amount||0),pay:o.payment_method||o.payment_status||'Cash',
               status:statusNames[o.status]||o.status||'New',porter:o.assigned_delivery_staff_id||'',cloudOrder:true,orderGroupId:o.order_group_id||null};
           });
           state.orders=[...cloudRows,...localOnly];
