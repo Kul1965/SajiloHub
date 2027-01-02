@@ -814,6 +814,7 @@
         </div>
         <input id="p-name" placeholder="Product Name" class="inp">
         <input id="p-cat" placeholder="Category" class="inp">
+        <textarea id="p-description" rows="2" placeholder="Short product description (shown to customers)" class="inp"></textarea>
         <div class="grid grid-cols-2 gap-2">
           <input id="p-cost" type="number" placeholder="Cost Price" class="inp">
           <input id="p-price" type="number" placeholder="Sell Price" class="inp">
@@ -910,7 +911,7 @@
     let cloudApplyingSnapshot = false;
     let cloudSyncTimer = null;
     function productCloudRow(p) {
-      return { id:String(p.id), owner_id:activeAuthSession?.user?.id, business_id:String(p.bizId), sku:String(p.sku||''), name:String(p.name||''), category:String(p.cat||'General'), cost:Number(p.cost||0), price:Number(p.price||0), stock:Number(p.stock||0), image_data:p.imageData||null, updated_at:new Date().toISOString() };
+      return { id:String(p.id), owner_id:activeAuthSession?.user?.id, business_id:String(p.bizId), sku:String(p.sku||''), name:String(p.name||''), category:String(p.cat||'General'), description:String(p.description||''), cost:Number(p.cost||0), price:Number(p.price||0), stock:Number(p.stock||0), image_data:p.imageData||null, updated_at:new Date().toISOString() };
     }
     async function saveProductCloud(p) {
       if (!activeAuthSession?.user?.id) return false;
@@ -1023,7 +1024,7 @@
           for(const p of state.products)await saveProductCloud(p);
         }else{
           const cloudById=new Map(cloudProducts.map(row=>[String(row.id),row]));
-          const merged=cloudProducts.map(row=>({id:String(row.id),bizId:String(row.business_id),sku:row.sku,name:row.name,cat:row.category,cost:Number(row.cost),price:Number(row.price),stock:Number(row.stock),imageData:row.image_data||''}));
+          const merged=cloudProducts.map(row=>({id:String(row.id),bizId:String(row.business_id),sku:row.sku,name:row.name,cat:row.category,description:row.description||'',cost:Number(row.cost),price:Number(row.price),stock:Number(row.stock),imageData:row.image_data||''}));
           for(const p of state.products)if(!cloudById.has(String(p.id))){merged.push(p);await saveProductCloud(p);}
           state.products=merged;
           localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
@@ -2076,6 +2077,7 @@
       document.getElementById('p-sku').value = p?.sku || '';
       document.getElementById('p-name').value = p?.name || '';
       document.getElementById('p-cat').value = p?.cat || 'Grocery';
+      document.getElementById('p-description').value = p?.description || '';
       document.getElementById('p-cost').value = p?.cost || '';
       document.getElementById('p-price').value = p?.price || '';
       document.getElementById('p-stock').value = p?.stock || 10;
@@ -2194,6 +2196,7 @@
         sku: document.getElementById('p-sku').value.trim() || 'SKU-' + Date.now().toString().slice(-4),
         name: document.getElementById('p-name').value.trim(),
         cat: document.getElementById('p-cat').value.trim() || 'General',
+        description: document.getElementById('p-description').value.trim(),
         cost: Number(document.getElementById('p-cost').value || 0),
         price: Number(document.getElementById('p-price').value || 0),
         stock: Number(document.getElementById('p-stock').value || 0),
