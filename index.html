@@ -298,29 +298,6 @@
 
     <!-- CUSTOMERS -->
     <section id="view-customers" class="view hidden space-y-2.5">
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="goMore('hissedari')" class="card-3d p-3 text-left space-y-1.5">
-          <div class="text-xl">🏦</div><b class="block text-[11px] text-[#b47812]">मालिकको लगानी विवरण</b>
-          <span class="block text-[10px] text-[#4b6e5c]">मालिकको पूँजी र शेयर विवरण</span>
-          <span class="block text-[10px] font-extrabold text-[#246b48]">विवरण हेर्नुहोस् →</span>
-        </button>
-        <button onclick="document.getElementById('customers-list').scrollIntoView({behavior:'smooth',block:'start'})" class="card-3d p-3 text-left space-y-1.5">
-          <div class="text-xl">👥</div><b class="block text-[11px] text-[#b47812]">ग्राहक लगानी विवरण</b>
-          <span id="cust-investment-summary" class="block text-[10px] text-[#4b6e5c]">ग्राहक र उधारो विवरण</span>
-          <span class="block text-[10px] font-extrabold text-[#246b48]">ग्राहक सूची हेर्नुहोस् →</span>
-        </button>
-        <button onclick="switchTab('orders')" class="card-3d p-3 text-left space-y-1.5">
-          <div class="text-xl">🛍️</div><b class="block text-[11px] text-[#b47812]">Shopping विवरण</b>
-          <span id="cust-shopping-summary" class="block text-[10px] text-[#4b6e5c]">अर्डर र बिक्री विवरण</span>
-          <span class="block text-[10px] font-extrabold text-[#246b48]">Shopping हेर्नुहोस् →</span>
-        </button>
-        <button onclick="renderCustomerTodayDetails()" class="card-3d p-3 text-left space-y-1.5">
-          <div class="text-xl">📅</div><b class="block text-[11px] text-[#b47812]">आजको विवरण</b>
-          <span id="cust-today-summary" class="block text-[10px] text-[#4b6e5c]">आज के भयो हेर्नुहोस्</span>
-          <span class="block text-[10px] font-extrabold text-[#246b48]">आजको रिपोर्ट हेर्नुहोस् →</span>
-        </button>
-      </div>
-      <div id="customer-today-details" class="hidden card-3d p-3 space-y-2"></div>
       <div class="card-3d p-3 space-y-2">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-black text-[#b47812]">Participation</h2>
@@ -384,6 +361,30 @@
 
     <!-- CHAT -->
     <section id="view-share-dividend" class="view hidden space-y-2.5">
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="goMore('hissedari')" class="card-3d p-3 text-left space-y-1.5">
+          <div class="text-xl">🏦</div><b class="block text-[11px] text-[#b47812]">मालिकको लगानी विवरण</b>
+          <span class="block text-[10px] text-[#4b6e5c]">मालिकको पूँजी र शेयर विवरण</span>
+          <span class="block text-[10px] font-extrabold text-[#246b48]">विवरण हेर्नुहोस् →</span>
+        </button>
+        <button onclick="document.getElementById('share-dividend-list').scrollIntoView({behavior:'smooth',block:'start'})" class="card-3d p-3 text-left space-y-1.5">
+          <div class="text-xl">👥</div><b class="block text-[11px] text-[#b47812]">ग्राहक लगानी विवरण</b>
+          <span id="cust-investment-summary" class="block text-[10px] text-[#4b6e5c]">ग्राहक र उधारो विवरण</span>
+          <span class="block text-[10px] font-extrabold text-[#246b48]">विवरण हेर्नुहोस् →</span>
+        </button>
+        <button onclick="switchTab('orders')" class="card-3d p-3 text-left space-y-1.5">
+          <div class="text-xl">🛍️</div><b class="block text-[11px] text-[#b47812]">Shopping विवरण</b>
+          <span id="cust-shopping-summary" class="block text-[10px] text-[#4b6e5c]">अर्डर र बिक्री विवरण</span>
+          <span class="block text-[10px] font-extrabold text-[#246b48]">Shopping हेर्नुहोस् →</span>
+        </button>
+        <button onclick="renderCustomerTodayDetails()" class="card-3d p-3 text-left space-y-1.5">
+          <div class="text-xl">📅</div><b class="block text-[11px] text-[#b47812]">आजको विवरण</b>
+          <span id="cust-today-summary" class="block text-[10px] text-[#4b6e5c]">आज के भयो हेर्नुहोस्</span>
+          <span class="block text-[10px] font-extrabold text-[#246b48]">आजको रिपोर्ट हेर्नुहोस् →</span>
+        </button>
+      </div>
+      <div id="customer-today-details" class="hidden card-3d p-3 space-y-2"></div>
+
       <div class="card-3d p-3.5 space-y-3">
         <div class="flex items-center justify-between gap-2"><div><h2 class="text-sm font-black text-[#b47812]">Share Dividend</h2><p class="text-[10px] text-[#4b6e5c]">HAMISABAIKO DUKAN · Member-wise profit/loss share</p></div><button onclick="renderShareDividend()" class="btn-dark px-3 py-1.5 text-[11px]">↻ Refresh</button></div>
         <div class="rounded-xl border border-[#c5dfce] bg-white/75 p-2.5 text-[10px] text-[#4b6e5c]">This is an estimate based on approved business profit/loss and each member’s share ratio. It does not mean a dividend has been declared or paid; approval and payment must be recorded separately.</div>
@@ -1524,10 +1525,22 @@
         }).join('')||'<p class="text-xs text-[#587464]">No hissedaar registered yet.</p>';
       }catch(e){list.innerHTML='<p class="text-xs text-[#91412f]">Could not load share register: '+reviewTextSafe(e.message||'Please retry')+'</p>';}
     }
+    function renderShareOverview(){
+      const orders=state.orders.filter(o=>o.bizId===curBiz().id);
+      const today=new Date().toISOString().slice(0,10);
+      const todayOrders=orders.filter(o=>String(o.date||'').slice(0,10)===today);
+      const totalUdhar=state.customers.reduce((sum,c)=>sum+Number(c.udhar||0),0);
+      const fmt=n=>'Rs '+Number(n||0).toLocaleString('en-IN');
+      const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+      put('cust-investment-summary',state.customers.length+' ग्राहक · उधारो '+fmt(totalUdhar));
+      put('cust-shopping-summary',orders.length+' कुल अर्डर · बिक्री '+fmt(orders.reduce((sum,o)=>sum+Number(o.total||0),0)));
+      put('cust-today-summary',todayOrders.length+' आजका अर्डर · बिक्री '+fmt(todayOrders.reduce((sum,o)=>sum+Number(o.total||0),0)));
+    }
     async function renderShareDividend(){
       const list=document.getElementById('share-dividend-list');if(!list)return;
       if(String(curBiz()?.id)!=='b2'){list.innerHTML='<p class="text-xs text-[#91412f]">यो पृष्ठ HAMISABAIKO DUKAN का लागि मात्र उपलब्ध छ।</p>';return;}
       if(!activeAuthSession?.user?.id){list.innerHTML='<p class="text-xs text-[#91412f]">Admin login required.</p>';return;}
+      renderShareOverview();
       list.innerHTML='<p class="text-xs text-[#587464]">हिसाब लोड हुँदैछ…</p>';
       try{
         const org='b2';
@@ -1877,15 +1890,6 @@
     }
     function renderCustomers() {
       const list=document.getElementById('customers-list');if(!list)return;
-      const orders=state.orders.filter(o=>o.bizId===curBiz().id);
-      const today=new Date().toISOString().slice(0,10);
-      const todayOrders=orders.filter(o=>String(o.date||'').slice(0,10)===today);
-      const totalUdhar=state.customers.reduce((sum,c)=>sum+Number(c.udhar||0),0);
-      const fmt=n=>'Rs '+Number(n||0).toLocaleString('en-IN');
-      const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
-      put('cust-investment-summary',state.customers.length+' ग्राहक · उधारो '+fmt(totalUdhar));
-      put('cust-shopping-summary',orders.length+' कुल अर्डर · बिक्री '+fmt(orders.reduce((sum,o)=>sum+Number(o.total||0),0)));
-      put('cust-today-summary',todayOrders.length+' आजका अर्डर · बिक्री '+fmt(todayOrders.reduce((sum,o)=>sum+Number(o.total||0),0)));
       list.innerHTML=state.customers.map(c=>'<div class="customer-card px-3 py-2.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">'+(c.photoData?'<img src="'+c.photoData+'" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 border border-[#a8cdb5]">':'<span class="w-9 h-9 rounded-full bg-[#e5effa] flex items-center justify-center text-lg shrink-0">👤</span>')+'<div class="min-w-0"><b class="block text-[11px] text-[#244435] truncate">'+c.name+'</b><span class="block text-[10px] text-[#4b6e5c]">'+(c.phone||'No phone')+'</span></div></div><b class="text-[10px] text-[#91412f] whitespace-nowrap">Rs '+Number(c.udhar||0)+'</b></div><div class="grid grid-cols-4 gap-1"><button class="customer-action edit" onclick="openCustModal(\''+c.id+'\')">✎ Edit</button><button class="customer-action view" onclick="customerStatement(\''+c.id+'\')">▤ View</button><button class="customer-action qr" onclick="customerQr(\''+c.id+'\')">▦ QR</button><button class="customer-action delete" onclick="deleteCustomer(\''+c.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No customers yet. Tap + Add Customer.</div>';
     }
     function renderCustomerTodayDetails() {
