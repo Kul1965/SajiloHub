@@ -127,40 +127,95 @@
     #auth-gate.hidden { display: none; }
     .auth-panel { width: 100%; max-width: 390px; background: linear-gradient(180deg,#edf7f0 0%,#dff0e5 100%); border: 1.5px solid #b8d8c3; border-radius: 22px; padding: 22px; box-shadow: 0 12px 30px rgba(31,58,45,.18); }
 
-    body[data-admin-theme="customer"]{--bg-top:#061d2c;--bg-bot:#092b43;--hdr-bg:#07314a;--hdr-border:#0b7897;--card-cream:#0d3b59;--card-mint:#104b70;--card-border:#167da0;--ink:#eef8ff;--muted:#b8d8e8;background:linear-gradient(180deg,#061d2c,#092b43)!important;color:#eef8ff!important}
-    body[data-admin-theme="customer"] .app-header{background:linear-gradient(180deg,#0b4260,#082b43)!important;border-color:#147b9c!important}
-    body[data-admin-theme="customer"] .card-3d,body[data-admin-theme="customer"] .customer-card,body[data-admin-theme="customer"] .more-nav-panel{background:linear-gradient(150deg,#104d70,#0a3451)!important;border-color:#167da0!important;color:#eff9ff!important;box-shadow:0 5px 15px rgba(0,0,0,.22)!important}
-    body[data-admin-theme="customer"] .more-nav-card{background:linear-gradient(180deg,#145779,#0b3b5b)!important;border-color:#2187a8!important;color:#f2fbff!important}
-    body[data-admin-theme="customer"] .btn-dark,body[data-admin-theme="customer"] .inp{background:#0b3550!important;color:#eff9ff!important;border-color:#2385a5!important}
-    body[data-admin-theme="customer"] .btn-mint{background:linear-gradient(180deg,#18b7c9,#087d9d)!important;color:#fff!important;border-color:#36c4d2!important}
-    body[data-admin-theme="customer"] .btn-gold{background:linear-gradient(180deg,#f5d47d,#c99a37)!important;color:#243246!important}
-    body[data-admin-theme="customer"] .bottom-nav{background:rgba(4,27,43,.97)!important;border-color:#147b9c!important}
-    body[data-admin-theme="customer"] .nav-item{color:#b8d8e8!important}
-    body[data-admin-theme="customer"] .nav-item.active{color:#35d5e8!important;background:rgba(18,157,187,.2)!important;border-color:#1eb5ce!important}
-    body[data-admin-theme="customer"] .modal-backdrop{background:rgba(0,10,20,.72)!important}
-    body[data-admin-theme="customer"] main{color:#eff9ff}
-    body[data-admin-theme="customer"] main .bg-white{background-color:#124665!important;color:#eff9ff!important}
-    body[data-admin-theme="customer"] main .card-3d,
-    body[data-admin-theme="customer"] main .customer-card,
+    /* Full admin theme matched to the Customer Dashboard. */
+    body[data-admin-theme="customer"]{
+      --bg-top:#071d2b;--bg-bot:#092b43;--hdr-bg:#0b4260;--hdr-border:#17647a;
+      --card-cream:#10394a;--card-mint:#0b2f45;--card-border:#17647a;
+      --ink:#f6fbfc;--muted:#a9c2c9;--gold:#f1c979;
+      background:radial-gradient(ellipse at 50% -20%,#164c5a 0,#071d2b 55%)!important;
+      color:#f6fbfc!important;
+    }
+    body[data-admin-theme="customer"] .app-header{
+      background:linear-gradient(135deg,#10394a,#0a2535)!important;
+      border-color:#17647a!important;box-shadow:0 8px 24px #0004!important;
+    }
+    body[data-admin-theme="customer"] .card-3d,
+    body[data-admin-theme="customer"] .customer-card,
+    body[data-admin-theme="customer"] .more-nav-panel,
+    body[data-admin-theme="customer"] .more-nav-card,
+    body[data-admin-theme="customer"] .order-new,
+    body[data-admin-theme="customer"] .order-assigned,
+    body[data-admin-theme="customer"] .order-delivered,
+    body[data-admin-theme="customer"] .order-custom{
+      background:linear-gradient(145deg,#103648,#0a2636)!important;
+      border:1px solid #17647a!important;border-radius:16px!important;
+      color:#f6fbfc!important;box-shadow:0 8px 20px #0003!important;
+    }
+    body[data-admin-theme="customer"] .card-3d *,
+    body[data-admin-theme="customer"] .customer-card *,
+    body[data-admin-theme="customer"] .more-nav-panel *,
+    body[data-admin-theme="customer"] .more-nav-card *,
+    body[data-admin-theme="customer"] .order-new *,
+    body[data-admin-theme="customer"] .order-assigned *,
+    body[data-admin-theme="customer"] .order-delivered *,
+    body[data-admin-theme="customer"] .order-custom *{color:#f6fbfc!important}
+    body[data-admin-theme="customer"] main{color:#f6fbfc!important}
+    body[data-admin-theme="customer"] main [class*="text-[#"],
+    body[data-admin-theme="customer"] main .text-gray-500,
+    body[data-admin-theme="customer"] main .text-gray-600,
+    body[data-admin-theme="customer"] main .text-slate-500,
+    body[data-admin-theme="customer"] main .text-slate-600{color:#a9c2c9!important}
+    body[data-admin-theme="customer"] main [class*="bg-[#"],
     body[data-admin-theme="customer"] main .bg-white,
-    body[data-admin-theme="customer"] main [class*="bg-[#"]{
-      background:linear-gradient(150deg,#124d70 0%,#0b3654 100%)!important;
-      border-color:#1685a8!important;color:#fff!important;
-      box-shadow:0 4px 14px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08)!important;
+    body[data-admin-theme="customer"] main .bg-gray-50,
+    body[data-admin-theme="customer"] main .bg-gray-100{
+      background:linear-gradient(145deg,#103648,#0a2636)!important;
+      color:#f6fbfc!important;border-color:#17647a!important;
     }
-    body[data-admin-theme="customer"] main .card-3d *,
-    body[data-admin-theme="customer"] main .customer-card *,
-    body[data-admin-theme="customer"] main .bg-white *,
-    body[data-admin-theme="customer"] main [class*="bg-[#"] *{
-      color:#fff!important;
+    body[data-admin-theme="customer"] .inp,
+    body[data-admin-theme="customer"] input,
+    body[data-admin-theme="customer"] textarea,
+    body[data-admin-theme="customer"] select{
+      background:#071e2b!important;color:#fff!important;border-color:#28677a!important;
     }
-    body[data-admin-theme="customer"] main .btn-gold,
-    body[data-admin-theme="customer"] main .btn-gold *,
-    body[data-admin-theme="customer"] main button.btn-gold{color:#fff!important}
-    body[data-admin-theme="customer"] main .btn-mint,
-    body[data-admin-theme="customer"] main .btn-mint *,
-    body[data-admin-theme="customer"] main .btn-dark,
-    body[data-admin-theme="customer"] main .btn-dark *{color:#fff!important}
+    body[data-admin-theme="customer"] .inp::placeholder,
+    body[data-admin-theme="customer"] input::placeholder,
+    body[data-admin-theme="customer"] textarea::placeholder{color:#a9c2c9!important;opacity:1}
+    body[data-admin-theme="customer"] .btn-dark{
+      background:#102f40!important;color:#f6fbfc!important;border-color:#286174!important;
+      box-shadow:none!important;
+    }
+    body[data-admin-theme="customer"] .btn-mint{
+      background:linear-gradient(180deg,#1bb8b0,#087d83)!important;
+      color:#031e29!important;border-color:#247e89!important;box-shadow:none!important;
+    }
+    body[data-admin-theme="customer"] .btn-gold{
+      background:linear-gradient(180deg,#ffe8ae,#d8aa55)!important;
+      color:#442e08!important;border-color:#d8aa55!important;
+    }
+    body[data-admin-theme="customer"] .btn-danger{background:#4a2630!important;color:#fff!important;border-color:#a65b68!important}
+    body[data-admin-theme="customer"] .bottom-nav{
+      background:rgba(7,29,43,.96)!important;border-color:#17647a!important;
+      box-shadow:0 -4px 18px #0005!important;
+    }
+    body[data-admin-theme="customer"] .nav-item{color:#a9c2c9!important}
+    body[data-admin-theme="customer"] .nav-item.active{
+      color:#27d4d0!important;background:rgba(39,212,208,.13)!important;border:1px solid #27d4d0!important;
+    }
+    body[data-admin-theme="customer"] .modal-backdrop,
+    body[data-admin-theme="customer"] .more-nav-backdrop{background:rgba(0,10,20,.76)!important}
+    body[data-admin-theme="customer"] .modal-backdrop>div,
+    body[data-admin-theme="customer"] .auth-panel{
+      background:linear-gradient(145deg,#103648,#0a2636)!important;
+      color:#f6fbfc!important;border-color:#17647a!important;
+    }
+    body[data-admin-theme="customer"] .customer-action{color:#fff!important}
+    body[data-admin-theme="customer"] .customer-action.edit,
+    body[data-admin-theme="customer"] .customer-action.view,
+    body[data-admin-theme="customer"] .customer-action.qr,
+    body[data-admin-theme="customer"] .customer-action.delete{
+      background:#123b4d!important;border-color:#28677a!important;
+    }
     #print-area:not(.hidden) { position:fixed; inset:0; z-index:1200; display:flex !important; flex-direction:column; align-items:center; overflow-y:auto; padding:8px; background:rgba(22,45,34,.72); }
     #print-area .invoice-paper { width:100%; max-width:440px; margin:0 auto 8px; padding:10px 12px; box-sizing:border-box; background:#fff; border-radius:14px; box-shadow:0 12px 36px rgba(0,0,0,.25); }
     #print-area .invoice-actions { width:100%; max-width:440px; margin:0 auto 6px; display:flex; justify-content:space-between; gap:10px; }
@@ -931,7 +986,7 @@
       if(button){button.textContent=next==='customer'?'🌿':'🎨';button.title=next==='customer'?'Switch to current Mint-white theme':'Switch to customer blue theme';}
     }
     function toggleAdminTheme(){applyAdminTheme(document.body.dataset.adminTheme==='customer'?'mint':'customer');}
-    function initAdminTheme(){let saved='mint';try{saved=localStorage.getItem('sajilohub_admin_theme')||'mint';}catch(_){}applyAdminTheme(saved);}
+    function initAdminTheme(){let saved='customer';try{saved=localStorage.getItem('sajilohub_admin_theme')||'customer';}catch(_){}applyAdminTheme(saved);}
     async function initAuth() {
       const {data, error} = await authClient.auth.getSession();
       if (error) setAuthMessage('Supabase connection error: ' + error.message);
