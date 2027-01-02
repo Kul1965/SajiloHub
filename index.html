@@ -2250,6 +2250,20 @@
       saveState();closeModal('modal-cust');renderMembers();renderCustomers();customerPhotoData='';editingCustomerId=null;
       toast('Customer saved');
     }
+    async function resetCustomerLogin(id) {
+      const c=state.customers.find(x=>String(x.id)===String(id));if(!c)return;
+      if(!activeAuthSession?.access_token)return toast('Admin login required.');
+      const username=prompt('New customer username (3–30 characters):');if(username===null)return;
+      const password=prompt('New customer password (at least 6 characters):');if(password===null)return;
+      if(password.length<6)return toast('Password kam se kam 6 characters ka rakhein.');
+      if(!/^[a-z0-9][a-z0-9._-]{2,29}$/i.test(username.trim()))return toast('Username 3–30 characters ka rakhein.');
+      if(!confirm(c.name+' ka login username/password update karein? Customer photo aur purana profile safe rahega.'))return;
+      try{
+        const response=await fetch(AUTH_SUPABASE_URL+'/functions/v1/sajilohub-manage-customer-login',{method:'POST',headers:{'Content-Type':'application/json','apikey':AUTH_SUPABASE_KEY,'Authorization':'Bearer '+activeAuthSession.access_token},body:JSON.stringify({business_id:String(curBiz()?.id||''),customer_id:String(c.id),username:username.trim().toLowerCase(),password})});
+        const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Login update failed.');
+        toast('Customer login updated. New username: '+result.username);
+      }catch(error){toast('Login update failed: '+(error.message||'Cloud error'));}
+    }
     async function deleteCustomer(id) {
       const c=state.customers.find(x=>String(x.id)===String(id));if(!c)return;
       const biz=curBiz(),businessId=String(biz?.id||''),ownerId=activeAuthSession?.user?.id;
@@ -2349,7 +2363,7 @@
     function renderCustomers() {
       const list=document.getElementById('customers-list');if(!list)return;
       const customers=Array.isArray(state.customers)?state.customers:[];
-      list.innerHTML=customers.map(c=>'<div class="customer-card px-3 py-2.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">'+(c.photoData?'<img src="'+c.photoData+'" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 border border-[#a8cdb5]">':'<span class="w-9 h-9 rounded-full bg-[#e5effa] flex items-center justify-center text-lg shrink-0">👤</span>')+'<div class="min-w-0"><b class="block text-[11px] text-[#244435] truncate">'+reviewTextSafe(c.name)+'</b><span class="block text-[10px] text-[#4b6e5c]">'+reviewTextSafe(c.phone||'No phone')+'</span></div></div><b class="text-[10px] text-[#91412f] whitespace-nowrap">Rs '+Number(c.udhar||0)+'</b></div><div class="grid grid-cols-4 gap-1"><button class="customer-action edit" onclick="openCustModal(\''+c.id+'\')">✎ Edit</button><button class="customer-action view" onclick="customerStatement(\''+c.id+'\')">▤ View</button><button class="customer-action qr" onclick="customerQr(\''+c.id+'\')">▦ QR</button><button class="customer-action delete" onclick="deleteCustomer(\''+c.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No customers yet. Tap + Add Customer.</div>';
+      list.innerHTML=customers.map(c=>'<div class="customer-card px-3 py-2.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">'+(c.photoData?'<img src="'+c.photoData+'" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 border border-[#a8cdb5]">':'<span class="w-9 h-9 rounded-full bg-[#e5effa] flex items-center justify-center text-lg shrink-0">👤</span>')+'<div class="min-w-0"><b class="block text-[11px] text-[#244435] truncate">'+reviewTextSafe(c.name)+'</b><span class="block text-[10px] text-[#4b6e5c]">'+reviewTextSafe(c.phone||'No phone')+'</span></div></div><b class="text-[10px] text-[#91412f] whitespace-nowrap">Rs '+Number(c.udhar||0)+'</b></div><div class="grid grid-cols-5 gap-1"><button class="customer-action edit" onclick="openCustModal(\''+c.id+'\')">✎ Edit</button><button class="customer-action view" onclick="customerStatement(\''+c.id+'\')">▤ View</button><button class="customer-action qr" onclick="customerQr(\''+c.id+'\')">▦ QR</button><button class="customer-action" style="background:#e5f4ed;color:#245b43;border:1px solid #a8cdb5" onclick="resetCustomerLogin(\''+c.id+'\')">🔐 Login</button><button class="customer-action delete" onclick="deleteCustomer(\''+c.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No customers yet. Tap + Add Customer.</div>';
     }
     async function renderShareParticipants() {
       const list=document.getElementById('share-participants-list');if(!list)return;
