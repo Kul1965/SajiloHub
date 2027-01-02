@@ -496,8 +496,8 @@
     <section id="view-customers" class="view hidden space-y-2.5">
       <div class="card-3d p-3 space-y-2">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-[#b47812]">सहभागिता</h2>
-          <span class="text-[10px] font-bold text-[#4b6e5c]">शेयर सदस्य मात्र</span>
+          <h2 class="text-sm font-black text-[#b47812]">Customers</h2>
+          <button onclick="openCustModal()" class="btn-gold px-3 py-1.5 text-xs">+ Add Customer</button>
         </div>
         <div id="customers-list" class="space-y-1.5"></div>
       </div>
@@ -685,9 +685,9 @@
       </div>
 
       <div id="m-members" class="m-panel hidden card-3d p-3.5 space-y-2.5">
-        <h3 class="text-sm font-black text-[#b47812]">Participation</h3>
-        <p class="text-xs text-[#4b6e5c]">All shop customers and their Udhar are managed in one place. No duplicate member list.</p>
-        <button onclick="switchTab('customers')" class="btn-gold w-full py-2 text-xs">Open Customer</button>
+        <div class="flex items-center justify-between gap-2"><h3 class="text-sm font-black text-[#b47812]">सहभागिता</h3><span class="text-[10px] font-bold text-[#4b6e5c]">शेयर सदस्य मात्र</span></div>
+        <p class="text-[11px] text-[#4b6e5c]">यहाँ केवल शेयर लेने वाले सदस्य दिखेंगे। सामान्य ग्राहक अलग Customer पेज में रहेंगे।</p>
+        <div id="share-participants-list" class="space-y-1.5"></div>
       </div>
 
       <div id="m-reviews" class="m-panel hidden card-3d p-3.5 space-y-3">
@@ -1337,7 +1337,7 @@
       if (panel === 'stock') renderStock();
       if (panel === 'wireless') renderWireless();
       if (panel === 'qrmaker') renderStickerSelect();
-      if (panel === 'members') renderMembers();
+      if (panel === 'members') renderShareParticipants();
       if (panel === 'reviews') renderAdminReviews();
       if (panel === 'hissedari') renderHissedari();
       if (panel === 'porters') renderPorters();
@@ -2168,8 +2168,13 @@
       const members=Array.isArray(state.members)?state.members:[];
       list.innerHTML=members.map(m=>'<div class="customer-card p-3 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">'+(m.photoData?'<img src="'+m.photoData+'" alt="" class="w-10 h-10 rounded-full object-cover shrink-0 border border-[#a8cdb5]">':'<span class="w-10 h-10 rounded-full bg-[#e5effa] flex items-center justify-center text-xl shrink-0">👤</span>')+'<div class="min-w-0"><b class="block text-xs text-[#244435] truncate">'+m.name+'</b><span class="block text-[10px] text-[#4b6e5c]">'+(m.phone||'No phone')+'</span></div></div><b class="text-[11px] text-[#91412f] whitespace-nowrap">Udhar: Rs '+Number(m.udhar||0)+'</b></div><div class="flex gap-1.5"><button class="customer-action edit flex-1" onclick="openMemberModal(\''+m.id+'\')">✎ Edit</button><button class="customer-action delete flex-1" onclick="deleteMember(\''+m.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No members yet. Add a member here; shop customers stay in the Customer tab.</div>';
     }
-    async function renderCustomers() {
+    function renderCustomers() {
       const list=document.getElementById('customers-list');if(!list)return;
+      const customers=Array.isArray(state.customers)?state.customers:[];
+      list.innerHTML=customers.map(c=>'<div class="customer-card px-3 py-2.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">'+(c.photoData?'<img src="'+c.photoData+'" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 border border-[#a8cdb5]">':'<span class="w-9 h-9 rounded-full bg-[#e5effa] flex items-center justify-center text-lg shrink-0">👤</span>')+'<div class="min-w-0"><b class="block text-[11px] text-[#244435] truncate">'+reviewTextSafe(c.name)+'</b><span class="block text-[10px] text-[#4b6e5c]">'+reviewTextSafe(c.phone||'No phone')+'</span></div></div><b class="text-[10px] text-[#91412f] whitespace-nowrap">Rs '+Number(c.udhar||0)+'</b></div><div class="grid grid-cols-4 gap-1"><button class="customer-action edit" onclick="openCustModal(\''+c.id+'\')">✎ Edit</button><button class="customer-action view" onclick="customerStatement(\''+c.id+'\')">▤ View</button><button class="customer-action qr" onclick="customerQr(\''+c.id+'\')">▦ QR</button><button class="customer-action delete" onclick="deleteCustomer(\''+c.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No customers yet. Tap + Add Customer.</div>';
+    }
+    async function renderShareParticipants() {
+      const list=document.getElementById('share-participants-list');if(!list)return;
       list.innerHTML='<p class="text-xs text-[#587464] py-3 text-center">शेयर सदस्य विवरण लोड हुँदैछ…</p>';
       try{
         const org=String(curBiz()?.id||'');
@@ -2179,15 +2184,16 @@
           authClient.from('apna_share_unit_allotments').select('member_id,units').eq('organization_id',org)
         ]);
         if(mr.error)throw mr.error;if(lr.error)throw lr.error;if(ur.error)throw ur.error;
-        const members=mr.data||[],ledger=lr.data||[],allotments=ur.data||[];
-        list.innerHTML=members.map(m=>{
+        const ledger=lr.data||[],allotments=ur.data||[];
+        const participants=(mr.data||[]).map(m=>{
           const invested=ledger.filter(x=>x.member_id===m.id&&x.entry_type==='contribution').reduce((sum,x)=>sum+Number(x.amount||0),0);
           const units=allotments.filter(x=>x.member_id===m.id).reduce((sum,x)=>sum+Number(x.units||0),0);
-          return '<article class="customer-card px-3 py-2.5 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><b class="block text-[11px] text-[#244435] truncate">'+reviewTextSafe(m.full_name)+'</b><span class="block text-[10px] text-[#4b6e5c]">'+reviewTextSafe(m.member_code||'')+' · '+reviewTextSafe(m.mobile_number||'')+'</span></div><span class="text-[10px] font-bold text-[#246b48]">शेयर सदस्य</span></div><div class="grid grid-cols-2 gap-2 text-[10px] text-[#4b6e5c]"><span>लगानी <b class="text-[#244435]">'+formatHissMoney(invested)+'</b></span><span>शेयर संख्या <b class="text-[#244435]">'+units.toLocaleString('en-IN',{maximumFractionDigits:4})+'</b></span></div></article>';
-        }).join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">अहिलेसम्म कुनै शेयर सदस्य छैन।</div>';
+          return {...m,invested,units};
+        }).filter(m=>m.units>0);
+        list.innerHTML=participants.map(m=>'<article class="customer-card px-3 py-2.5 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><b class="block text-[11px] text-[#244435] truncate">'+reviewTextSafe(m.full_name)+'</b><span class="block text-[10px] text-[#4b6e5c]">'+reviewTextSafe(m.member_code||'')+' · '+reviewTextSafe(m.mobile_number||'')+'</span></div><span class="text-[10px] font-bold text-[#246b48]">शेयर सदस्य</span></div><div class="grid grid-cols-2 gap-2 text-[10px] text-[#4b6e5c]"><span>लगानी <b class="text-[#244435]">'+formatHissMoney(m.invested)+'</b></span><span>शेयर संख्या <b class="text-[#244435]">'+m.units.toLocaleString('en-IN',{maximumFractionDigits:4})+'</b></span></div></article>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">अहिलेसम्म कुनै शेयर सदस्य छैन।</div>';
       }catch(e){list.innerHTML='<p class="text-xs text-[#91412f] py-3 text-center">शेयर सदस्य विवरण लोड भएन: '+reviewTextSafe(e.message||'')+'</p>';}
     }
-    function renderCustomerTodayDetails() {
+        function renderCustomerTodayDetails() {
       const box=document.getElementById('customer-today-details');
       if(!box)return;
       const today=new Date().toISOString().slice(0,10);
