@@ -119,6 +119,7 @@
     .customer-action.edit { background:#dceafa; color:#245b8f; border-color:#a9c9e8; }
     .customer-action.view { background:#e9e0fa; color:#6544a0; border-color:#c9b7eb; }
     .customer-action.qr { background:#d9f1e4; color:#246b48; border-color:#a8d6ba; }
+    .customer-action.login { background:linear-gradient(145deg,#17495a,#0b3043)!important; color:#f6fbfc!important; border-color:#34788a!important; }
     .customer-action.delete { background:#f9e1d9; color:#963f2d; border-color:#e7b8a8; }
     .customer-card { background:linear-gradient(145deg,#f9fdf9 0%,#e4f3e9 100%); border:1.5px solid #b8d8c3; border-radius:15px; box-shadow:0 4px 10px rgba(38,74,56,.09),inset 0 1px 0 #fff; }
     .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(20, 42, 31, 0.55); display: none; align-items: center; justify-content: center; padding: 12px; }
@@ -921,14 +922,16 @@
     }
     function normalizeCustomerMobile(value){
       let digits=String(value||'').replace(/[^0-9]/g,'');
-      if(digits.startsWith('977')&&digits.length===12)digits=digits.slice(-9);
-      else if(digits.length===10&&(digits.startsWith('0')||digits.startsWith('9')))digits=digits.slice(-9);
+      if(digits.startsWith('977')&&digits.length>=12)digits=digits.slice(3);
+      else if(digits.length===11&&digits.startsWith('0'))digits=digits.slice(1);
       return digits;
     }
     function dedupeCustomerRows(rows){
       const grouped=new Map();
       for(const customer of (rows||[])){
-        const mobile=normalizeCustomerMobile(customer.phone),key=mobile?'phone:'+mobile:'id:'+String(customer.id);
+        const mobile=normalizeCustomerMobile(customer.phone);
+        const businessId=String(customer.bizId||customer.business_id||'');
+        const key=mobile?'business:'+businessId+':phone:'+mobile:'business:'+businessId+':id:'+String(customer.id);
         const prior=grouped.get(key);
         if(!prior){grouped.set(key,{...customer});continue;}
         const priorIsSynthetic=String(prior.id||'').startsWith('cu-'),nextIsSynthetic=String(customer.id||'').startsWith('cu-');
@@ -2454,7 +2457,7 @@
     }
     function renderCustomers() {
       const customers=Array.isArray(state.customers)?state.customers:[];
-      const html=customers.map(c=>'<div class="customer-card px-3 py-2.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">'+(c.photoData?'<img src="'+c.photoData+'" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 border border-[#a8cdb5]">':'<span class="w-9 h-9 rounded-full bg-[#e5effa] flex items-center justify-center text-lg shrink-0">👤</span>')+'<div class="min-w-0"><b class="block text-[11px] text-[#244435] truncate">'+reviewTextSafe(c.name)+'</b><span class="block text-[10px] text-[#4b6e5c]">'+reviewTextSafe(c.phone||'No phone')+'</span></div></div><b class="text-[10px] text-[#91412f] whitespace-nowrap">Rs '+Number(c.udhar||0)+'</b></div><div class="grid grid-cols-5 gap-1"><button class="customer-action edit" onclick="openCustModal(\''+c.id+'\')">✎ Edit</button><button class="customer-action view" onclick="customerStatement(\''+c.id+'\')">▤ View</button><button class="customer-action qr" onclick="customerQr(\''+c.id+'\')">▦ QR</button><button class="customer-action" style="background:#e5f4ed;color:#245b43;border:1px solid #a8cdb5" onclick="resetCustomerLogin(\''+c.id+'\')">🔐 Login</button><button class="customer-action delete" onclick="deleteCustomer(\''+c.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No customers yet. Tap + Add Customer.</div>';
+      const html=customers.map(c=>'<div class="customer-card px-3 py-2.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">'+(c.photoData?'<img src="'+c.photoData+'" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 border border-[#a8cdb5]">':'<span class="w-9 h-9 rounded-full bg-[#e5effa] flex items-center justify-center text-lg shrink-0">👤</span>')+'<div class="min-w-0"><b class="block text-[11px] text-[#244435] truncate">'+reviewTextSafe(c.name)+'</b><span class="block text-[10px] text-[#4b6e5c]">'+reviewTextSafe(c.phone||'No phone')+'</span></div></div><b class="text-[10px] text-[#91412f] whitespace-nowrap">Rs '+Number(c.udhar||0)+'</b></div><div class="grid grid-cols-5 gap-1"><button class="customer-action edit" onclick="openCustModal(\''+c.id+'\')">✎ Edit</button><button class="customer-action view" onclick="customerStatement(\''+c.id+'\')">▤ View</button><button class="customer-action qr" onclick="customerQr(\''+c.id+'\')">▦ QR</button><button class="customer-action login" onclick="resetCustomerLogin(\''+c.id+'\')">🔐 Login</button><button class="customer-action delete" onclick="deleteCustomer(\''+c.id+'\')">✕ Delete</button></div></div>').join('')||'<div class="text-xs text-[#4b6e5c] py-3 text-center">No customers yet. Tap + Add Customer.</div>';
       const list=document.getElementById('customers-list');if(list)list.innerHTML=html;
     }
     async function renderShareParticipants() {
