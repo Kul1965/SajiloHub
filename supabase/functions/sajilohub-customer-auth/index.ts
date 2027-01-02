@@ -15,9 +15,14 @@ Deno.serve(async(req:Request)=>{
   const admin=createClient(url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
   const authEmail="u"+hex(u)+"."+bid.replace(/-/g,"")+"@customer-login.invalid";
   let resolvedEmail="";
-  const {data:profiles,error:profileError}=await admin.from("sajilohub_customer_profiles").select("user_id").eq("username",u).limit(20);
-  if(profileError)throw profileError;
-  const ids=[...new Set((profiles||[]).map((x:any)=>String(x.user_id)).filter(Boolean))];
+  const {data:localProfiles,error:localError}=await admin.from("sajilohub_customer_profiles").select("user_id").eq("business_id",bid).eq("username",u).limit(5);
+  if(localError)throw localError;
+  let ids=[...new Set((localProfiles||[]).map((x:any)=>String(x.user_id)).filter(Boolean))];
+  if(ids.length!==1){
+   const {data:profiles,error:profileError}=await admin.from("sajilohub_customer_profiles").select("user_id").eq("username",u).limit(20);
+   if(profileError)throw profileError;
+   ids=[...new Set((profiles||[]).map((x:any)=>String(x.user_id)).filter(Boolean))];
+  }
   if(ids.length===1){
    const {data,error}=await admin.auth.admin.getUserById(ids[0]);
    if(error)throw error;
